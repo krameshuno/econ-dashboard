@@ -134,8 +134,9 @@ with st.sidebar:
     for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("bea_gdp", "BEA GDP"),
                           ("bea_industry", "BEA GDP by industry")):
         if source in meta:
-            st.caption(f"{label}: through {meta[source]['latest_period'][:7]}, "
-                       f"updated {meta[source]['updated_at']}")
+            period = meta[source]["latest_period"]
+            period = f"week ending {period}" if source == "claims" else period[:7]
+            st.caption(f"{label}: through {period}, updated {meta[source]['updated_at']}")
     st.download_button(
         "Download monthly data (CSV)", monthly.to_csv(index=False), "monthly.csv", "text/csv",
     )
