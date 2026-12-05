@@ -2,27 +2,29 @@
 
 The app only reads the CSV files in data/processed. It never calls an API, so it
 loads fast; GitHub Actions refreshes the files when new data is released.
+Charts are drawn with D3.js (see d3charts.py) on a dark, colorblind-safe theme.
 
 Run locally:  streamlit run app.py
 """
 
 from __future__ import annotations
 
+import calendar
 import json
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 
 import config
+import d3charts as d3
+from d3charts import BLUE, GOLD, MAGENTA, ORANGE, PURPLE
 
 st.set_page_config(page_title="U.S. Jobs, Inflation, and GDP", layout="wide")
 
-BLUE, PINK, GOLD, PURPLE, ORANGE, GREEN = config.PALETTE
-SECTOR_COLORS = {key: config.PALETTE[i] for i, key in enumerate(config.SECTOR_KEYS)}
 SECTOR_LABELS = {key: config.BLS_SERIES[key][1] for key in config.SECTOR_KEYS}
+MONTHS = [calendar.month_abbr[i] for i in range(1, 13)]
 
 
 # ---------------------------------------------------------------------------
@@ -36,7 +38,7 @@ def _read_csv(path: str, mtime: float) -> pd.DataFrame:
 def load(path: Path) -> pd.DataFrame | None:
     if not path.exists():
         return None
-    df = _read_csv(str(path), path.stat().st_mtime)
+    df = _read_csv(str(path), path.stat().st_mtime).copy()
     if "date" in df:
         df["date"] = pd.to_datetime(df["date"])
     return df
@@ -49,59 +51,9 @@ def load_metadata() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Chart helpers
+# Helpers
 # ---------------------------------------------------------------------------
-def style(fig: go.Figure, y_title: str, height: int = 340, legend: bool = True) -> go.Figure:
-    fig.update_layout(
-        height=height,
-        margin=dict(l=10, r=10, t=10, b=10),
-        hovermode="x unified",
-        showlegend=legend,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, title=None),
-        plot_bgcolor="rgba(0,0,0,0)",
-        paper_bgcolor="rgba(0,0,0,0)",
-    )
-    fig.update_yaxes(title=y_title, gridcolor="rgba(128,128,128,0.18)", zeroline=False)
-    fig.update_xaxes(showgrid=False)
-    return fig
-
-
-def line_chart(df: pd.DataFrame, series: dict[str, tuple[str, str]], y_title: str,
-               value_format: str = ".1f", height: int = 340) -> go.Figure:
-    """series: column -> (legend label, color). Gaps in the data stay gaps."""
-    fig = go.Figure()
-    for col, (label, color) in series.items():
-        fig.add_trace(go.Scatter(
-            x=df["date"], y=df[col], name=label, mode="lines",
-            line=dict(color=color, width=2), connectgaps=False,
-            hovertemplate=f"%{{y:{value_format}}}<extra>{label}</extra>",
-        ))
-    if df[list(series)].min().min() < 0:      # draw a zero line only when values go negative
-        fig.add_hline(y=0, line_width=1, line_color="rgba(128,128,128,0.5)")
-    return style(fig, y_title, height, legend=len(series) > 1)
-
-
-def signed_bars(x, y, y_title: str, value_format: str, name: str, height: int = 340,
-                horizontal: bool = False) -> go.Figure:
-    """Bars colored by sign: blue above zero, orange below."""
-    colors = [config.POSITIVE_COLOR if (v or 0) >= 0 else config.NEGATIVE_COLOR for v in y]
-    if horizontal:
-        bar = go.Bar(y=x, x=y, orientation="h", marker_color=colors, name=name,
-                     hovertemplate=f"%{{y}}: %{{x:{value_format}}}<extra></extra>")
-    else:
-        bar = go.Bar(x=x, y=y, marker_color=colors, name=name,
-                     hovertemplate=f"%{{y:{value_format}}}<extra>{name}</extra>")
-    fig = go.Figure(bar)
-    fig.update_traces(marker_line_width=0)
-    fig = style(fig, "" if horizontal else y_title, height, legend=False)
-    if horizontal:
-        fig.update_layout(hovermode="closest")
-        fig.update_xaxes(title=y_title, showgrid=True, gridcolor="rgba(128,128,128,0.18)")
-        fig.update_yaxes(showgrid=False, autorange="reversed")
-    return fig
-
-
-def latest(df: pd.DataFrame, col: str) -> tuple[float | None, float | None, pd.Timestamp | None]:
+def latest(df: pd.DataFrame, col: str):
     """Latest non-missing value, the one before it, and its date."""
     s = df[["date", col]].dropna()
     if s.empty:
@@ -112,6 +64,30 @@ def latest(df: pd.DataFrame, col: str) -> tuple[float | None, float | None, pd.T
 
 def month_label(ts) -> str:
     return ts.strftime("%b %Y") if ts is not None else ""
+
+
+def tone(change, higher_is_good: bool) -> str:
+    """Blue for a favorable change, orange for an unfavorable one (colorblind-safe)."""
+    if change is None or change == 0:
+        return "gray"
+    return "blue" if (change > 0) == higher_is_good else "orange"
+
+
+def calendar_grid(df: pd.DataFrame, col: str):
+    """Year x month grid for a calendar heat map; months after the data ends are hidden."""
+    years = sorted(df["date"].dt.year.unique())
+    last = df["date"].max()
+    values, hide = [], []
+    lookup = df.set_index("date")[col]
+    for yr in years:
+        row, hrow = [], []
+        for mo in range(1, 13):
+            ts = pd.Timestamp(year=yr, month=mo, day=1)
+            row.append(lookup.get(ts))
+            hrow.append(ts > last or ts < df["date"].min())
+        values.append(row)
+        hide.append(hrow)
+    return [str(y) for y in years], values, hide
 
 
 def table_view(df: pd.DataFrame, columns: dict[str, str], key: str) -> None:
@@ -131,8 +107,9 @@ meta = load_metadata()
 
 st.title("U.S. Jobs, Inflation, and GDP")
 st.caption(
-    "Data from the Bureau of Labor Statistics and the Bureau of Economic Analysis. "
-    "Updated automatically when new data is released."
+    "Data from the Bureau of Labor Statistics and the Bureau of Economic Analysis, "
+    "updated automatically when new data is released. Blue marks growth or improvement, "
+    "orange marks decline or pressure. Hover any chart for exact values."
 )
 
 if monthly is None:
@@ -142,11 +119,11 @@ if monthly is None:
     )
     st.stop()
 
-# Sidebar: date range and update status --------------------------------------
+# Sidebar --------------------------------------------------------------------
 with st.sidebar:
     st.header("Filters")
     first, last = monthly["date"].min().date(), monthly["date"].max().date()
-    default_start = max(first, date(last.year - 3, last.month, 1))
+    default_start = max(first, date(last.year - 3, 1, 1))
     start, end = st.slider(
         "Date range", min_value=first, max_value=last, value=(default_start, last),
         format="MMM YYYY",
@@ -163,7 +140,7 @@ with st.sidebar:
     )
 
 in_range = (monthly["date"].dt.date >= start) & (monthly["date"].dt.date <= end)
-m = monthly.loc[in_range].copy()
+m = monthly.loc[in_range].reset_index(drop=True)
 
 tab_overview, tab_sectors, tab_inflation, tab_gdp, tab_wages = st.tabs(
     ["Overview", "Sectors", "Inflation", "GDP growth", "Wages and slack"]
@@ -180,62 +157,68 @@ with tab_overview:
     prelim = bool(monthly.loc[monthly["date"] == when, "nonfarm_preliminary"].any()) if when is not None else False
     cols[0].metric(
         f"Payroll change, {month_label(when)}", f"{val:+,.0f}K" if val is not None else "n/a",
-        delta=f"3-month avg {avg3:+,.0f}K" if avg3 is not None else None, delta_color="off",
+        delta=f"3-month avg {avg3:+,.0f}K" if avg3 is not None else None,
+        delta_color=tone(avg3, True), delta_arrow="off",
         help="Jobs added or lost in the month (thousands). "
              + ("BLS marks this month as preliminary." if prelim else ""),
     )
 
     val, prev, when = latest(monthly, "unemployment")
+    chg = val - prev if prev is not None else None
     cols[1].metric(
         f"Unemployment rate, {month_label(when)}", f"{val:.1f}%" if val is not None else "n/a",
-        delta=f"{val - prev:+.1f} pts" if prev is not None else None, delta_color="inverse",
+        delta=f"{chg:+.1f} pts" if chg is not None else None, delta_color=tone(chg, False),
     )
 
     val, prev, when = latest(monthly, "cpi_yoy")
+    chg = val - prev if prev is not None else None
     cols[2].metric(
         f"Inflation (CPI), {month_label(when)}", f"{val:.1f}%" if val is not None else "n/a",
-        delta=f"{val - prev:+.1f} pts" if prev is not None else None, delta_color="inverse",
+        delta=f"{chg:+.1f} pts" if chg is not None else None, delta_color=tone(chg, False),
         help="Year-over-year change in the Consumer Price Index.",
     )
 
     val, prev, when = latest(monthly, "ahe_yoy")
+    chg = val - prev if prev is not None else None
     cols[3].metric(
         f"Wage growth, {month_label(when)}", f"{val:.1f}%" if val is not None else "n/a",
-        delta=f"{val - prev:+.1f} pts" if prev is not None else None,
+        delta=f"{chg:+.1f} pts" if chg is not None else None, delta_color=tone(chg, True),
         help="Year-over-year change in average hourly earnings, private sector.",
     )
 
     if gdp_q is not None and gdp_q["gdp_growth"].notna().any():
         g = gdp_q.dropna(subset=["gdp_growth"])
         val, q = g["gdp_growth"].iloc[-1], g["quarter"].iloc[-1]
-        prev = g["gdp_growth"].iloc[-2] if len(g) > 1 else None
+        chg = val - g["gdp_growth"].iloc[-2] if len(g) > 1 else None
         cols[4].metric(
             f"Real GDP growth, {q}", f"{val:.1f}%",
-            delta=f"{val - prev:+.1f} pts" if prev is not None else None,
+            delta=f"{chg:+.1f} pts" if chg is not None else None, delta_color=tone(chg, True),
             help="Quarterly change in real GDP, seasonally adjusted annual rate.",
         )
     else:
         cols[4].metric("Real GDP growth", "n/a", help="Add a BEA API key to load GDP data.")
 
     st.subheader("Monthly payroll change")
-    st.caption("Jobs added or lost each month, in thousands. The line is the three-month average.")
-    fig = signed_bars(m["date"], m["payroll_change"], "Thousands of jobs", ",.0f", "Payroll change")
-    fig.add_trace(go.Scatter(
-        x=m["date"], y=m["payroll_change_3mo"], name="Three-month average", mode="lines",
-        line=dict(color=PURPLE, width=2), hovertemplate="%{y:,.0f}<extra>3-month avg</extra>",
-    ))
-    st.plotly_chart(fig, key="payroll")
+    st.caption("Jobs added or lost each month, in thousands, with the three-month average.")
+    d3.bar_chart(m["date"], m["payroll_change"], fmt=",.0f", suffix="K", y_label="Thousands of jobs",
+                 value_label="Payroll change",
+                 overlay={"label": "Three-month average", "color": GOLD, "values": m["payroll_change_3mo"]})
+
+    st.subheader("Hiring calendar")
+    st.caption("Each cell is one month's payroll change. Read across a row to compare months within a year.")
+    years, grid, hide = calendar_grid(m, "payroll_change")
+    d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.0f", suffix="K", signed=True, calendar=True,
+               legend_label="Jobs added (thousands)", row_height=34)
 
     left, right = st.columns(2)
     with left:
         st.subheader("Total nonfarm employment")
-        emp = m.assign(nonfarm_m=m["nonfarm"] / 1000)
-        st.plotly_chart(line_chart(emp, {"nonfarm_m": ("Employment", BLUE)},
-                                   "Millions of jobs", ".2f"), key="nonfarm")
+        d3.line_chart(m["date"], [{"label": "Employment", "color": BLUE, "values": m["nonfarm"] / 1000}],
+                      y_label="Millions of jobs", fmt=".2f", suffix="M")
     with right:
         st.subheader("Unemployment rate")
-        st.plotly_chart(line_chart(m, {"unemployment": ("Unemployment rate", PINK)}, "Percent"),
-                        key="unemp")
+        d3.line_chart(m["date"], [{"label": "Unemployment rate", "color": MAGENTA, "values": m["unemployment"]}],
+                      y_label="Percent", suffix="%")
     table_view(m, {"nonfarm": "Nonfarm employment (K)", "payroll_change": "Payroll change (K)",
                    "unemployment": "Unemployment rate (%)"}, "t_overview")
 
@@ -244,57 +227,42 @@ with tab_overview:
 # ---------------------------------------------------------------------------
 with tab_sectors:
     st.subheader("Which sectors are hiring fastest?")
-    snap = monthly.dropna(subset=[f"{k}_yoy" for k in config.SECTOR_KEYS], how="all").iloc[-1]
-    ranking = (
-        pd.DataFrame({
-            "sector": [SECTOR_LABELS[k] for k in config.SECTOR_KEYS],
-            "growth": [snap[f"{k}_yoy"] for k in config.SECTOR_KEYS],
-        })
-        .sort_values("growth", ascending=False)
-    )
-    st.caption(f"Employment growth from a year earlier, {month_label(snap['date'])}.")
-    st.plotly_chart(
-        signed_bars(ranking["sector"], ranking["growth"], "Percent change from a year earlier",
-                    ".1f", "Growth", height=300, horizontal=True),
-        key="sector_rank",
-    )
-
-    st.subheader("Compare sector trends")
-    c1, c2 = st.columns([3, 2])
-    chosen = c1.multiselect(
-        "Sectors", options=config.SECTOR_KEYS, default=config.SECTOR_KEYS[:3],
-        format_func=lambda k: SECTOR_LABELS[k],
-    )
-    measure = c2.radio("Measure", ["Growth from a year earlier", "Employment, start of range = 100"],
-                       horizontal=True)
-    if chosen:
-        if measure.startswith("Growth"):
-            series = {f"{k}_yoy": (SECTOR_LABELS[k], SECTOR_COLORS[k]) for k in chosen}
-            st.plotly_chart(line_chart(m, series, "Percent"), key="sector_trend")
-        else:
-            idx = m.copy()
-            for k in chosen:
-                base = idx[k].dropna()
-                idx[f"{k}_idx"] = idx[k] / base.iloc[0] * 100 if not base.empty else None
-            series = {f"{k}_idx": (SECTOR_LABELS[k], SECTOR_COLORS[k]) for k in chosen}
-            st.plotly_chart(line_chart(idx, series, "Index", ".1f"), key="sector_index")
+    snap = m.dropna(subset=[f"{k}_yoy" for k in config.SECTOR_KEYS], how="all")
+    if snap.empty:
+        st.info("No sector data in the selected range.")
     else:
-        st.info("Pick at least one sector.")
+        snap = snap.iloc[-1]
+        order = sorted(config.SECTOR_KEYS, key=lambda k: -(snap[f"{k}_yoy"] if pd.notna(snap[f"{k}_yoy"]) else -99))
+        st.caption(f"Employment growth from a year earlier, {month_label(snap['date'])}.")
+        d3.hbar_chart([SECTOR_LABELS[k] for k in order], [snap[f"{k}_yoy"] for k in order],
+                      x_label="Percent change from a year earlier", suffix="%")
+
+        st.subheader("Sector hiring over time")
+        st.caption("Year-over-year employment growth by sector and month, sorted by the latest month. "
+                   "Blue is growth, orange is shrinking.")
+        d3.heatmap([SECTOR_LABELS[k] for k in order], m["date"], [m[f"{k}_yoy"].tolist() for k in order],
+                   cols_are_dates=True, suffix="%", signed=True, row_height=30,
+                   legend_label="Growth from a year earlier")
     table_view(m, {f"{k}_yoy": f"{SECTOR_LABELS[k]} (% y/y)" for k in config.SECTOR_KEYS}, "t_sectors")
 
 # ---------------------------------------------------------------------------
 # Inflation
 # ---------------------------------------------------------------------------
 with tab_inflation:
+    st.subheader("Inflation by component")
+    st.caption("Year-over-year change in each CPI index, centered on the Federal Reserve's 2% target: "
+               "orange runs hotter than 2%, blue cooler. Hatched cells are months BLS did not publish.")
+    components = [("cpi_yoy", "Headline"), ("cpi_core_yoy", "Core"),
+                  ("cpi_food_yoy", "Food"), ("cpi_energy_yoy", "Energy")]
+    d3.heatmap([lbl for _, lbl in components], m["date"], [m[c].tolist() for c, _ in components],
+               cols_are_dates=True, suffix="%", center=2.0, low_color=BLUE, high_color=ORANGE,
+               row_height=34, legend_label="Inflation vs. 2% target")
+
     st.subheader("Headline and core inflation")
-    st.caption("Year-over-year change in the Consumer Price Index. Core excludes food and energy. "
-               "A break in a line marks a month BLS did not publish.")
-    st.plotly_chart(line_chart(m, {"cpi_yoy": ("Headline (all items)", BLUE),
-                                   "cpi_core_yoy": ("Core", PINK)}, "Percent"), key="infl")
-    st.subheader("Food and energy")
-    st.caption("These two components swing the most and often explain gaps between headline and core.")
-    st.plotly_chart(line_chart(m, {"cpi_food_yoy": ("Food", GOLD),
-                                   "cpi_energy_yoy": ("Energy", ORANGE)}, "Percent"), key="foodenergy")
+    st.caption("Core excludes food and energy, which swing the most. A break in a line marks an unpublished month.")
+    d3.line_chart(m["date"], [{"label": "Headline", "color": BLUE, "values": m["cpi_yoy"]},
+                              {"label": "Core", "color": MAGENTA, "values": m["cpi_core_yoy"]}],
+                  y_label="Percent", suffix="%", ref_line={"value": 2.0, "label": "2% target"})
     table_view(m, {"cpi_yoy": "Headline (%)", "cpi_core_yoy": "Core (%)",
                    "cpi_food_yoy": "Food (%)", "cpi_energy_yoy": "Energy (%)"}, "t_infl")
 
@@ -308,41 +276,50 @@ with tab_gdp:
         gq = gdp_q[(gdp_q["date"].dt.date >= start) & (gdp_q["date"].dt.date <= end)]
         st.subheader("Real GDP growth")
         st.caption("Percent change from the previous quarter, seasonally adjusted annual rate.")
-        st.plotly_chart(signed_bars(gq["quarter"], gq["gdp_growth"], "Percent", ".1f", "GDP growth"),
-                        key="gdp")
+        d3.bar_chart(gq["quarter"], gq["gdp_growth"], dates=False, suffix="%", y_label="Percent",
+                     value_label="GDP growth")
 
         if contrib is None or contrib.empty:
             st.info("Industry contributions are not loaded yet.")
         else:
             st.subheader("Is growth broad or narrow?")
+            st.caption("Each industry's contribution to real GDP growth, in percentage points. "
+                       "A column of mostly blue means broad growth; a few blue cells means narrow growth.")
+            cq = contrib[contrib["quarter"].isin(gq["quarter"])]
+            if not cq.empty:
+                wide = cq.pivot_table(index="industry", columns="quarter", values="contribution")
+                wide = wide.loc[wide.mean(axis=1).sort_values(ascending=False).index]
+                d3.heatmap(wide.index.tolist(), wide.columns.tolist(), wide.values.tolist(),
+                           fmt=".2f", signed=True, row_height=22,
+                           legend_label="Contribution (percentage points)")
+
             quarters = sorted(contrib["quarter"].unique(), reverse=True)
             q = st.selectbox("Quarter", quarters, index=0)
             row = gdp_q.loc[gdp_q["quarter"] == q].iloc[0]
             k1, k2, k3 = st.columns(3)
             k1.metric("Growth from all industries", f"{row['industry_total']:.1f}%",
                       help="Sum of the 22 industry contributions, in percentage points.")
-            k2.metric("Industries growing", f"{int(row['industries_growing'])} of {int(row['industries_reported'])}")
+            k2.metric("Industries growing",
+                      f"{int(row['industries_growing'])} of {int(row['industries_reported'])}")
             k3.metric("Share of growth from top three",
                       f"{row['top3_share_pct']:.0f}%" if pd.notna(row["top3_share_pct"]) else "n/a",
                       help="Not shown when total growth is zero or negative. "
                            "Above 100% means the other industries pulled growth down.")
-
             qc = contrib[contrib["quarter"] == q].sort_values("contribution", ascending=False)
-            st.caption(f"Each industry's contribution to real GDP growth in {q}, in percentage points.")
-            st.plotly_chart(signed_bars(qc["industry"], qc["contribution"], "Percentage points",
-                                        ".2f", "Contribution", height=620, horizontal=True),
-                            key="contrib")
+            d3.hbar_chart(qc["industry"], qc["contribution"], fmt=".2f",
+                          x_label=f"Contribution to real GDP growth in {q} (percentage points)", row_height=22)
 
             trend = gq.dropna(subset=["breadth_pct"])
-            left, right = st.columns(2)
-            with left:
-                st.markdown("**Breadth: share of industries growing**")
-                st.plotly_chart(line_chart(trend, {"breadth_pct": ("Breadth", GREEN)}, "Percent",
-                                           ".0f", height=280), key="breadth")
-            with right:
-                st.markdown("**Concentration: share of growth from top three**")
-                st.plotly_chart(line_chart(trend, {"top3_share_pct": ("Top three", PURPLE)},
-                                           "Percent", ".0f", height=280), key="conc")
+            if len(trend) >= 2:
+                left, right = st.columns(2)
+                with left:
+                    st.markdown("**Breadth: share of industries growing**")
+                    d3.line_chart(trend["date"], [{"label": "Breadth", "color": BLUE, "values": trend["breadth_pct"]}],
+                                  y_label="Percent", fmt=".0f", suffix="%", height=280)
+                with right:
+                    st.markdown("**Concentration: share of growth from top three**")
+                    d3.line_chart(trend["date"], [{"label": "Top three", "color": PURPLE, "values": trend["top3_share_pct"]}],
+                                  y_label="Percent", fmt=".0f", suffix="%", height=280)
             st.caption("BEA publishes industry detail later than the first GDP estimate, "
                        "so the newest quarter can appear above before its industry breakdown.")
         with st.expander("View the data behind these charts"):
@@ -354,22 +331,26 @@ with tab_gdp:
 with tab_wages:
     st.subheader("Are wages keeping pace with prices?")
     st.caption("Year-over-year change in average hourly earnings and in the CPI.")
-    st.plotly_chart(line_chart(m, {"ahe_yoy": ("Wage growth", BLUE),
-                                   "cpi_yoy": ("Inflation", ORANGE)}, "Percent"), key="wage_vs_cpi")
-    st.subheader("Real wage growth")
-    st.caption("Wage growth minus inflation. Above zero, pay is rising faster than prices.")
-    st.plotly_chart(signed_bars(m["date"], m["real_wage_growth"], "Percentage points", ".1f",
-                                "Real wage growth"), key="real_wage")
+    d3.line_chart(m["date"], [{"label": "Wage growth", "color": BLUE, "values": m["ahe_yoy"]},
+                              {"label": "Inflation", "color": ORANGE, "values": m["cpi_yoy"]}],
+                  y_label="Percent", suffix="%")
+
+    st.subheader("Real wage growth calendar")
+    st.caption("Wage growth minus inflation, by month. Blue means pay rose faster than prices.")
+    years, grid, hide = calendar_grid(m, "real_wage_growth")
+    d3.heatmap(years, MONTHS, grid, hide=hide, suffix=" pts", signed=True, row_height=34, calendar=True,
+               legend_label="Real wage growth (percentage points)")
 
     left, right = st.columns(2)
     with left:
         st.subheader("Unemployment and underemployment")
-        st.plotly_chart(line_chart(m, {"unemployment": ("U-3 unemployment", PINK),
-                                       "u6": ("U-6 underemployment", PURPLE)}, "Percent"), key="u3u6")
+        d3.line_chart(m["date"], [{"label": "U-3", "color": MAGENTA, "values": m["unemployment"]},
+                                  {"label": "U-6", "color": PURPLE, "values": m["u6"]}],
+                      y_label="Percent", suffix="%")
     with right:
         st.subheader("Labor force participation")
-        st.plotly_chart(line_chart(m, {"participation": ("Participation rate", GREEN)}, "Percent"),
-                        key="lfpr")
+        d3.line_chart(m["date"], [{"label": "Participation", "color": GOLD, "values": m["participation"]}],
+                      y_label="Percent", suffix="%")
     table_view(m, {"ahe_yoy": "Wage growth (%)", "cpi_yoy": "Inflation (%)",
                    "real_wage_growth": "Real wage growth (pts)", "u6": "U-6 (%)",
                    "participation": "Participation (%)"}, "t_wages")
@@ -378,5 +359,5 @@ st.divider()
 st.caption(
     "Sources: [BLS Public Data API](https://www.bls.gov/developers/) and "
     "[BEA Data API](https://apps.bea.gov/api/). This product uses the BEA Data API "
-    "but is not endorsed or certified by BEA."
+    "but is not endorsed or certified by BEA. Charts use the IBM colorblind-safe palette."
 )

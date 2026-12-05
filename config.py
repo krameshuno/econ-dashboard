@@ -96,9 +96,5 @@ INDUSTRY_GROUPS = {
 GDP_TOTAL_CODE = "GDP"
 
 # ---------------------------------------------------------------------------
-# Chart colors: IBM colorblind-safe hues, stepped to pass contrast checks.
-# Fixed order; a color always belongs to the same entity.
+# Chart colors live in d3charts.py (IBM colorblind-safe palette, dark theme).
 # ---------------------------------------------------------------------------
-PALETTE = ["#648FFF", "#DC267F", "#B58100", "#785EF0", "#FE6100", "#1D8A6B"]
-POSITIVE_COLOR = "#648FFF"
-NEGATIVE_COLOR = "#FE6100"

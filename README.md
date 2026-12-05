@@ -27,6 +27,7 @@ BEA API ─┘          commits only when a new or revised period appears
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
 | `process.py` | Cleans the raw data and computes the dashboard measures |
 | `app.py` | The Streamlit dashboard (five tabs) |
+| `d3charts.py` | D3.js line, bar, and heat map charts: dark theme, IBM colorblind-safe palette, peak and low labels |
 | `.github/workflows/update_data.yml` | The scheduled workflow |
 | `tests/` | Tests that use fake API responses, so they run without network access |
 | `data/raw/` | Raw API data, one row per series per period |
@@ -41,6 +42,24 @@ BEA API ─┘          commits only when a new or revised period appears
 | Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
 | Sector hiring | Manufacturing, construction, retail trade, financial activities, education and health, leisure and hospitality | BLS |
 | GDP | Real GDP growth, and the contribution of each of 22 industry groups | BEA |
+
+## Charts
+
+All charts are drawn with D3.js on a dark background using the IBM colorblind-safe
+palette (`#648FFF`, `#DC267F`, `#C98A00`, `#785EF0`, `#FE6100`), checked for contrast
+against the background. Blue means growth or improvement and orange means decline or
+pressure, so no chart depends on red versus green.
+
+- **Heat maps** show data that forms a grid: hiring by month and year, sector growth by
+  month, inflation by component (centered on the Fed's 2% target), real wage growth by
+  month, and each industry's contribution to GDP by quarter. The highest and lowest cells
+  are outlined and described under the grid. Unpublished months are hatched.
+- **Line and bar charts** label the peak, the low, and the latest value directly on the
+  chart, and every chart shows exact values on hover.
+- Each tab has a "View the data" table for screen readers and exact lookups.
+
+D3 loads from the jsDelivr CDN (with unpkg as a fallback). To run offline, download
+`d3.min.js` (version 7.9.0) and set `D3_JS_PATH=/path/to/d3.min.js` before `streamlit run app.py`.
 
 ## Measures
 

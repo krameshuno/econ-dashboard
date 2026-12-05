@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from datetime import date
 
 import numpy as np
 import pandas as pd
@@ -202,10 +203,16 @@ def test_dashboard_renders_every_tab(monkeypatch):
     assert len(at.metric) >= 8
     assert at.metric[0].value.endswith("K")
 
-    # Switching sectors and the quarter selector reruns cleanly.
-    at.multiselect[0].set_value(["emp_retail", "emp_leisure"]).run()
-    at.radio[0].set_value("Employment, start of range = 100").run()
+    # Every chart is a D3 component; heat maps are present on four tabs.
+    charts = at.get("iframe")
+    assert len(charts) >= 14
+    html = " ".join(c.proto.srcdoc for c in charts)
+    assert html.count('const KIND = "heatmap"') == 5
+    assert "Not published" in html            # missing CPI month is hatched, not filled
+
+    # Changing the quarter and the date range reruns cleanly.
     at.selectbox[0].set_value("2026Q1").run()
+    at.slider[0].set_value((date(2022, 1, 1), date(2026, 10, 1))).run()
     assert not at.exception, at.exception
 
 
