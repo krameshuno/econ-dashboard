@@ -573,7 +573,12 @@ loadD3(__D3_URLS__, () => {
   parseDate = d3.utcParse("%Y-%m-%d");
   monthFmt = d3.utcFormat("%b %Y");
   render();
-  new ResizeObserver(() => requestAnimationFrame(render)).observe(document.body);
+  // Charts on a hidden tab have zero width until the tab opens. Some browsers never
+  // send a resize event to those frames, so also check the width twice a second;
+  // render() returns at once when the width has not changed.
+  new ResizeObserver(render).observe(document.documentElement);
+  window.addEventListener("resize", render);
+  setInterval(render, 500);
 });
 </script></body></html>
 """
