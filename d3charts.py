@@ -1,7 +1,7 @@
 """D3.js charts for the Streamlit dashboard.
 
 Each function builds a small self-contained HTML page (D3 from a CDN plus the
-chart code below) and renders it with streamlit.components.v1.html. Charts use a
+chart code below) and renders it with st.iframe. Charts use a
 dark theme and the IBM colorblind-safe palette, label their peak and low points,
 and show a tooltip on hover.
 
@@ -21,7 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Sequence
 
-import streamlit.components.v1 as components
+import streamlit as st
 
 # IBM colorblind-safe palette, checked for contrast on the dark background.
 BLUE, MAGENTA, GOLD, PURPLE, ORANGE = "#648FFF", "#DC267F", "#C98A00", "#785EF0", "#FE6100"
@@ -82,7 +82,7 @@ def _render(kind: str, spec: dict, height: int) -> None:
         .replace("__BG__", THEME["bg"])
         .replace("__TEXT__", THEME["text"])
     )
-    components.html(html, height=height + 8)
+    st.iframe(html, height=height + 8)
 
 
 # ---------------------------------------------------------------------------

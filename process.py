@@ -118,9 +118,10 @@ def build_gdp(gdp_raw: pd.DataFrame | None, industry_raw: pd.DataFrame | None):
             "industries_growing": int((values > 0).sum()),
             "breadth_pct": 100 * (values > 0).mean() if len(values) else np.nan,
             "industry_total": total,
-            # Share of growth from the top three. Undefined when the economy shrank
-            # or barely grew, because the ratio then has no meaningful scale.
-            "top3_share_pct": 100 * top3 / total if total > 0.1 else np.nan,
+            # Share of growth from the top three. Left blank when total growth is
+            # below half a point: dividing by a number near zero gives meaningless
+            # shares in the hundreds of percent.
+            "top3_share_pct": 100 * top3 / total if total >= 0.5 else np.nan,
         })
     summary = pd.DataFrame(summary_rows, columns=[
         "quarter", "industries_reported", "industries_growing",

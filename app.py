@@ -303,7 +303,7 @@ with tab_gdp:
                       f"{int(row['industries_growing'])} of {int(row['industries_reported'])}")
             k3.metric("Share of growth from top three",
                       f"{row['top3_share_pct']:.0f}%" if pd.notna(row["top3_share_pct"]) else "n/a",
-                      help="Not shown when total growth is zero or negative. "
+                      help="Not shown when total growth is below 0.5 points. "
                            "Above 100% means the other industries pulled growth down.")
             qc = contrib[contrib["quarter"] == q].sort_values("contribution", ascending=False)
             d3.hbar_chart(qc["industry"], qc["contribution"], fmt=".2f",

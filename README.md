@@ -71,7 +71,7 @@ D3 loads from the jsDelivr CDN (with unpkg as a fallback). To run offline, downl
 | Inflation rate | Year-over-year change in each CPI index |
 | Real wage growth | Wage growth minus headline inflation |
 | GDP growth breadth | Share of the 22 industry groups that added to growth in the quarter |
-| GDP growth concentration | Share of growth from the three largest contributors (blank when GDP fell) |
+| GDP growth concentration | Share of growth from the three largest contributors (blank when growth is below 0.5 points) |
 
 Missing months stay blank and show as breaks in the charts. The pipeline never fills them in.
 
