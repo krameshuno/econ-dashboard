@@ -199,8 +199,8 @@ function signedFmt(spec) {
   const f = d3.format("+" + (spec.fmt || ".1f").replace(/^[+]/, ""));
   return v => (v == null ? "n/a" : f(v).replace("-", "−") + (spec.suffix || ""));
 }
-const parseDate = d3.utcParse("%Y-%m-%d");
-const monthFmt = d3.utcFormat("%b %Y");
+// Set once D3 has loaded (it arrives from the CDN after this script runs).
+let parseDate, monthFmt;
 
 // Places annotation labels without overlap: tries a few vertical offsets, drops the label if none fit.
 class Placer {
@@ -570,6 +570,8 @@ function render() {
   catch (e) { el.innerHTML = '<div class="err">Chart error: ' + e.message + '</div>'; console.error(e); }
 }
 loadD3(__D3_URLS__, () => {
+  parseDate = d3.utcParse("%Y-%m-%d");
+  monthFmt = d3.utcFormat("%b %Y");
   render();
   new ResizeObserver(() => requestAnimationFrame(render)).observe(document.body);
 });
