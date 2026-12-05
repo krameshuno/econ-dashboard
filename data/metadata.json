@@ -10,5 +10,9 @@
   "bls": {
     "latest_period": "2026-11-01",
     "updated_at": "2026-12-05 22:02 UTC"
+  },
+  "claims": {
+    "latest_period": "2026-11-28",
+    "updated_at": "2026-12-05 23:25 UTC"
   }
 }
