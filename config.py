@@ -1,0 +1,104 @@
+"""Shared settings for the data pipeline and the dashboard.
+
+Every series the project tracks is listed here once, so adding or removing a
+variable means editing this file only.
+"""
+
+from pathlib import Path
+import os
+
+# ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+ROOT = Path(__file__).resolve().parent
+# DATA_DIR can be overridden (the tests point it at a temporary folder).
+DATA_DIR = Path(os.environ.get("DATA_DIR", ROOT / "data"))
+RAW_DIR = DATA_DIR / "raw"
+PROCESSED_DIR = DATA_DIR / "processed"
+
+BLS_RAW_FILE = RAW_DIR / "bls_raw.csv"
+BEA_GDP_RAW_FILE = RAW_DIR / "bea_gdp_raw.csv"
+BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
+METADATA_FILE = DATA_DIR / "metadata.json"
+
+MONTHLY_FILE = PROCESSED_DIR / "monthly.csv"
+GDP_QUARTERLY_FILE = PROCESSED_DIR / "gdp_quarterly.csv"
+GDP_CONTRIB_FILE = PROCESSED_DIR / "gdp_contributions.csv"
+
+# ---------------------------------------------------------------------------
+# History to keep
+# ---------------------------------------------------------------------------
+BACKFILL_YEARS = 5      # first run pulls this many years before the current one
+REFRESH_YEARS = 1       # later runs re-pull this many past years to catch revisions
+
+# ---------------------------------------------------------------------------
+# BLS series (monthly, seasonally adjusted)
+# key -> (series_id, label, group)
+# ---------------------------------------------------------------------------
+BLS_SERIES = {
+    "nonfarm": ("CES0000000001", "Total nonfarm employment (thousands)", "jobs"),
+    "unemployment": ("LNS14000000", "Unemployment rate, U-3 (%)", "jobs"),
+    "u6": ("LNS13327709", "Underemployment rate, U-6 (%)", "jobs"),
+    "participation": ("LNS11300000", "Labor force participation rate (%)", "jobs"),
+    "ahe": ("CES0500000003", "Average hourly earnings, total private ($)", "wages"),
+    "cpi": ("CUSR0000SA0", "CPI-U, all items (index)", "inflation"),
+    "cpi_core": ("CUSR0000SA0L1E", "CPI-U, less food and energy (index)", "inflation"),
+    "cpi_food": ("CUSR0000SAF1", "CPI-U, food (index)", "inflation"),
+    "cpi_energy": ("CUSR0000SA0E", "CPI-U, energy (index)", "inflation"),
+    "emp_manufacturing": ("CES3000000001", "Manufacturing", "sector"),
+    "emp_construction": ("CES2000000001", "Construction", "sector"),
+    "emp_retail": ("CES4200000001", "Retail trade", "sector"),
+    "emp_financial": ("CES5500000001", "Financial activities", "sector"),
+    "emp_eduhealth": ("CES6500000001", "Education and health services", "sector"),
+    "emp_leisure": ("CES7000000001", "Leisure and hospitality", "sector"),
+}
+
+SERIES_ID_TO_KEY = {sid: key for key, (sid, _, _) in BLS_SERIES.items()}
+SECTOR_KEYS = [k for k, (_, _, g) in BLS_SERIES.items() if g == "sector"]
+CPI_KEYS = ["cpi", "cpi_core", "cpi_food", "cpi_energy"]
+
+BLS_API_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+
+# ---------------------------------------------------------------------------
+# BEA (quarterly)
+# ---------------------------------------------------------------------------
+BEA_API_URL = "https://apps.bea.gov/api/data/"
+BEA_GDP_TABLE = "T10101"          # NIPA 1.1.1: percent change in real GDP
+BEA_GDP_LINE = 1                  # line 1 = gross domestic product
+BEA_INDUSTRY_TABLE_ID = 13        # GDPbyIndustry: contributions to % change in real GDP
+
+# The 22 industry groups BEA uses in its GDP by Industry releases.
+# code -> (short label, description prefix used as a fallback match)
+INDUSTRY_GROUPS = {
+    "11": ("Agriculture", "agriculture, forestry, fishing"),
+    "21": ("Mining", "mining"),
+    "22": ("Utilities", "utilities"),
+    "23": ("Construction", "construction"),
+    "33DG": ("Durable goods mfg.", "durable goods"),
+    "31ND": ("Nondurable goods mfg.", "nondurable goods"),
+    "42": ("Wholesale trade", "wholesale trade"),
+    "44RT": ("Retail trade", "retail trade"),
+    "48TW": ("Transportation", "transportation and warehousing"),
+    "51": ("Information", "information"),
+    "52": ("Finance and insurance", "finance and insurance"),
+    "53": ("Real estate", "real estate and rental"),
+    "54": ("Professional services", "professional, scientific"),
+    "55": ("Management of companies", "management of companies"),
+    "56": ("Administrative services", "administrative and waste"),
+    "61": ("Educational services", "educational services"),
+    "62": ("Health care", "health care and social assistance"),
+    "71": ("Arts and recreation", "arts, entertainment"),
+    "72": ("Accommodation and food", "accommodation and food"),
+    "81": ("Other services", "other services"),
+    "GF": ("Federal government", "federal"),
+    "GSL": ("State and local government", "state and local"),
+}
+GDP_TOTAL_CODE = "GDP"
+
+# ---------------------------------------------------------------------------
+# Chart colors: IBM colorblind-safe hues, stepped to pass contrast checks.
+# Fixed order; a color always belongs to the same entity.
+# ---------------------------------------------------------------------------
+PALETTE = ["#648FFF", "#DC267F", "#B58100", "#785EF0", "#FE6100", "#1D8A6B"]
+POSITIVE_COLOR = "#648FFF"
+NEGATIVE_COLOR = "#FE6100"

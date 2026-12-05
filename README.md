@@ -1,0 +1,131 @@
+# U.S. Jobs, Inflation, and GDP Dashboard
+
+A Streamlit dashboard that tracks the U.S. labor market, inflation, and economic growth.
+A GitHub Action checks the BLS and BEA APIs every weekday, adds any newly released month or
+quarter to the CSV files in this repository, and Streamlit Community Cloud redeploys the
+dashboard from the new commit. The dashboard itself never calls an API.
+
+It answers four questions:
+
+1. Where is the labor market strengthening or weakening?
+2. What is driving inflation?
+3. Does GDP growth come from most industries or only a few?
+4. Are wages keeping pace with prices?
+
+## How it works
+
+```
+BLS API ─┐
+         ├─> GitHub Action (weekdays) ─> collect_*.py ─> process.py ─> data/*.csv ─> Streamlit app
+BEA API ─┘          commits only when a new or revised period appears
+```
+
+| File | What it does |
+| --- | --- |
+| `config.py` | Every series ID, file path, industry group, and chart color, in one place |
+| `collect_bls.py` | Pulls 15 monthly BLS series. First run backfills 5 years; later runs re-pull the last year so revisions replace old values |
+| `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
+| `process.py` | Cleans the raw data and computes the dashboard measures |
+| `app.py` | The Streamlit dashboard (five tabs) |
+| `.github/workflows/update_data.yml` | The scheduled workflow |
+| `tests/` | Tests that use fake API responses, so they run without network access |
+| `data/raw/` | Raw API data, one row per series per period |
+| `data/processed/` | Analysis-ready tables the dashboard reads |
+
+## Variables
+
+| Topic | Variables | Source |
+| --- | --- | --- |
+| Jobs | Total nonfarm employment (CES0000000001), unemployment rate U-3 (LNS14000000), underemployment rate U-6 (LNS13327709), labor force participation (LNS11300000) | BLS |
+| Wages | Average hourly earnings, total private (CES0500000003) | BLS |
+| Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
+| Sector hiring | Manufacturing, construction, retail trade, financial activities, education and health, leisure and hospitality | BLS |
+| GDP | Real GDP growth, and the contribution of each of 22 industry groups | BEA |
+
+## Measures
+
+| Measure | Calculation |
+| --- | --- |
+| Monthly payroll change | Nonfarm employment this month minus last month (thousands) |
+| Three-month average change | Mean of the last three payroll changes |
+| Year-over-year growth | Percent change from the same month a year earlier |
+| Inflation rate | Year-over-year change in each CPI index |
+| Real wage growth | Wage growth minus headline inflation |
+| GDP growth breadth | Share of the 22 industry groups that added to growth in the quarter |
+| GDP growth concentration | Share of growth from the three largest contributors (blank when GDP fell) |
+
+Missing months stay blank and show as breaks in the charts. The pipeline never fills them in.
+
+## Setup
+
+### 1. Get the two free API keys
+
+- BLS: register at <https://data.bls.gov/registrationEngine/>. The key raises the limit to 500 queries a day.
+- BEA: register at <https://apps.bea.gov/api/signup/>. Click the activation link in the email.
+
+### 2. Put the code on GitHub
+
+Create a new **public** repository, then from this folder:
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/<your-username>/<repo-name>.git
+git push -u origin main
+```
+
+### 3. Add the keys as repository secrets
+
+In the repository: **Settings > Secrets and variables > Actions > New repository secret**.
+Add `BLS_API_KEY` and `BEA_API_KEY`.
+
+### 4. Run the workflow once to load the history
+
+**Actions > Update economic data > Run workflow.** The first run backfills five years and
+commits the CSV files. After that it runs on its own every weekday at 14:00 UTC.
+
+### 5. Deploy the dashboard
+
+1. Sign in at <https://share.streamlit.io> with your GitHub account.
+2. Click **Create app**, choose the repository, branch `main`, and main file `app.py`.
+3. Deploy. Every data commit from the workflow redeploys the app automatically.
+
+## Run it locally
+
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export BLS_API_KEY=your-key BEA_API_KEY=your-key       # Windows: set BLS_API_KEY=...
+python collect_bls.py
+python collect_bea.py
+python process.py
+streamlit run app.py
+```
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests check parsing, revision handling, the derived measures, idempotent reruns,
+and that every dashboard tab renders.
+
+## Troubleshooting
+
+- **The workflow fails at "git push" with a 403.** Go to **Settings > Actions > General >
+  Workflow permissions** and select **Read and write permissions**.
+- **The schedule stopped running.** GitHub pauses scheduled workflows in public repositories
+  after 60 days with no activity. Re-enable it on the Actions tab.
+- **A series is missing.** BLS sometimes skips a month (for example, during a government
+  shutdown). The chart shows a gap, and the next release fills in later months as usual.
+- **GDP tab is empty.** Check that the `BEA_API_KEY` secret exists and was activated.
+
+## Data sources
+
+- U.S. Bureau of Labor Statistics, [Public Data API](https://www.bls.gov/developers/)
+- U.S. Bureau of Economic Analysis, [Data API](https://apps.bea.gov/api/). This product uses
+  the BEA Data API but is not endorsed or certified by BEA.

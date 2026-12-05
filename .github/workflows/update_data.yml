@@ -1,0 +1,58 @@
+name: Update economic data
+
+on:
+  schedule:
+    # Every weekday at 14:00 UTC (9:00 or 10:00 a.m. Eastern), after the 8:30 a.m.
+    # release time BLS and BEA use. Release dates shift, so the scripts check daily
+    # and only change files when a new or revised period appears.
+    - cron: "0 14 * * 1-5"
+  workflow_dispatch:        # "Run workflow" button for the first backfill and for testing
+
+permissions:
+  contents: write           # lets the workflow commit updated data
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect BLS data
+        env:
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+        run: python collect_bls.py
+
+      - name: Collect BEA data
+        env:
+          BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
+        run: python collect_bea.py
+
+      - name: Process data
+        run: python process.py
+
+      - name: Commit and push if data changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No new data today." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -m "Update data $(date -u +%Y-%m-%d)"
+            git push
+            echo "New data committed; Streamlit will redeploy the dashboard." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

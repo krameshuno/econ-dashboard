@@ -1,0 +1,81 @@
+"""Build synthetic responses shaped like the BLS and BEA APIs.
+
+The numbers are made up. They exist only so the tests can check parsing and
+arithmetic without network access; they never go into data/.
+"""
+
+from __future__ import annotations
+
+import config
+
+
+def bls_response(end_year: int = 2026, end_month: int = 10, start_year: int = 2021,
+                 missing: dict[str, str] | None = None, overrides: dict | None = None) -> dict:
+    """A REQUEST_SUCCEEDED payload with every configured series.
+
+    missing:   {key: "YYYY-MM"} months reported as "-" (unavailable)
+    overrides: {(key, "YYYY-MM"): value} to simulate revisions
+    """
+    missing = missing or {}
+    overrides = overrides or {}
+    series_list = []
+    for i, (key, (sid, _, _)) in enumerate(config.BLS_SERIES.items()):
+        data = []
+        n = 0
+        for year in range(start_year, end_year + 1):
+            last_month = end_month if year == end_year else 12
+            for month in range(1, last_month + 1):
+                n += 1
+                ym = f"{year}-{month:02d}"
+                value = 100.0 + i + 0.5 * n           # simple rising series
+                value = overrides.get((key, ym), value)
+                text = "-" if missing.get(key) == ym else f"{value:.1f}"
+                notes = [{}]
+                if key == "nonfarm" and year == end_year and month >= end_month - 1:
+                    notes = [{"code": "P", "text": "preliminary"}]
+                data.append({"year": str(year), "period": f"M{month:02d}",
+                             "periodName": "", "value": text, "footnotes": notes})
+            if year < end_year:
+                data.append({"year": str(year), "period": "M13", "periodName": "Annual",
+                             "value": "999", "footnotes": [{}]})
+        series_list.append({"seriesID": sid, "data": list(reversed(data))})
+    return {"status": "REQUEST_SUCCEEDED", "responseTime": 50,
+            "message": ["No Data Available for Series X Year: 2027"],
+            "Results": {"series": series_list}}
+
+
+def bea_gdp_response(quarters: dict[str, float]) -> dict:
+    data = []
+    for period, value in quarters.items():
+        data.append({"TableName": "T10101", "SeriesCode": "A191RL", "LineNumber": "1",
+                     "LineDescription": "Gross domestic product", "TimePeriod": period,
+                     "DataValue": f"{value}", "NoteRef": "T10101"})
+        data.append({"TableName": "T10101", "SeriesCode": "DPCERL", "LineNumber": "2",
+                     "LineDescription": "Personal consumption expenditures",
+                     "TimePeriod": period, "DataValue": "9.9", "NoteRef": "T10101"})
+    return {"BEAAPI": {"Request": {}, "Results": {"Data": data}}}
+
+
+def bea_industry_response(contribs: dict[str, dict[str, float]],
+                          rename_codes: dict[str, str] | None = None) -> dict:
+    """contribs: {"2026Q2": {"11": 0.1, ...}}. Roman-numeral quarters, as BEA sends them."""
+    rename_codes = rename_codes or {}
+    roman = {1: "I", 2: "II", 3: "III", 4: "IV"}
+    data = []
+    for quarter, values in contribs.items():
+        year, q = quarter.split("Q")
+        total = sum(values.values())
+        data.append({"TableID": "13", "Frequency": "Q", "Year": year, "Quarter": roman[int(q)],
+                     "Industry": "GDP", "IndustrYDescription": "Gross domestic product",
+                     "DataValue": f"{total:.2f}", "NoteRef": "13"})
+        # A sub-industry that must NOT be picked up as a group.
+        data.append({"TableID": "13", "Frequency": "Q", "Year": year, "Quarter": roman[int(q)],
+                     "Industry": "521CI", "IndustrYDescription": "Federal Reserve banks, credit intermediation",
+                     "DataValue": "0.50", "NoteRef": "13"})
+        for code, value in values.items():
+            label, prefix = config.INDUSTRY_GROUPS[code]
+            data.append({"TableID": "13", "Frequency": "Q", "Year": year,
+                         "Quarter": roman[int(q)], "Industry": rename_codes.get(code, code),
+                         "IndustrYDescription": prefix.capitalize() + " (sample)",
+                         "DataValue": f"{value:.2f}", "NoteRef": "13"})
+    return {"BEAAPI": {"Request": {}, "Results": [{"Statistic": "Contributions", "Data": data}]}}

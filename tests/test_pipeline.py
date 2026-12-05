@@ -1,0 +1,217 @@
+"""Tests for collection, processing, and the dashboard, using synthetic API responses."""
+
+import json
+import shutil
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import collect_bea
+import collect_bls
+import config
+import process
+from tests import fake_api
+
+
+@pytest.fixture(autouse=True)
+def clean_data_dir():
+    shutil.rmtree(config.DATA_DIR, ignore_errors=True)
+    config.DATA_DIR.mkdir(parents=True)
+    yield
+
+
+def run_bls(monkeypatch, response):
+    monkeypatch.setattr(collect_bls, "fetch_bls", lambda *a, **k: response)
+    assert collect_bls.main() == 0
+
+
+def run_bea(monkeypatch, gdp, industry):
+    monkeypatch.setenv("BEA_API_KEY", "test")
+    responses = iter([gdp, industry])
+    monkeypatch.setattr(collect_bea, "fetch", lambda *a, **k: next(responses))
+    assert collect_bea.main() == 0
+
+
+# ---------------------------------------------------------------------------
+# BLS collection
+# ---------------------------------------------------------------------------
+def test_parse_bls_skips_annual_and_keeps_missing_months_blank():
+    df = collect_bls.parse_bls_response(
+        fake_api.bls_response(missing={"cpi": "2025-10"}))
+    assert not df["date"].str.endswith("13-01").any()
+    months = 5 * 12 + 10
+    assert len(df) == months * len(config.BLS_SERIES)
+    gap = df[(df["key"] == "cpi") & (df["date"] == "2025-10-01")]
+    assert len(gap) == 1 and pd.isna(gap["value"].iloc[0])
+
+
+def test_parse_bls_raises_on_failed_request():
+    with pytest.raises(RuntimeError):
+        collect_bls.parse_bls_response({"status": "REQUEST_NOT_PROCESSED", "message": ["bad key"]})
+    bad = fake_api.bls_response()
+    bad["message"].append("Series does not exist for Series XYZ")
+    with pytest.raises(RuntimeError):
+        collect_bls.parse_bls_response(bad)
+
+
+def test_new_month_is_appended_and_revisions_replace_old_values(monkeypatch):
+    run_bls(monkeypatch, fake_api.bls_response(end_month=9))
+    first = pd.read_csv(config.BLS_RAW_FILE)
+    assert first["date"].max() == "2026-09-01"
+
+    revised = fake_api.bls_response(end_month=10, overrides={("nonfarm", "2026-09"): 555.0})
+    run_bls(monkeypatch, revised)
+    second = pd.read_csv(config.BLS_RAW_FILE)
+    assert second["date"].max() == "2026-10-01"
+    sep = second[(second["key"] == "nonfarm") & (second["date"] == "2026-09-01")]["value"]
+    assert sep.tolist() == [555.0]
+    assert not second.duplicated(["series_id", "date"]).any()
+    meta = json.loads(config.METADATA_FILE.read_text())
+    assert meta["bls"]["latest_period"] == "2026-10-01"
+
+
+def test_rerun_with_same_data_changes_nothing(monkeypatch):
+    response = fake_api.bls_response()
+    run_bls(monkeypatch, response)
+    process.main()
+    before = {p: p.read_bytes() for p in config.DATA_DIR.rglob("*") if p.is_file()}
+    run_bls(monkeypatch, response)
+    process.main()
+    after = {p: p.read_bytes() for p in config.DATA_DIR.rglob("*") if p.is_file()}
+    assert before == after
+
+
+# ---------------------------------------------------------------------------
+# Processing: monthly measures
+# ---------------------------------------------------------------------------
+def test_monthly_measures(monkeypatch):
+    run_bls(monkeypatch, fake_api.bls_response(missing={"cpi": "2025-10"}))
+    assert process.main() == 0
+    m = pd.read_csv(config.MONTHLY_FILE, parse_dates=["date"]).set_index("date")
+
+    # Payroll change is the month-to-month difference (0.5 per month in the fake data).
+    assert m["payroll_change"].dropna().round(6).eq(0.5).all()
+    # Year-over-year growth matches a hand calculation.
+    now, year_ago = m.loc["2026-06-01", "ahe"], m.loc["2025-06-01", "ahe"]
+    assert m.loc["2026-06-01", "ahe_yoy"] == pytest.approx((now / year_ago - 1) * 100, abs=1e-3)
+    # Real wage growth = wage growth minus inflation.
+    row = m.loc["2026-06-01"]
+    assert row["real_wage_growth"] == pytest.approx(row["ahe_yoy"] - row["cpi_yoy"], abs=1e-3)
+    # A missing CPI month leaves gaps in that month and a year later, not interpolated values.
+    assert np.isnan(m.loc["2025-10-01", "cpi_yoy"])
+    assert np.isnan(m.loc["2026-10-01", "cpi_yoy"])
+    assert not np.isnan(m.loc["2026-09-01", "cpi_yoy"])
+    # Latest two payroll months carry the preliminary flag.
+    assert m["nonfarm_preliminary"].tail(2).all() and not m["nonfarm_preliminary"].iloc[-3]
+
+
+# ---------------------------------------------------------------------------
+# BEA collection and GDP measures
+# ---------------------------------------------------------------------------
+def industry_values(n_positive: int, big: tuple = (1.0, 0.6, 0.4)) -> dict:
+    codes = list(config.INDUSTRY_GROUPS)
+    values = {}
+    for i, code in enumerate(codes):
+        if i < len(big):
+            values[code] = big[i]
+        elif i < n_positive:
+            values[code] = 0.05
+        else:
+            values[code] = -0.02
+    return values
+
+
+def test_quarter_labels():
+    assert collect_bea.to_quarter_label("2026", "III") == "2026Q3"
+    assert collect_bea.to_quarter_label(2026, "4") == "2026Q4"
+    assert collect_bea.to_quarter_label("2025", "Q1") == "2025Q1"
+
+
+def test_gdp_breadth_and_concentration(monkeypatch):
+    gdp = fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0})
+    industry = fake_api.bea_industry_response({
+        "2026Q1": {c: -0.1 for c in config.INDUSTRY_GROUPS},
+        "2026Q2": industry_values(n_positive=15),
+    })
+    run_bea(monkeypatch, gdp, industry)
+    run_bls(monkeypatch, fake_api.bls_response())
+    process.main()
+
+    q = pd.read_csv(config.GDP_QUARTERLY_FILE).set_index("quarter")
+    contrib = pd.read_csv(config.GDP_CONTRIB_FILE, dtype={"industry_code": str})
+
+    assert set(contrib["industry_code"]) == set(config.INDUSTRY_GROUPS)   # 22 groups, no sub-industries
+    assert q.loc["2026Q2", "industries_reported"] == 22
+    assert q.loc["2026Q2", "industries_growing"] == 15
+    assert q.loc["2026Q2", "breadth_pct"] == pytest.approx(100 * 15 / 22, abs=1e-3)
+    total = 1.0 + 0.6 + 0.4 + 12 * 0.05 - 7 * 0.02
+    assert q.loc["2026Q2", "top3_share_pct"] == pytest.approx(100 * 2.0 / total, abs=1e-2)
+    # Shrinking quarter: concentration is undefined, breadth is zero.
+    assert np.isnan(q.loc["2026Q1", "top3_share_pct"])
+    assert q.loc["2026Q1", "breadth_pct"] == 0
+    # Headline GDP can be a quarter ahead of the industry detail.
+    assert q.loc["2026Q3", "gdp_growth"] == 3.0 and np.isnan(q.loc["2026Q3", "breadth_pct"])
+
+
+def test_industry_fallback_matches_by_description(monkeypatch):
+    industry = fake_api.bea_industry_response(
+        {"2026Q2": industry_values(n_positive=22)},
+        rename_codes={"44RT": "44-45", "GF": "G-FED"},
+    )
+    run_bea(monkeypatch, fake_api.bea_gdp_response({"2026Q2": 2.0}), industry)
+    run_bls(monkeypatch, fake_api.bls_response())
+    process.main()
+    contrib = pd.read_csv(config.GDP_CONTRIB_FILE, dtype={"industry_code": str})
+    fed = contrib[contrib["industry"] == "Federal government"]["contribution"]
+    assert len(contrib) == 22
+    assert fed.tolist() != [0.5]     # not the "Federal Reserve banks" sub-industry
+
+
+def test_bea_skips_without_key(monkeypatch):
+    monkeypatch.delenv("BEA_API_KEY", raising=False)
+    assert collect_bea.main() == 0
+    assert not config.BEA_GDP_RAW_FILE.exists()
+
+
+def test_bea_error_is_reported():
+    with pytest.raises(RuntimeError):
+        collect_bea.parse_gdp({"BEAAPI": {"Results": {"Error": {"APIErrorDescription": "bad"}}}})
+
+
+# ---------------------------------------------------------------------------
+# Dashboard
+# ---------------------------------------------------------------------------
+def test_dashboard_renders_every_tab(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    run_bls(monkeypatch, fake_api.bls_response(missing={"cpi": "2025-10", "unemployment": "2025-10"}))
+    run_bea(
+        monkeypatch,
+        fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0}),
+        fake_api.bea_industry_response({
+            "2026Q1": {c: -0.1 for c in config.INDUSTRY_GROUPS},
+            "2026Q2": industry_values(n_positive=15),
+        }),
+    )
+    process.main()
+
+    at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
+    assert not at.exception, at.exception
+    assert len(at.tabs) == 5
+    assert len(at.metric) >= 8
+    assert at.metric[0].value.endswith("K")
+
+    # Switching sectors and the quarter selector reruns cleanly.
+    at.multiselect[0].set_value(["emp_retail", "emp_leisure"]).run()
+    at.radio[0].set_value("Employment, start of range = 100").run()
+    at.selectbox[0].set_value("2026Q1").run()
+    assert not at.exception, at.exception
+
+
+def test_dashboard_without_data_shows_instructions():
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
+    assert not at.exception
+    assert "No data yet" in at.info[0].value
