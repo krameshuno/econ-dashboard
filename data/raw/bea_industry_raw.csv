@@ -1,0 +1,2179 @@
+quarter,industry_code,industry_description,contribution
+2021Q1,11,"Agriculture, forestry, fishing, and hunting",-0.01
+2021Q1,111CA,Farms,0.06
+2021Q1,113FF,"Forestry, fishing, and related activities",-0.07
+2021Q1,21,Mining,0.25
+2021Q1,211,Oil and gas extraction,0.12
+2021Q1,212,"Mining, except oil and gas",0.07
+2021Q1,213,Support activities for mining,0.06
+2021Q1,22,Utilities,-0.11
+2021Q1,23,Construction,0.15
+2021Q1,311FT,Food and beverage and tobacco products,0.02
+2021Q1,313TT,Textile mills and textile product mills,0.01
+2021Q1,315AL,Apparel and leather and allied products,0.01
+2021Q1,31G,Manufacturing,0.59
+2021Q1,31ND,Nondurable goods,0.18
+2021Q1,321,Wood products,0.02
+2021Q1,322,Paper products,-0.07
+2021Q1,323,Printing and related support activities,0.03
+2021Q1,324,Petroleum and coal products,0.34
+2021Q1,325,Chemical products,-0.18
+2021Q1,326,Plastics and rubber products,0.02
+2021Q1,327,Nonmetallic mineral products,0
+2021Q1,331,Primary metals,-0.07
+2021Q1,332,Fabricated metal products,0.08
+2021Q1,333,Machinery,0.16
+2021Q1,334,Computer and electronic products,0.14
+2021Q1,335,"Electrical equipment, appliances, and components",0.07
+2021Q1,3361MV,"Motor vehicles, bodies and trailers, and parts",-0.05
+2021Q1,3364OT,Other transportation equipment,0.01
+2021Q1,337,Furniture and related products,-0.02
+2021Q1,339,Miscellaneous manufacturing,0.06
+2021Q1,33DG,Durable goods,0.41
+2021Q1,42,Wholesale trade,-0.19
+2021Q1,441,Motor vehicle and parts dealers,0.47
+2021Q1,445,Food and beverage stores,0.09
+2021Q1,44RT,Retail trade,1.43
+2021Q1,452,General merchandise stores,0.18
+2021Q1,481,Air transportation,0.51
+2021Q1,482,Rail transportation,0.01
+2021Q1,483,Water transportation,0
+2021Q1,484,Truck transportation,0.09
+2021Q1,485,Transit and ground passenger transportation,-0.06
+2021Q1,486,Pipeline transportation,0.09
+2021Q1,487OS,Other transportation and support activities,0.11
+2021Q1,48TW,Transportation and warehousing,0.8
+2021Q1,493,Warehousing and storage,0.06
+2021Q1,4A0,Other retail,0.69
+2021Q1,51,Information,0.81
+2021Q1,511,"Publishing industries, except internet (includes software)",0.45
+2021Q1,512,Motion picture and sound recording industries,0
+2021Q1,513,Broadcasting and telecommunications,0.17
+2021Q1,514,"Data processing, internet publishing, and other information services",0.19
+2021Q1,52,Finance and insurance,0.07
+2021Q1,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.18
+2021Q1,523,"Securities, commodity contracts, and investments",-0.1
+2021Q1,524,Insurance carriers and related activities,0.22
+2021Q1,525,"Funds, trusts, and other financial vehicles",0.14
+2021Q1,53,Real estate and rental and leasing,0.79
+2021Q1,531,Real estate,0.84
+2021Q1,532RL,Rental and leasing services and lessors of intangible assets,-0.05
+2021Q1,54,"Professional, scientific, and technical services",1.21
+2021Q1,5411,Legal services,0.33
+2021Q1,5412OP,"Miscellaneous professional, scientific, and technical services",0.46
+2021Q1,5415,Computer systems design and related services,0.42
+2021Q1,55,Management of companies and enterprises,0.03
+2021Q1,56,Administrative and waste management services,0.49
+2021Q1,561,Administrative and support services,0.49
+2021Q1,562,Waste management and remediation services,0.01
+2021Q1,6,"Educational services, health care, and social assistance",-0.51
+2021Q1,61,Educational services,0.09
+2021Q1,62,Health care and social assistance,-0.6
+2021Q1,621,Ambulatory health care services,-0.26
+2021Q1,622,Hospitals,-0.23
+2021Q1,623,Nursing and residential care facilities,-0.05
+2021Q1,624,Social assistance,-0.06
+2021Q1,7,"Arts, entertainment, recreation, accommodation, and food services",0.62
+2021Q1,71,"Arts, entertainment, and recreation",0.25
+2021Q1,711AS,"Performing arts, spectator sports, museums, and related activities",0.12
+2021Q1,713,"Amusements, gambling, and recreation industries",0.13
+2021Q1,72,Accommodation and food services,0.36
+2021Q1,721,Accommodation,0.12
+2021Q1,722,Food services and drinking places,0.24
+2021Q1,81,"Other services, except government",-0.26
+2021Q1,FIRE,"Finance, insurance, real estate, rental, and leasing",0.87
+2021Q1,G,Government,0.06
+2021Q1,GDP,Gross domestic product,6.2
+2021Q1,GF,Federal,-0.02
+2021Q1,GFE,Government enterprises,-0.1
+2021Q1,GFG,General government,0.08
+2021Q1,GFGD,National defense,0.05
+2021Q1,GFGN,Nondefense,0.03
+2021Q1,GSL,State and local,0.08
+2021Q1,GSLE,Government enterprises,0.05
+2021Q1,GSLG,General government,0.03
+2021Q1,HS,Housing,0.23
+2021Q1,ORE,Other real estate,0.61
+2021Q1,PGOOD,Private goods-producing industries<sup>1</sup>,0.97
+2021Q1,PROF,Professional and business services,1.74
+2021Q1,PSERV,Private services-producing industries<sup>2</sup>,5.21
+2021Q1,PVT,Private industries,6.18
+2021Q2,11,"Agriculture, forestry, fishing, and hunting",-0.04
+2021Q2,111CA,Farms,0.01
+2021Q2,113FF,"Forestry, fishing, and related activities",-0.05
+2021Q2,21,Mining,-0.01
+2021Q2,211,Oil and gas extraction,-0.14
+2021Q2,212,"Mining, except oil and gas",-0.02
+2021Q2,213,Support activities for mining,0.16
+2021Q2,22,Utilities,0.13
+2021Q2,23,Construction,0.13
+2021Q2,311FT,Food and beverage and tobacco products,-0.33
+2021Q2,313TT,Textile mills and textile product mills,0
+2021Q2,315AL,Apparel and leather and allied products,0.02
+2021Q2,31G,Manufacturing,0.58
+2021Q2,31ND,Nondurable goods,0.45
+2021Q2,321,Wood products,-0.1
+2021Q2,322,Paper products,-0.03
+2021Q2,323,Printing and related support activities,0.02
+2021Q2,324,Petroleum and coal products,0.69
+2021Q2,325,Chemical products,0.16
+2021Q2,326,Plastics and rubber products,-0.08
+2021Q2,327,Nonmetallic mineral products,-0.02
+2021Q2,331,Primary metals,-0.09
+2021Q2,332,Fabricated metal products,-0.14
+2021Q2,333,Machinery,0.09
+2021Q2,334,Computer and electronic products,0.13
+2021Q2,335,"Electrical equipment, appliances, and components",-0.01
+2021Q2,3361MV,"Motor vehicles, bodies and trailers, and parts",0.05
+2021Q2,3364OT,Other transportation equipment,0.3
+2021Q2,337,Furniture and related products,0.01
+2021Q2,339,Miscellaneous manufacturing,-0.08
+2021Q2,33DG,Durable goods,0.13
+2021Q2,42,Wholesale trade,-0.07
+2021Q2,441,Motor vehicle and parts dealers,-0.96
+2021Q2,445,Food and beverage stores,0.11
+2021Q2,44RT,Retail trade,-1.05
+2021Q2,452,General merchandise stores,-0.03
+2021Q2,481,Air transportation,0.29
+2021Q2,482,Rail transportation,0.02
+2021Q2,483,Water transportation,0.04
+2021Q2,484,Truck transportation,0.12
+2021Q2,485,Transit and ground passenger transportation,0.07
+2021Q2,486,Pipeline transportation,-0.07
+2021Q2,487OS,Other transportation and support activities,-0.27
+2021Q2,48TW,Transportation and warehousing,0.25
+2021Q2,493,Warehousing and storage,0.06
+2021Q2,4A0,Other retail,-0.17
+2021Q2,51,Information,0.94
+2021Q2,511,"Publishing industries, except internet (includes software)",0.29
+2021Q2,512,Motion picture and sound recording industries,0.12
+2021Q2,513,Broadcasting and telecommunications,0.15
+2021Q2,514,"Data processing, internet publishing, and other information services",0.38
+2021Q2,52,Finance and insurance,0.47
+2021Q2,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.04
+2021Q2,523,"Securities, commodity contracts, and investments",0.23
+2021Q2,524,Insurance carriers and related activities,-0.12
+2021Q2,525,"Funds, trusts, and other financial vehicles",0.32
+2021Q2,53,Real estate and rental and leasing,1.07
+2021Q2,531,Real estate,0.87
+2021Q2,532RL,Rental and leasing services and lessors of intangible assets,0.2
+2021Q2,54,"Professional, scientific, and technical services",1.25
+2021Q2,5411,Legal services,-0.13
+2021Q2,5412OP,"Miscellaneous professional, scientific, and technical services",1.05
+2021Q2,5415,Computer systems design and related services,0.33
+2021Q2,55,Management of companies and enterprises,-0.05
+2021Q2,56,Administrative and waste management services,0.14
+2021Q2,561,Administrative and support services,0.1
+2021Q2,562,Waste management and remediation services,0.04
+2021Q2,6,"Educational services, health care, and social assistance",0.43
+2021Q2,61,Educational services,0.12
+2021Q2,62,Health care and social assistance,0.32
+2021Q2,621,Ambulatory health care services,0.26
+2021Q2,622,Hospitals,-0.02
+2021Q2,623,Nursing and residential care facilities,0.02
+2021Q2,624,Social assistance,0.06
+2021Q2,7,"Arts, entertainment, recreation, accommodation, and food services",2.36
+2021Q2,71,"Arts, entertainment, and recreation",0.26
+2021Q2,711AS,"Performing arts, spectator sports, museums, and related activities",0
+2021Q2,713,"Amusements, gambling, and recreation industries",0.26
+2021Q2,72,Accommodation and food services,2.1
+2021Q2,721,Accommodation,0.72
+2021Q2,722,Food services and drinking places,1.37
+2021Q2,81,"Other services, except government",0.39
+2021Q2,FIRE,"Finance, insurance, real estate, rental, and leasing",1.54
+2021Q2,G,Government,0.26
+2021Q2,GDP,Gross domestic product,7.1
+2021Q2,GF,Federal,0.11
+2021Q2,GFE,Government enterprises,0.05
+2021Q2,GFG,General government,0.06
+2021Q2,GFGD,National defense,0.01
+2021Q2,GFGN,Nondefense,0.04
+2021Q2,GSL,State and local,0.16
+2021Q2,GSLE,Government enterprises,-0.02
+2021Q2,GSLG,General government,0.18
+2021Q2,HS,Housing,0.73
+2021Q2,ORE,Other real estate,0.14
+2021Q2,PGOOD,Private goods-producing industries<sup>1</sup>,0.66
+2021Q2,PROF,Professional and business services,1.34
+2021Q2,PSERV,Private services-producing industries<sup>2</sup>,6.26
+2021Q2,PVT,Private industries,6.92
+2021Q3,11,"Agriculture, forestry, fishing, and hunting",0
+2021Q3,111CA,Farms,0.02
+2021Q3,113FF,"Forestry, fishing, and related activities",-0.02
+2021Q3,21,Mining,0.09
+2021Q3,211,Oil and gas extraction,0.01
+2021Q3,212,"Mining, except oil and gas",0
+2021Q3,213,Support activities for mining,0.07
+2021Q3,22,Utilities,0.08
+2021Q3,23,Construction,-0.34
+2021Q3,311FT,Food and beverage and tobacco products,0.18
+2021Q3,313TT,Textile mills and textile product mills,-0.01
+2021Q3,315AL,Apparel and leather and allied products,0.01
+2021Q3,31G,Manufacturing,-0.07
+2021Q3,31ND,Nondurable goods,0.29
+2021Q3,321,Wood products,0
+2021Q3,322,Paper products,0.02
+2021Q3,323,Printing and related support activities,-0.01
+2021Q3,324,Petroleum and coal products,0.01
+2021Q3,325,Chemical products,0.1
+2021Q3,326,Plastics and rubber products,-0.01
+2021Q3,327,Nonmetallic mineral products,-0.03
+2021Q3,331,Primary metals,-0.08
+2021Q3,332,Fabricated metal products,0
+2021Q3,333,Machinery,-0.09
+2021Q3,334,Computer and electronic products,-0.22
+2021Q3,335,"Electrical equipment, appliances, and components",-0.02
+2021Q3,3361MV,"Motor vehicles, bodies and trailers, and parts",0
+2021Q3,3364OT,Other transportation equipment,0.05
+2021Q3,337,Furniture and related products,0.01
+2021Q3,339,Miscellaneous manufacturing,0.02
+2021Q3,33DG,Durable goods,-0.36
+2021Q3,42,Wholesale trade,-0.8
+2021Q3,441,Motor vehicle and parts dealers,-1.01
+2021Q3,445,Food and beverage stores,-0.11
+2021Q3,44RT,Retail trade,-1.37
+2021Q3,452,General merchandise stores,0.04
+2021Q3,481,Air transportation,0.2
+2021Q3,482,Rail transportation,-0.02
+2021Q3,483,Water transportation,0.04
+2021Q3,484,Truck transportation,0.09
+2021Q3,485,Transit and ground passenger transportation,0.12
+2021Q3,486,Pipeline transportation,0
+2021Q3,487OS,Other transportation and support activities,-0.09
+2021Q3,48TW,Transportation and warehousing,0.39
+2021Q3,493,Warehousing and storage,0.05
+2021Q3,4A0,Other retail,-0.29
+2021Q3,51,Information,0.54
+2021Q3,511,"Publishing industries, except internet (includes software)",0.07
+2021Q3,512,Motion picture and sound recording industries,0.23
+2021Q3,513,Broadcasting and telecommunications,0.04
+2021Q3,514,"Data processing, internet publishing, and other information services",0.21
+2021Q3,52,Finance and insurance,-0.06
+2021Q3,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.17
+2021Q3,523,"Securities, commodity contracts, and investments",-0.1
+2021Q3,524,Insurance carriers and related activities,0.13
+2021Q3,525,"Funds, trusts, and other financial vehicles",0.08
+2021Q3,53,Real estate and rental and leasing,0.83
+2021Q3,531,Real estate,0.72
+2021Q3,532RL,Rental and leasing services and lessors of intangible assets,0.12
+2021Q3,54,"Professional, scientific, and technical services",1.35
+2021Q3,5411,Legal services,0.19
+2021Q3,5412OP,"Miscellaneous professional, scientific, and technical services",0.85
+2021Q3,5415,Computer systems design and related services,0.31
+2021Q3,55,Management of companies and enterprises,0.35
+2021Q3,56,Administrative and waste management services,0.47
+2021Q3,561,Administrative and support services,0.43
+2021Q3,562,Waste management and remediation services,0.03
+2021Q3,6,"Educational services, health care, and social assistance",0.42
+2021Q3,61,Educational services,0.13
+2021Q3,62,Health care and social assistance,0.29
+2021Q3,621,Ambulatory health care services,0.09
+2021Q3,622,Hospitals,0.18
+2021Q3,623,Nursing and residential care facilities,0.04
+2021Q3,624,Social assistance,-0.01
+2021Q3,7,"Arts, entertainment, recreation, accommodation, and food services",0.76
+2021Q3,71,"Arts, entertainment, and recreation",0.25
+2021Q3,711AS,"Performing arts, spectator sports, museums, and related activities",0.2
+2021Q3,713,"Amusements, gambling, and recreation industries",0.04
+2021Q3,72,Accommodation and food services,0.51
+2021Q3,721,Accommodation,0.2
+2021Q3,722,Food services and drinking places,0.31
+2021Q3,81,"Other services, except government",0.18
+2021Q3,FIRE,"Finance, insurance, real estate, rental, and leasing",0.77
+2021Q3,G,Government,0.34
+2021Q3,GDP,Gross domestic product,3.2
+2021Q3,GF,Federal,0.02
+2021Q3,GFE,Government enterprises,0.01
+2021Q3,GFG,General government,0.01
+2021Q3,GFGD,National defense,-0.02
+2021Q3,GFGN,Nondefense,0.03
+2021Q3,GSL,State and local,0.32
+2021Q3,GSLE,Government enterprises,0.12
+2021Q3,GSLG,General government,0.2
+2021Q3,HS,Housing,0.35
+2021Q3,ORE,Other real estate,0.37
+2021Q3,PGOOD,Private goods-producing industries<sup>1</sup>,-0.32
+2021Q3,PROF,Professional and business services,2.17
+2021Q3,PSERV,Private services-producing industries<sup>2</sup>,3.16
+2021Q3,PVT,Private industries,2.83
+2021Q4,11,"Agriculture, forestry, fishing, and hunting",0.14
+2021Q4,111CA,Farms,0.14
+2021Q4,113FF,"Forestry, fishing, and related activities",-0.01
+2021Q4,21,Mining,-0.09
+2021Q4,211,Oil and gas extraction,-0.18
+2021Q4,212,"Mining, except oil and gas",0.03
+2021Q4,213,Support activities for mining,0.07
+2021Q4,22,Utilities,-0.09
+2021Q4,23,Construction,-0.44
+2021Q4,311FT,Food and beverage and tobacco products,0.21
+2021Q4,313TT,Textile mills and textile product mills,-0.01
+2021Q4,315AL,Apparel and leather and allied products,0.01
+2021Q4,31G,Manufacturing,1.39
+2021Q4,31ND,Nondurable goods,0.81
+2021Q4,321,Wood products,0
+2021Q4,322,Paper products,-0.04
+2021Q4,323,Printing and related support activities,0
+2021Q4,324,Petroleum and coal products,0.13
+2021Q4,325,Chemical products,0.48
+2021Q4,326,Plastics and rubber products,0.03
+2021Q4,327,Nonmetallic mineral products,0.03
+2021Q4,331,Primary metals,-0.17
+2021Q4,332,Fabricated metal products,0.15
+2021Q4,333,Machinery,0.15
+2021Q4,334,Computer and electronic products,0.1
+2021Q4,335,"Electrical equipment, appliances, and components",0
+2021Q4,3361MV,"Motor vehicles, bodies and trailers, and parts",0.26
+2021Q4,3364OT,Other transportation equipment,-0.03
+2021Q4,337,Furniture and related products,0
+2021Q4,339,Miscellaneous manufacturing,0.09
+2021Q4,33DG,Durable goods,0.58
+2021Q4,42,Wholesale trade,0.45
+2021Q4,441,Motor vehicle and parts dealers,-0.14
+2021Q4,445,Food and beverage stores,0.02
+2021Q4,44RT,Retail trade,0.1
+2021Q4,452,General merchandise stores,-0.1
+2021Q4,481,Air transportation,0.26
+2021Q4,482,Rail transportation,0.03
+2021Q4,483,Water transportation,0.04
+2021Q4,484,Truck transportation,0.07
+2021Q4,485,Transit and ground passenger transportation,0.06
+2021Q4,486,Pipeline transportation,-0.01
+2021Q4,487OS,Other transportation and support activities,-0.05
+2021Q4,48TW,Transportation and warehousing,0.39
+2021Q4,493,Warehousing and storage,-0.02
+2021Q4,4A0,Other retail,0.31
+2021Q4,51,Information,0.95
+2021Q4,511,"Publishing industries, except internet (includes software)",0.12
+2021Q4,512,Motion picture and sound recording industries,0.28
+2021Q4,513,Broadcasting and telecommunications,0.18
+2021Q4,514,"Data processing, internet publishing, and other information services",0.37
+2021Q4,52,Finance and insurance,0.5
+2021Q4,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.35
+2021Q4,523,"Securities, commodity contracts, and investments",0.45
+2021Q4,524,Insurance carriers and related activities,0.45
+2021Q4,525,"Funds, trusts, and other financial vehicles",-0.04
+2021Q4,53,Real estate and rental and leasing,1.39
+2021Q4,531,Real estate,1.3
+2021Q4,532RL,Rental and leasing services and lessors of intangible assets,0.09
+2021Q4,54,"Professional, scientific, and technical services",0.89
+2021Q4,5411,Legal services,-0.01
+2021Q4,5412OP,"Miscellaneous professional, scientific, and technical services",0.7
+2021Q4,5415,Computer systems design and related services,0.21
+2021Q4,55,Management of companies and enterprises,-0.02
+2021Q4,56,Administrative and waste management services,0.49
+2021Q4,561,Administrative and support services,0.44
+2021Q4,562,Waste management and remediation services,0.05
+2021Q4,6,"Educational services, health care, and social assistance",0.59
+2021Q4,61,Educational services,0.07
+2021Q4,62,Health care and social assistance,0.52
+2021Q4,621,Ambulatory health care services,0.38
+2021Q4,622,Hospitals,0.06
+2021Q4,623,Nursing and residential care facilities,0.04
+2021Q4,624,Social assistance,0.04
+2021Q4,7,"Arts, entertainment, recreation, accommodation, and food services",0.15
+2021Q4,71,"Arts, entertainment, and recreation",0.18
+2021Q4,711AS,"Performing arts, spectator sports, museums, and related activities",0.1
+2021Q4,713,"Amusements, gambling, and recreation industries",0.08
+2021Q4,72,Accommodation and food services,-0.03
+2021Q4,721,Accommodation,0.02
+2021Q4,722,Food services and drinking places,-0.05
+2021Q4,81,"Other services, except government",0.02
+2021Q4,FIRE,"Finance, insurance, real estate, rental, and leasing",1.89
+2021Q4,G,Government,0
+2021Q4,GDP,Gross domestic product,6.8
+2021Q4,GF,Federal,-0.07
+2021Q4,GFE,Government enterprises,-0.08
+2021Q4,GFG,General government,0.01
+2021Q4,GFGD,National defense,-0.01
+2021Q4,GFGN,Nondefense,0.03
+2021Q4,GSL,State and local,0.07
+2021Q4,GSLE,Government enterprises,0.05
+2021Q4,GSLG,General government,0.01
+2021Q4,HS,Housing,0.37
+2021Q4,ORE,Other real estate,0.93
+2021Q4,PGOOD,Private goods-producing industries<sup>1</sup>,1
+2021Q4,PROF,Professional and business services,1.37
+2021Q4,PSERV,Private services-producing industries<sup>2</sup>,5.81
+2021Q4,PVT,Private industries,6.81
+2022Q1,11,"Agriculture, forestry, fishing, and hunting",-0.13
+2022Q1,111CA,Farms,-0.1
+2022Q1,113FF,"Forestry, fishing, and related activities",-0.03
+2022Q1,21,Mining,-0.54
+2022Q1,211,Oil and gas extraction,-0.52
+2022Q1,212,"Mining, except oil and gas",-0.04
+2022Q1,213,Support activities for mining,0.03
+2022Q1,22,Utilities,-0.31
+2022Q1,23,Construction,0.23
+2022Q1,311FT,Food and beverage and tobacco products,-0.01
+2022Q1,313TT,Textile mills and textile product mills,-0.01
+2022Q1,315AL,Apparel and leather and allied products,-0.01
+2022Q1,31G,Manufacturing,-0.74
+2022Q1,31ND,Nondurable goods,-0.69
+2022Q1,321,Wood products,-0.07
+2022Q1,322,Paper products,0
+2022Q1,323,Printing and related support activities,-0.04
+2022Q1,324,Petroleum and coal products,-0.48
+2022Q1,325,Chemical products,-0.08
+2022Q1,326,Plastics and rubber products,-0.07
+2022Q1,327,Nonmetallic mineral products,-0.05
+2022Q1,331,Primary metals,0.22
+2022Q1,332,Fabricated metal products,-0.12
+2022Q1,333,Machinery,-0.1
+2022Q1,334,Computer and electronic products,-0.01
+2022Q1,335,"Electrical equipment, appliances, and components",-0.02
+2022Q1,3361MV,"Motor vehicles, bodies and trailers, and parts",0.21
+2022Q1,3364OT,Other transportation equipment,-0.02
+2022Q1,337,Furniture and related products,0
+2022Q1,339,Miscellaneous manufacturing,-0.07
+2022Q1,33DG,Durable goods,-0.04
+2022Q1,42,Wholesale trade,-0.16
+2022Q1,441,Motor vehicle and parts dealers,-0.05
+2022Q1,445,Food and beverage stores,-0.03
+2022Q1,44RT,Retail trade,-0.34
+2022Q1,452,General merchandise stores,0.02
+2022Q1,481,Air transportation,0.05
+2022Q1,482,Rail transportation,0.01
+2022Q1,483,Water transportation,-0.05
+2022Q1,484,Truck transportation,-0.37
+2022Q1,485,Transit and ground passenger transportation,0.05
+2022Q1,486,Pipeline transportation,-0.03
+2022Q1,487OS,Other transportation and support activities,0.08
+2022Q1,48TW,Transportation and warehousing,-0.26
+2022Q1,493,Warehousing and storage,0
+2022Q1,4A0,Other retail,-0.27
+2022Q1,51,Information,-0.25
+2022Q1,511,"Publishing industries, except internet (includes software)",-0.06
+2022Q1,512,Motion picture and sound recording industries,-0.12
+2022Q1,513,Broadcasting and telecommunications,-0.24
+2022Q1,514,"Data processing, internet publishing, and other information services",0.17
+2022Q1,52,Finance and insurance,-0.7
+2022Q1,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.51
+2022Q1,523,"Securities, commodity contracts, and investments",-0.07
+2022Q1,524,Insurance carriers and related activities,0.16
+2022Q1,525,"Funds, trusts, and other financial vehicles",-0.28
+2022Q1,53,Real estate and rental and leasing,0.83
+2022Q1,531,Real estate,0.75
+2022Q1,532RL,Rental and leasing services and lessors of intangible assets,0.08
+2022Q1,54,"Professional, scientific, and technical services",0.25
+2022Q1,5411,Legal services,0.04
+2022Q1,5412OP,"Miscellaneous professional, scientific, and technical services",0.05
+2022Q1,5415,Computer systems design and related services,0.16
+2022Q1,55,Management of companies and enterprises,0.05
+2022Q1,56,Administrative and waste management services,0.39
+2022Q1,561,Administrative and support services,0.39
+2022Q1,562,Waste management and remediation services,0
+2022Q1,6,"Educational services, health care, and social assistance",0.57
+2022Q1,61,Educational services,0.09
+2022Q1,62,Health care and social assistance,0.48
+2022Q1,621,Ambulatory health care services,0.27
+2022Q1,622,Hospitals,-0.08
+2022Q1,623,Nursing and residential care facilities,0.09
+2022Q1,624,Social assistance,0.19
+2022Q1,7,"Arts, entertainment, recreation, accommodation, and food services",-0.26
+2022Q1,71,"Arts, entertainment, and recreation",0.06
+2022Q1,711AS,"Performing arts, spectator sports, museums, and related activities",0.1
+2022Q1,713,"Amusements, gambling, and recreation industries",-0.05
+2022Q1,72,Accommodation and food services,-0.31
+2022Q1,721,Accommodation,-0.25
+2022Q1,722,Food services and drinking places,-0.07
+2022Q1,81,"Other services, except government",0.17
+2022Q1,FIRE,"Finance, insurance, real estate, rental, and leasing",0.14
+2022Q1,G,Government,0.18
+2022Q1,GDP,Gross domestic product,-1
+2022Q1,GF,Federal,0.04
+2022Q1,GFE,Government enterprises,0.02
+2022Q1,GFG,General government,0.02
+2022Q1,GFGD,National defense,0
+2022Q1,GFGN,Nondefense,0.02
+2022Q1,GSL,State and local,0.14
+2022Q1,GSLE,Government enterprises,0.02
+2022Q1,GSLG,General government,0.12
+2022Q1,HS,Housing,0.61
+2022Q1,ORE,Other real estate,0.14
+2022Q1,PGOOD,Private goods-producing industries<sup>1</sup>,-1.18
+2022Q1,PROF,Professional and business services,0.68
+2022Q1,PSERV,Private services-producing industries<sup>2</sup>,-0.02
+2022Q1,PVT,Private industries,-1.2
+2022Q2,11,"Agriculture, forestry, fishing, and hunting",-0.07
+2022Q2,111CA,Farms,-0.04
+2022Q2,113FF,"Forestry, fishing, and related activities",-0.03
+2022Q2,21,Mining,-0.2
+2022Q2,211,Oil and gas extraction,-0.15
+2022Q2,212,"Mining, except oil and gas",-0.07
+2022Q2,213,Support activities for mining,0.02
+2022Q2,22,Utilities,-0.22
+2022Q2,23,Construction,-0.69
+2022Q2,311FT,Food and beverage and tobacco products,-0.1
+2022Q2,313TT,Textile mills and textile product mills,-0.01
+2022Q2,315AL,Apparel and leather and allied products,0.01
+2022Q2,31G,Manufacturing,-0.46
+2022Q2,31ND,Nondurable goods,-0.53
+2022Q2,321,Wood products,0.01
+2022Q2,322,Paper products,-0.04
+2022Q2,323,Printing and related support activities,-0.03
+2022Q2,324,Petroleum and coal products,-0.05
+2022Q2,325,Chemical products,-0.31
+2022Q2,326,Plastics and rubber products,-0.01
+2022Q2,327,Nonmetallic mineral products,0.03
+2022Q2,331,Primary metals,0.06
+2022Q2,332,Fabricated metal products,-0.02
+2022Q2,333,Machinery,-0.09
+2022Q2,334,Computer and electronic products,-0.04
+2022Q2,335,"Electrical equipment, appliances, and components",-0.02
+2022Q2,3361MV,"Motor vehicles, bodies and trailers, and parts",0.21
+2022Q2,3364OT,Other transportation equipment,-0.04
+2022Q2,337,Furniture and related products,-0.02
+2022Q2,339,Miscellaneous manufacturing,-0.02
+2022Q2,33DG,Durable goods,0.08
+2022Q2,42,Wholesale trade,-0.23
+2022Q2,441,Motor vehicle and parts dealers,-0.02
+2022Q2,445,Food and beverage stores,-0.12
+2022Q2,44RT,Retail trade,0.34
+2022Q2,452,General merchandise stores,-0.22
+2022Q2,481,Air transportation,0.18
+2022Q2,482,Rail transportation,0.01
+2022Q2,483,Water transportation,0
+2022Q2,484,Truck transportation,-0.29
+2022Q2,485,Transit and ground passenger transportation,0.03
+2022Q2,486,Pipeline transportation,0.04
+2022Q2,487OS,Other transportation and support activities,0.01
+2022Q2,48TW,Transportation and warehousing,-0.01
+2022Q2,493,Warehousing and storage,0.01
+2022Q2,4A0,Other retail,0.7
+2022Q2,51,Information,0.4
+2022Q2,511,"Publishing industries, except internet (includes software)",0.18
+2022Q2,512,Motion picture and sound recording industries,0.1
+2022Q2,513,Broadcasting and telecommunications,-0.05
+2022Q2,514,"Data processing, internet publishing, and other information services",0.16
+2022Q2,52,Finance and insurance,-0.36
+2022Q2,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.5
+2022Q2,523,"Securities, commodity contracts, and investments",0.22
+2022Q2,524,Insurance carriers and related activities,0.11
+2022Q2,525,"Funds, trusts, and other financial vehicles",-0.19
+2022Q2,53,Real estate and rental and leasing,0.49
+2022Q2,531,Real estate,0.52
+2022Q2,532RL,Rental and leasing services and lessors of intangible assets,-0.03
+2022Q2,54,"Professional, scientific, and technical services",0.32
+2022Q2,5411,Legal services,0
+2022Q2,5412OP,"Miscellaneous professional, scientific, and technical services",0.23
+2022Q2,5415,Computer systems design and related services,0.09
+2022Q2,55,Management of companies and enterprises,-0.01
+2022Q2,56,Administrative and waste management services,-0.01
+2022Q2,561,Administrative and support services,-0.02
+2022Q2,562,Waste management and remediation services,0.01
+2022Q2,6,"Educational services, health care, and social assistance",0.3
+2022Q2,61,Educational services,0.08
+2022Q2,62,Health care and social assistance,0.22
+2022Q2,621,Ambulatory health care services,0.06
+2022Q2,622,Hospitals,0.04
+2022Q2,623,Nursing and residential care facilities,0.07
+2022Q2,624,Social assistance,0.05
+2022Q2,7,"Arts, entertainment, recreation, accommodation, and food services",0.75
+2022Q2,71,"Arts, entertainment, and recreation",0.25
+2022Q2,711AS,"Performing arts, spectator sports, museums, and related activities",0.15
+2022Q2,713,"Amusements, gambling, and recreation industries",0.1
+2022Q2,72,Accommodation and food services,0.5
+2022Q2,721,Accommodation,0.15
+2022Q2,722,Food services and drinking places,0.35
+2022Q2,81,"Other services, except government",0.08
+2022Q2,FIRE,"Finance, insurance, real estate, rental, and leasing",0.13
+2022Q2,G,Government,0.17
+2022Q2,GDP,Gross domestic product,0.6
+2022Q2,GF,Federal,-0.21
+2022Q2,GFE,Government enterprises,-0.17
+2022Q2,GFG,General government,-0.05
+2022Q2,GFGD,National defense,-0.07
+2022Q2,GFGN,Nondefense,0.02
+2022Q2,GSL,State and local,0.38
+2022Q2,GSLE,Government enterprises,0.19
+2022Q2,GSLG,General government,0.2
+2022Q2,HS,Housing,0.48
+2022Q2,ORE,Other real estate,0.03
+2022Q2,PGOOD,Private goods-producing industries<sup>1</sup>,-1.41
+2022Q2,PROF,Professional and business services,0.3
+2022Q2,PSERV,Private services-producing industries<sup>2</sup>,1.84
+2022Q2,PVT,Private industries,0.43
+2022Q3,11,"Agriculture, forestry, fishing, and hunting",-0.01
+2022Q3,111CA,Farms,-0.03
+2022Q3,113FF,"Forestry, fishing, and related activities",0.02
+2022Q3,21,Mining,0.58
+2022Q3,211,Oil and gas extraction,0.5
+2022Q3,212,"Mining, except oil and gas",-0.02
+2022Q3,213,Support activities for mining,0.1
+2022Q3,22,Utilities,-0.3
+2022Q3,23,Construction,-0.62
+2022Q3,311FT,Food and beverage and tobacco products,0.03
+2022Q3,313TT,Textile mills and textile product mills,0
+2022Q3,315AL,Apparel and leather and allied products,0
+2022Q3,31G,Manufacturing,-0.15
+2022Q3,31ND,Nondurable goods,0.02
+2022Q3,321,Wood products,0.07
+2022Q3,322,Paper products,-0.08
+2022Q3,323,Printing and related support activities,0
+2022Q3,324,Petroleum and coal products,0.28
+2022Q3,325,Chemical products,-0.1
+2022Q3,326,Plastics and rubber products,-0.1
+2022Q3,327,Nonmetallic mineral products,-0.04
+2022Q3,331,Primary metals,0.09
+2022Q3,332,Fabricated metal products,-0.06
+2022Q3,333,Machinery,-0.03
+2022Q3,334,Computer and electronic products,-0.11
+2022Q3,335,"Electrical equipment, appliances, and components",-0.06
+2022Q3,3361MV,"Motor vehicles, bodies and trailers, and parts",-0.02
+2022Q3,3364OT,Other transportation equipment,0.02
+2022Q3,337,Furniture and related products,-0.03
+2022Q3,339,Miscellaneous manufacturing,-0.01
+2022Q3,33DG,Durable goods,-0.17
+2022Q3,42,Wholesale trade,0.44
+2022Q3,441,Motor vehicle and parts dealers,-0.09
+2022Q3,445,Food and beverage stores,-0.08
+2022Q3,44RT,Retail trade,0.1
+2022Q3,452,General merchandise stores,-0.17
+2022Q3,481,Air transportation,0.11
+2022Q3,482,Rail transportation,-0.01
+2022Q3,483,Water transportation,-0.04
+2022Q3,484,Truck transportation,0.03
+2022Q3,485,Transit and ground passenger transportation,0.03
+2022Q3,486,Pipeline transportation,-0.02
+2022Q3,487OS,Other transportation and support activities,0.1
+2022Q3,48TW,Transportation and warehousing,0.19
+2022Q3,493,Warehousing and storage,-0.01
+2022Q3,4A0,Other retail,0.43
+2022Q3,51,Information,0.47
+2022Q3,511,"Publishing industries, except internet (includes software)",0.06
+2022Q3,512,Motion picture and sound recording industries,0
+2022Q3,513,Broadcasting and telecommunications,0
+2022Q3,514,"Data processing, internet publishing, and other information services",0.41
+2022Q3,52,Finance and insurance,0.24
+2022Q3,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.42
+2022Q3,523,"Securities, commodity contracts, and investments",0.37
+2022Q3,524,Insurance carriers and related activities,0.46
+2022Q3,525,"Funds, trusts, and other financial vehicles",-0.18
+2022Q3,53,Real estate and rental and leasing,0.2
+2022Q3,531,Real estate,0.22
+2022Q3,532RL,Rental and leasing services and lessors of intangible assets,-0.03
+2022Q3,54,"Professional, scientific, and technical services",0.46
+2022Q3,5411,Legal services,-0.07
+2022Q3,5412OP,"Miscellaneous professional, scientific, and technical services",0.44
+2022Q3,5415,Computer systems design and related services,0.09
+2022Q3,55,Management of companies and enterprises,0.17
+2022Q3,56,Administrative and waste management services,0.15
+2022Q3,561,Administrative and support services,0.18
+2022Q3,562,Waste management and remediation services,-0.03
+2022Q3,6,"Educational services, health care, and social assistance",0.46
+2022Q3,61,Educational services,0.1
+2022Q3,62,Health care and social assistance,0.36
+2022Q3,621,Ambulatory health care services,0.24
+2022Q3,622,Hospitals,0.12
+2022Q3,623,Nursing and residential care facilities,0
+2022Q3,624,Social assistance,0
+2022Q3,7,"Arts, entertainment, recreation, accommodation, and food services",0.22
+2022Q3,71,"Arts, entertainment, and recreation",0.16
+2022Q3,711AS,"Performing arts, spectator sports, museums, and related activities",0.14
+2022Q3,713,"Amusements, gambling, and recreation industries",0.02
+2022Q3,72,Accommodation and food services,0.06
+2022Q3,721,Accommodation,0.12
+2022Q3,722,Food services and drinking places,-0.06
+2022Q3,81,"Other services, except government",-0.01
+2022Q3,FIRE,"Finance, insurance, real estate, rental, and leasing",0.44
+2022Q3,G,Government,0.12
+2022Q3,GDP,Gross domestic product,2.7
+2022Q3,GF,Federal,-0.05
+2022Q3,GFE,Government enterprises,-0.07
+2022Q3,GFG,General government,0.02
+2022Q3,GFGD,National defense,-0.02
+2022Q3,GFGN,Nondefense,0.05
+2022Q3,GSL,State and local,0.17
+2022Q3,GSLE,Government enterprises,-0.12
+2022Q3,GSLG,General government,0.29
+2022Q3,HS,Housing,0.25
+2022Q3,ORE,Other real estate,-0.03
+2022Q3,PGOOD,Private goods-producing industries<sup>1</sup>,-0.2
+2022Q3,PROF,Professional and business services,0.78
+2022Q3,PSERV,Private services-producing industries<sup>2</sup>,2.77
+2022Q3,PVT,Private industries,2.57
+2022Q4,11,"Agriculture, forestry, fishing, and hunting",0
+2022Q4,111CA,Farms,-0.03
+2022Q4,113FF,"Forestry, fishing, and related activities",0.03
+2022Q4,21,Mining,0.84
+2022Q4,211,Oil and gas extraction,0.87
+2022Q4,212,"Mining, except oil and gas",-0.04
+2022Q4,213,Support activities for mining,0
+2022Q4,22,Utilities,0.2
+2022Q4,23,Construction,-0.07
+2022Q4,311FT,Food and beverage and tobacco products,0.25
+2022Q4,313TT,Textile mills and textile product mills,0
+2022Q4,315AL,Apparel and leather and allied products,0
+2022Q4,31G,Manufacturing,-0.12
+2022Q4,31ND,Nondurable goods,-0.11
+2022Q4,321,Wood products,0.01
+2022Q4,322,Paper products,-0.04
+2022Q4,323,Printing and related support activities,-0.01
+2022Q4,324,Petroleum and coal products,-0.59
+2022Q4,325,Chemical products,0.32
+2022Q4,326,Plastics and rubber products,-0.04
+2022Q4,327,Nonmetallic mineral products,0
+2022Q4,331,Primary metals,0.14
+2022Q4,332,Fabricated metal products,0
+2022Q4,333,Machinery,0.06
+2022Q4,334,Computer and electronic products,-0.09
+2022Q4,335,"Electrical equipment, appliances, and components",-0.01
+2022Q4,3361MV,"Motor vehicles, bodies and trailers, and parts",-0.14
+2022Q4,3364OT,Other transportation equipment,0.09
+2022Q4,337,Furniture and related products,-0.03
+2022Q4,339,Miscellaneous manufacturing,-0.05
+2022Q4,33DG,Durable goods,-0.01
+2022Q4,42,Wholesale trade,0.35
+2022Q4,441,Motor vehicle and parts dealers,0.52
+2022Q4,445,Food and beverage stores,-0.13
+2022Q4,44RT,Retail trade,0.7
+2022Q4,452,General merchandise stores,-0.06
+2022Q4,481,Air transportation,0.09
+2022Q4,482,Rail transportation,0
+2022Q4,483,Water transportation,-0.04
+2022Q4,484,Truck transportation,-0.02
+2022Q4,485,Transit and ground passenger transportation,0.03
+2022Q4,486,Pipeline transportation,0
+2022Q4,487OS,Other transportation and support activities,0.16
+2022Q4,48TW,Transportation and warehousing,0.06
+2022Q4,493,Warehousing and storage,-0.16
+2022Q4,4A0,Other retail,0.38
+2022Q4,51,Information,0.42
+2022Q4,511,"Publishing industries, except internet (includes software)",0.39
+2022Q4,512,Motion picture and sound recording industries,-0.06
+2022Q4,513,Broadcasting and telecommunications,0.03
+2022Q4,514,"Data processing, internet publishing, and other information services",0.05
+2022Q4,52,Finance and insurance,-0.08
+2022Q4,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.13
+2022Q4,523,"Securities, commodity contracts, and investments",0.11
+2022Q4,524,Insurance carriers and related activities,0.07
+2022Q4,525,"Funds, trusts, and other financial vehicles",-0.13
+2022Q4,53,Real estate and rental and leasing,0.09
+2022Q4,531,Real estate,0.22
+2022Q4,532RL,Rental and leasing services and lessors of intangible assets,-0.12
+2022Q4,54,"Professional, scientific, and technical services",0.4
+2022Q4,5411,Legal services,-0.03
+2022Q4,5412OP,"Miscellaneous professional, scientific, and technical services",0.22
+2022Q4,5415,Computer systems design and related services,0.21
+2022Q4,55,Management of companies and enterprises,0.16
+2022Q4,56,Administrative and waste management services,-0.01
+2022Q4,561,Administrative and support services,0
+2022Q4,562,Waste management and remediation services,-0.01
+2022Q4,6,"Educational services, health care, and social assistance",0.12
+2022Q4,61,Educational services,0.03
+2022Q4,62,Health care and social assistance,0.08
+2022Q4,621,Ambulatory health care services,0.12
+2022Q4,622,Hospitals,-0.07
+2022Q4,623,Nursing and residential care facilities,-0.01
+2022Q4,624,Social assistance,0.03
+2022Q4,7,"Arts, entertainment, recreation, accommodation, and food services",-0.27
+2022Q4,71,"Arts, entertainment, and recreation",-0.02
+2022Q4,711AS,"Performing arts, spectator sports, museums, and related activities",-0.04
+2022Q4,713,"Amusements, gambling, and recreation industries",0.02
+2022Q4,72,Accommodation and food services,-0.25
+2022Q4,721,Accommodation,-0.04
+2022Q4,722,Food services and drinking places,-0.21
+2022Q4,81,"Other services, except government",-0.11
+2022Q4,FIRE,"Finance, insurance, real estate, rental, and leasing",0.01
+2022Q4,G,Government,-0.06
+2022Q4,GDP,Gross domestic product,2.7
+2022Q4,GF,Federal,0.02
+2022Q4,GFE,Government enterprises,-0.02
+2022Q4,GFG,General government,0.03
+2022Q4,GFGD,National defense,-0.02
+2022Q4,GFGN,Nondefense,0.05
+2022Q4,GSL,State and local,-0.08
+2022Q4,GSLE,Government enterprises,-0.15
+2022Q4,GSLG,General government,0.07
+2022Q4,HS,Housing,0.19
+2022Q4,ORE,Other real estate,0.03
+2022Q4,PGOOD,Private goods-producing industries<sup>1</sup>,0.65
+2022Q4,PROF,Professional and business services,0.55
+2022Q4,PSERV,Private services-producing industries<sup>2</sup>,2.04
+2022Q4,PVT,Private industries,2.69
+2023Q1,11,"Agriculture, forestry, fishing, and hunting",0.2
+2023Q1,111CA,Farms,0.17
+2023Q1,113FF,"Forestry, fishing, and related activities",0.03
+2023Q1,21,Mining,0.55
+2023Q1,211,Oil and gas extraction,0.52
+2023Q1,212,"Mining, except oil and gas",0.02
+2023Q1,213,Support activities for mining,0.02
+2023Q1,22,Utilities,0.31
+2023Q1,23,Construction,0.01
+2023Q1,311FT,Food and beverage and tobacco products,0.05
+2023Q1,313TT,Textile mills and textile product mills,0
+2023Q1,315AL,Apparel and leather and allied products,0
+2023Q1,31G,Manufacturing,-1.17
+2023Q1,31ND,Nondurable goods,-1
+2023Q1,321,Wood products,-0.04
+2023Q1,322,Paper products,-0.01
+2023Q1,323,Printing and related support activities,-0.03
+2023Q1,324,Petroleum and coal products,-0.6
+2023Q1,325,Chemical products,-0.39
+2023Q1,326,Plastics and rubber products,-0.01
+2023Q1,327,Nonmetallic mineral products,0.01
+2023Q1,331,Primary metals,0.06
+2023Q1,332,Fabricated metal products,0.02
+2023Q1,333,Machinery,0.05
+2023Q1,334,Computer and electronic products,-0.09
+2023Q1,335,"Electrical equipment, appliances, and components",0.02
+2023Q1,3361MV,"Motor vehicles, bodies and trailers, and parts",-0.06
+2023Q1,3364OT,Other transportation equipment,-0.08
+2023Q1,337,Furniture and related products,-0.02
+2023Q1,339,Miscellaneous manufacturing,0
+2023Q1,33DG,Durable goods,-0.17
+2023Q1,42,Wholesale trade,0.07
+2023Q1,441,Motor vehicle and parts dealers,0.67
+2023Q1,445,Food and beverage stores,0.03
+2023Q1,44RT,Retail trade,0.76
+2023Q1,452,General merchandise stores,-0.07
+2023Q1,481,Air transportation,0.08
+2023Q1,482,Rail transportation,0
+2023Q1,483,Water transportation,0.05
+2023Q1,484,Truck transportation,-0.05
+2023Q1,485,Transit and ground passenger transportation,0
+2023Q1,486,Pipeline transportation,0.01
+2023Q1,487OS,Other transportation and support activities,0.08
+2023Q1,48TW,Transportation and warehousing,-0.03
+2023Q1,493,Warehousing and storage,-0.19
+2023Q1,4A0,Other retail,0.13
+2023Q1,51,Information,0.41
+2023Q1,511,"Publishing industries, except internet (includes software)",0.16
+2023Q1,512,Motion picture and sound recording industries,-0.06
+2023Q1,513,Broadcasting and telecommunications,0.17
+2023Q1,514,"Data processing, internet publishing, and other information services",0.14
+2023Q1,52,Finance and insurance,1.68
+2023Q1,521CI,"Federal Reserve banks, credit intermediation, and related activities",1.36
+2023Q1,523,"Securities, commodity contracts, and investments",0.01
+2023Q1,524,Insurance carriers and related activities,0.33
+2023Q1,525,"Funds, trusts, and other financial vehicles",-0.02
+2023Q1,53,Real estate and rental and leasing,0.08
+2023Q1,531,Real estate,0.16
+2023Q1,532RL,Rental and leasing services and lessors of intangible assets,-0.08
+2023Q1,54,"Professional, scientific, and technical services",0.13
+2023Q1,5411,Legal services,0.03
+2023Q1,5412OP,"Miscellaneous professional, scientific, and technical services",0.01
+2023Q1,5415,Computer systems design and related services,0.09
+2023Q1,55,Management of companies and enterprises,0.06
+2023Q1,56,Administrative and waste management services,-0.17
+2023Q1,561,Administrative and support services,-0.17
+2023Q1,562,Waste management and remediation services,0
+2023Q1,6,"Educational services, health care, and social assistance",0.52
+2023Q1,61,Educational services,-0.02
+2023Q1,62,Health care and social assistance,0.53
+2023Q1,621,Ambulatory health care services,0.54
+2023Q1,622,Hospitals,0.01
+2023Q1,623,Nursing and residential care facilities,0
+2023Q1,624,Social assistance,-0.01
+2023Q1,7,"Arts, entertainment, recreation, accommodation, and food services",0.12
+2023Q1,71,"Arts, entertainment, and recreation",-0.07
+2023Q1,711AS,"Performing arts, spectator sports, museums, and related activities",-0.03
+2023Q1,713,"Amusements, gambling, and recreation industries",-0.04
+2023Q1,72,Accommodation and food services,0.19
+2023Q1,721,Accommodation,0.14
+2023Q1,722,Food services and drinking places,0.05
+2023Q1,81,"Other services, except government",-0.29
+2023Q1,FIRE,"Finance, insurance, real estate, rental, and leasing",1.76
+2023Q1,G,Government,0.04
+2023Q1,GDP,Gross domestic product,3.4
+2023Q1,GF,Federal,0.02
+2023Q1,GFE,Government enterprises,-0.03
+2023Q1,GFG,General government,0.06
+2023Q1,GFGD,National defense,0
+2023Q1,GFGN,Nondefense,0.06
+2023Q1,GSL,State and local,0.02
+2023Q1,GSLE,Government enterprises,-0.2
+2023Q1,GSLG,General government,0.21
+2023Q1,HS,Housing,0.17
+2023Q1,ORE,Other real estate,-0.01
+2023Q1,PGOOD,Private goods-producing industries<sup>1</sup>,-0.42
+2023Q1,PROF,Professional and business services,0.02
+2023Q1,PSERV,Private services-producing industries<sup>2</sup>,3.65
+2023Q1,PVT,Private industries,3.24
+2023Q2,11,"Agriculture, forestry, fishing, and hunting",-0.16
+2023Q2,111CA,Farms,-0.19
+2023Q2,113FF,"Forestry, fishing, and related activities",0.03
+2023Q2,21,Mining,0.72
+2023Q2,211,Oil and gas extraction,0.71
+2023Q2,212,"Mining, except oil and gas",-0.03
+2023Q2,213,Support activities for mining,0.04
+2023Q2,22,Utilities,0.89
+2023Q2,23,Construction,0.13
+2023Q2,311FT,Food and beverage and tobacco products,-0.11
+2023Q2,313TT,Textile mills and textile product mills,0
+2023Q2,315AL,Apparel and leather and allied products,0
+2023Q2,31G,Manufacturing,0.37
+2023Q2,31ND,Nondurable goods,0.08
+2023Q2,321,Wood products,-0.05
+2023Q2,322,Paper products,-0.01
+2023Q2,323,Printing and related support activities,0
+2023Q2,324,Petroleum and coal products,0.44
+2023Q2,325,Chemical products,-0.21
+2023Q2,326,Plastics and rubber products,-0.01
+2023Q2,327,Nonmetallic mineral products,0
+2023Q2,331,Primary metals,-0.1
+2023Q2,332,Fabricated metal products,-0.08
+2023Q2,333,Machinery,0.06
+2023Q2,334,Computer and electronic products,0.02
+2023Q2,335,"Electrical equipment, appliances, and components",0.03
+2023Q2,3361MV,"Motor vehicles, bodies and trailers, and parts",0.19
+2023Q2,3364OT,Other transportation equipment,0.14
+2023Q2,337,Furniture and related products,-0.01
+2023Q2,339,Miscellaneous manufacturing,0.09
+2023Q2,33DG,Durable goods,0.29
+2023Q2,42,Wholesale trade,-0.22
+2023Q2,441,Motor vehicle and parts dealers,0.24
+2023Q2,445,Food and beverage stores,-0.05
+2023Q2,44RT,Retail trade,-0.07
+2023Q2,452,General merchandise stores,-0.16
+2023Q2,481,Air transportation,0.01
+2023Q2,482,Rail transportation,0
+2023Q2,483,Water transportation,0.05
+2023Q2,484,Truck transportation,-0.02
+2023Q2,485,Transit and ground passenger transportation,0
+2023Q2,486,Pipeline transportation,0.01
+2023Q2,487OS,Other transportation and support activities,0.09
+2023Q2,48TW,Transportation and warehousing,0.17
+2023Q2,493,Warehousing and storage,0.04
+2023Q2,4A0,Other retail,-0.1
+2023Q2,51,Information,0.53
+2023Q2,511,"Publishing industries, except internet (includes software)",0.07
+2023Q2,512,Motion picture and sound recording industries,0.02
+2023Q2,513,Broadcasting and telecommunications,0.1
+2023Q2,514,"Data processing, internet publishing, and other information services",0.34
+2023Q2,52,Finance and insurance,0.21
+2023Q2,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.27
+2023Q2,523,"Securities, commodity contracts, and investments",-0.13
+2023Q2,524,Insurance carriers and related activities,0.09
+2023Q2,525,"Funds, trusts, and other financial vehicles",-0.02
+2023Q2,53,Real estate and rental and leasing,-0.04
+2023Q2,531,Real estate,0.02
+2023Q2,532RL,Rental and leasing services and lessors of intangible assets,-0.07
+2023Q2,54,"Professional, scientific, and technical services",0.28
+2023Q2,5411,Legal services,0.03
+2023Q2,5412OP,"Miscellaneous professional, scientific, and technical services",0.01
+2023Q2,5415,Computer systems design and related services,0.24
+2023Q2,55,Management of companies and enterprises,-0.04
+2023Q2,56,Administrative and waste management services,-0.19
+2023Q2,561,Administrative and support services,-0.16
+2023Q2,562,Waste management and remediation services,-0.03
+2023Q2,6,"Educational services, health care, and social assistance",0.1
+2023Q2,61,Educational services,0.03
+2023Q2,62,Health care and social assistance,0.07
+2023Q2,621,Ambulatory health care services,0.07
+2023Q2,622,Hospitals,0.01
+2023Q2,623,Nursing and residential care facilities,0
+2023Q2,624,Social assistance,-0.01
+2023Q2,7,"Arts, entertainment, recreation, accommodation, and food services",-0.37
+2023Q2,71,"Arts, entertainment, and recreation",-0.11
+2023Q2,711AS,"Performing arts, spectator sports, museums, and related activities",-0.1
+2023Q2,713,"Amusements, gambling, and recreation industries",-0.01
+2023Q2,72,Accommodation and food services,-0.26
+2023Q2,721,Accommodation,-0.17
+2023Q2,722,Food services and drinking places,-0.09
+2023Q2,81,"Other services, except government",-0.27
+2023Q2,FIRE,"Finance, insurance, real estate, rental, and leasing",0.17
+2023Q2,G,Government,0.12
+2023Q2,GDP,Gross domestic product,2.2
+2023Q2,GF,Federal,0.06
+2023Q2,GFE,Government enterprises,0.03
+2023Q2,GFG,General government,0.03
+2023Q2,GFGD,National defense,-0.01
+2023Q2,GFGN,Nondefense,0.04
+2023Q2,GSL,State and local,0.06
+2023Q2,GSLE,Government enterprises,-0.14
+2023Q2,GSLG,General government,0.2
+2023Q2,HS,Housing,0.14
+2023Q2,ORE,Other real estate,-0.11
+2023Q2,PGOOD,Private goods-producing industries<sup>1</sup>,1.07
+2023Q2,PROF,Professional and business services,0.04
+2023Q2,PSERV,Private services-producing industries<sup>2</sup>,0.98
+2023Q2,PVT,Private industries,2.04
+2023Q3,11,"Agriculture, forestry, fishing, and hunting",-0.12
+2023Q3,111CA,Farms,-0.14
+2023Q3,113FF,"Forestry, fishing, and related activities",0.02
+2023Q3,21,Mining,0.26
+2023Q3,211,Oil and gas extraction,0.25
+2023Q3,212,"Mining, except oil and gas",0.02
+2023Q3,213,Support activities for mining,-0.01
+2023Q3,22,Utilities,-0.56
+2023Q3,23,Construction,0.51
+2023Q3,311FT,Food and beverage and tobacco products,0.21
+2023Q3,313TT,Textile mills and textile product mills,0.01
+2023Q3,315AL,Apparel and leather and allied products,-0.01
+2023Q3,31G,Manufacturing,0.95
+2023Q3,31ND,Nondurable goods,0.79
+2023Q3,321,Wood products,0.03
+2023Q3,322,Paper products,0.02
+2023Q3,323,Printing and related support activities,-0.01
+2023Q3,324,Petroleum and coal products,0.18
+2023Q3,325,Chemical products,0.33
+2023Q3,326,Plastics and rubber products,0.06
+2023Q3,327,Nonmetallic mineral products,0.02
+2023Q3,331,Primary metals,0.08
+2023Q3,332,Fabricated metal products,0.06
+2023Q3,333,Machinery,0.08
+2023Q3,334,Computer and electronic products,-0.04
+2023Q3,335,"Electrical equipment, appliances, and components",-0.01
+2023Q3,3361MV,"Motor vehicles, bodies and trailers, and parts",-0.02
+2023Q3,3364OT,Other transportation equipment,-0.06
+2023Q3,337,Furniture and related products,0
+2023Q3,339,Miscellaneous manufacturing,0.03
+2023Q3,33DG,Durable goods,0.16
+2023Q3,42,Wholesale trade,0.04
+2023Q3,441,Motor vehicle and parts dealers,0.33
+2023Q3,445,Food and beverage stores,-0.02
+2023Q3,44RT,Retail trade,0.78
+2023Q3,452,General merchandise stores,0.21
+2023Q3,481,Air transportation,-0.09
+2023Q3,482,Rail transportation,0
+2023Q3,483,Water transportation,-0.01
+2023Q3,484,Truck transportation,0.05
+2023Q3,485,Transit and ground passenger transportation,0.02
+2023Q3,486,Pipeline transportation,-0.03
+2023Q3,487OS,Other transportation and support activities,0.07
+2023Q3,48TW,Transportation and warehousing,0.07
+2023Q3,493,Warehousing and storage,0.06
+2023Q3,4A0,Other retail,0.26
+2023Q3,51,Information,0.91
+2023Q3,511,"Publishing industries, except internet (includes software)",0.2
+2023Q3,512,Motion picture and sound recording industries,0.07
+2023Q3,513,Broadcasting and telecommunications,0.27
+2023Q3,514,"Data processing, internet publishing, and other information services",0.38
+2023Q3,52,Finance and insurance,0.96
+2023Q3,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.6
+2023Q3,523,"Securities, commodity contracts, and investments",0.16
+2023Q3,524,Insurance carriers and related activities,0.21
+2023Q3,525,"Funds, trusts, and other financial vehicles",-0.01
+2023Q3,53,Real estate and rental and leasing,0.26
+2023Q3,531,Real estate,0.22
+2023Q3,532RL,Rental and leasing services and lessors of intangible assets,0.04
+2023Q3,54,"Professional, scientific, and technical services",0.13
+2023Q3,5411,Legal services,-0.1
+2023Q3,5412OP,"Miscellaneous professional, scientific, and technical services",0.17
+2023Q3,5415,Computer systems design and related services,0.06
+2023Q3,55,Management of companies and enterprises,-0.05
+2023Q3,56,Administrative and waste management services,-0.2
+2023Q3,561,Administrative and support services,-0.19
+2023Q3,562,Waste management and remediation services,0
+2023Q3,6,"Educational services, health care, and social assistance",0.35
+2023Q3,61,Educational services,0.02
+2023Q3,62,Health care and social assistance,0.33
+2023Q3,621,Ambulatory health care services,0.19
+2023Q3,622,Hospitals,0.07
+2023Q3,623,Nursing and residential care facilities,0.01
+2023Q3,624,Social assistance,0.06
+2023Q3,7,"Arts, entertainment, recreation, accommodation, and food services",0.13
+2023Q3,71,"Arts, entertainment, and recreation",-0.05
+2023Q3,711AS,"Performing arts, spectator sports, museums, and related activities",-0.06
+2023Q3,713,"Amusements, gambling, and recreation industries",0.01
+2023Q3,72,Accommodation and food services,0.18
+2023Q3,721,Accommodation,0.03
+2023Q3,722,Food services and drinking places,0.15
+2023Q3,81,"Other services, except government",-0.2
+2023Q3,FIRE,"Finance, insurance, real estate, rental, and leasing",1.22
+2023Q3,G,Government,0.27
+2023Q3,GDP,Gross domestic product,4.5
+2023Q3,GF,Federal,0.02
+2023Q3,GFE,Government enterprises,-0.07
+2023Q3,GFG,General government,0.09
+2023Q3,GFGD,National defense,0.01
+2023Q3,GFGN,Nondefense,0.08
+2023Q3,GSL,State and local,0.25
+2023Q3,GSLE,Government enterprises,0.05
+2023Q3,GSLG,General government,0.2
+2023Q3,HS,Housing,0.21
+2023Q3,ORE,Other real estate,0.01
+2023Q3,PGOOD,Private goods-producing industries<sup>1</sup>,1.59
+2023Q3,PROF,Professional and business services,-0.12
+2023Q3,PSERV,Private services-producing industries<sup>2</sup>,2.62
+2023Q3,PVT,Private industries,4.22
+2023Q4,11,"Agriculture, forestry, fishing, and hunting",-0.04
+2023Q4,111CA,Farms,-0.07
+2023Q4,113FF,"Forestry, fishing, and related activities",0.03
+2023Q4,21,Mining,0.04
+2023Q4,211,Oil and gas extraction,0.17
+2023Q4,212,"Mining, except oil and gas",-0.03
+2023Q4,213,Support activities for mining,-0.11
+2023Q4,22,Utilities,0.25
+2023Q4,23,Construction,0.24
+2023Q4,311FT,Food and beverage and tobacco products,0.07
+2023Q4,313TT,Textile mills and textile product mills,0
+2023Q4,315AL,Apparel and leather and allied products,0
+2023Q4,31G,Manufacturing,0.75
+2023Q4,31ND,Nondurable goods,0.64
+2023Q4,321,Wood products,0.05
+2023Q4,322,Paper products,0
+2023Q4,323,Printing and related support activities,-0.01
+2023Q4,324,Petroleum and coal products,0.31
+2023Q4,325,Chemical products,0.29
+2023Q4,326,Plastics and rubber products,-0.02
+2023Q4,327,Nonmetallic mineral products,-0.01
+2023Q4,331,Primary metals,0.07
+2023Q4,332,Fabricated metal products,0.06
+2023Q4,333,Machinery,0.01
+2023Q4,334,Computer and electronic products,-0.01
+2023Q4,335,"Electrical equipment, appliances, and components",0.02
+2023Q4,3361MV,"Motor vehicles, bodies and trailers, and parts",-0.09
+2023Q4,3364OT,Other transportation equipment,0.01
+2023Q4,337,Furniture and related products,0
+2023Q4,339,Miscellaneous manufacturing,0.01
+2023Q4,33DG,Durable goods,0.11
+2023Q4,42,Wholesale trade,-0.02
+2023Q4,441,Motor vehicle and parts dealers,0.61
+2023Q4,445,Food and beverage stores,-0.01
+2023Q4,44RT,Retail trade,0.55
+2023Q4,452,General merchandise stores,0.11
+2023Q4,481,Air transportation,0.14
+2023Q4,482,Rail transportation,0
+2023Q4,483,Water transportation,0.04
+2023Q4,484,Truck transportation,-0.04
+2023Q4,485,Transit and ground passenger transportation,0.07
+2023Q4,486,Pipeline transportation,0.02
+2023Q4,487OS,Other transportation and support activities,-0.08
+2023Q4,48TW,Transportation and warehousing,0.17
+2023Q4,493,Warehousing and storage,0.03
+2023Q4,4A0,Other retail,-0.16
+2023Q4,51,Information,0.44
+2023Q4,511,"Publishing industries, except internet (includes software)",0.12
+2023Q4,512,Motion picture and sound recording industries,0
+2023Q4,513,Broadcasting and telecommunications,0.15
+2023Q4,514,"Data processing, internet publishing, and other information services",0.17
+2023Q4,52,Finance and insurance,-0.05
+2023Q4,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.16
+2023Q4,523,"Securities, commodity contracts, and investments",0.04
+2023Q4,524,Insurance carriers and related activities,-0.17
+2023Q4,525,"Funds, trusts, and other financial vehicles",-0.08
+2023Q4,53,Real estate and rental and leasing,0.25
+2023Q4,531,Real estate,0.32
+2023Q4,532RL,Rental and leasing services and lessors of intangible assets,-0.07
+2023Q4,54,"Professional, scientific, and technical services",0.3
+2023Q4,5411,Legal services,0.06
+2023Q4,5412OP,"Miscellaneous professional, scientific, and technical services",0.08
+2023Q4,5415,Computer systems design and related services,0.17
+2023Q4,55,Management of companies and enterprises,-0.02
+2023Q4,56,Administrative and waste management services,-0.02
+2023Q4,561,Administrative and support services,-0.02
+2023Q4,562,Waste management and remediation services,0
+2023Q4,6,"Educational services, health care, and social assistance",0.4
+2023Q4,61,Educational services,0.06
+2023Q4,62,Health care and social assistance,0.34
+2023Q4,621,Ambulatory health care services,0.23
+2023Q4,622,Hospitals,0.05
+2023Q4,623,Nursing and residential care facilities,0.01
+2023Q4,624,Social assistance,0.05
+2023Q4,7,"Arts, entertainment, recreation, accommodation, and food services",-0.05
+2023Q4,71,"Arts, entertainment, and recreation",-0.08
+2023Q4,711AS,"Performing arts, spectator sports, museums, and related activities",-0.07
+2023Q4,713,"Amusements, gambling, and recreation industries",-0.01
+2023Q4,72,Accommodation and food services,0.03
+2023Q4,721,Accommodation,0.11
+2023Q4,722,Food services and drinking places,-0.08
+2023Q4,81,"Other services, except government",0.06
+2023Q4,FIRE,"Finance, insurance, real estate, rental, and leasing",0.2
+2023Q4,G,Government,0.36
+2023Q4,GDP,Gross domestic product,3.6
+2023Q4,GF,Federal,0.15
+2023Q4,GFE,Government enterprises,0.08
+2023Q4,GFG,General government,0.07
+2023Q4,GFGD,National defense,0
+2023Q4,GFGN,Nondefense,0.08
+2023Q4,GSL,State and local,0.21
+2023Q4,GSLE,Government enterprises,0.03
+2023Q4,GSLG,General government,0.17
+2023Q4,HS,Housing,0.23
+2023Q4,ORE,Other real estate,0.09
+2023Q4,PGOOD,Private goods-producing industries<sup>1</sup>,1
+2023Q4,PROF,Professional and business services,0.27
+2023Q4,PSERV,Private services-producing industries<sup>2</sup>,2.28
+2023Q4,PVT,Private industries,3.27
+2024Q1,11,"Agriculture, forestry, fishing, and hunting",-0.03
+2024Q1,111CA,Farms,-0.05
+2024Q1,113FF,"Forestry, fishing, and related activities",0.02
+2024Q1,21,Mining,-0.2
+2024Q1,211,Oil and gas extraction,-0.18
+2024Q1,212,"Mining, except oil and gas",-0.02
+2024Q1,213,Support activities for mining,0.01
+2024Q1,22,Utilities,-0.07
+2024Q1,23,Construction,0.26
+2024Q1,311FT,Food and beverage and tobacco products,0.02
+2024Q1,313TT,Textile mills and textile product mills,-0.01
+2024Q1,315AL,Apparel and leather and allied products,0
+2024Q1,31G,Manufacturing,-0.48
+2024Q1,31ND,Nondurable goods,0.12
+2024Q1,321,Wood products,-0.05
+2024Q1,322,Paper products,-0.02
+2024Q1,323,Printing and related support activities,0
+2024Q1,324,Petroleum and coal products,-0.05
+2024Q1,325,Chemical products,0.2
+2024Q1,326,Plastics and rubber products,-0.02
+2024Q1,327,Nonmetallic mineral products,-0.07
+2024Q1,331,Primary metals,-0.11
+2024Q1,332,Fabricated metal products,-0.11
+2024Q1,333,Machinery,-0.09
+2024Q1,334,Computer and electronic products,-0.06
+2024Q1,335,"Electrical equipment, appliances, and components",0
+2024Q1,3361MV,"Motor vehicles, bodies and trailers, and parts",0.05
+2024Q1,3364OT,Other transportation equipment,-0.13
+2024Q1,337,Furniture and related products,0
+2024Q1,339,Miscellaneous manufacturing,-0.03
+2024Q1,33DG,Durable goods,-0.61
+2024Q1,42,Wholesale trade,-0.12
+2024Q1,441,Motor vehicle and parts dealers,0.81
+2024Q1,445,Food and beverage stores,-0.02
+2024Q1,44RT,Retail trade,1.14
+2024Q1,452,General merchandise stores,0.06
+2024Q1,481,Air transportation,0.05
+2024Q1,482,Rail transportation,0
+2024Q1,483,Water transportation,-0.02
+2024Q1,484,Truck transportation,0.1
+2024Q1,485,Transit and ground passenger transportation,0.16
+2024Q1,486,Pipeline transportation,0.02
+2024Q1,487OS,Other transportation and support activities,-0.17
+2024Q1,48TW,Transportation and warehousing,0.11
+2024Q1,493,Warehousing and storage,-0.03
+2024Q1,4A0,Other retail,0.3
+2024Q1,51,Information,0.18
+2024Q1,511,"Publishing industries, except internet (includes software)",0.12
+2024Q1,512,Motion picture and sound recording industries,-0.1
+2024Q1,513,Broadcasting and telecommunications,0.02
+2024Q1,514,"Data processing, internet publishing, and other information services",0.14
+2024Q1,52,Finance and insurance,-0.41
+2024Q1,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.34
+2024Q1,523,"Securities, commodity contracts, and investments",0.01
+2024Q1,524,Insurance carriers and related activities,-0.08
+2024Q1,525,"Funds, trusts, and other financial vehicles",0
+2024Q1,53,Real estate and rental and leasing,0.28
+2024Q1,531,Real estate,0.22
+2024Q1,532RL,Rental and leasing services and lessors of intangible assets,0.07
+2024Q1,54,"Professional, scientific, and technical services",0.19
+2024Q1,5411,Legal services,-0.06
+2024Q1,5412OP,"Miscellaneous professional, scientific, and technical services",0.06
+2024Q1,5415,Computer systems design and related services,0.19
+2024Q1,55,Management of companies and enterprises,0.01
+2024Q1,56,Administrative and waste management services,-0.05
+2024Q1,561,Administrative and support services,-0.08
+2024Q1,562,Waste management and remediation services,0.03
+2024Q1,6,"Educational services, health care, and social assistance",0.37
+2024Q1,61,Educational services,0.03
+2024Q1,62,Health care and social assistance,0.34
+2024Q1,621,Ambulatory health care services,0.12
+2024Q1,622,Hospitals,0.09
+2024Q1,623,Nursing and residential care facilities,0.01
+2024Q1,624,Social assistance,0.12
+2024Q1,7,"Arts, entertainment, recreation, accommodation, and food services",0.03
+2024Q1,71,"Arts, entertainment, and recreation",0
+2024Q1,711AS,"Performing arts, spectator sports, museums, and related activities",-0.04
+2024Q1,713,"Amusements, gambling, and recreation industries",0.04
+2024Q1,72,Accommodation and food services,0.03
+2024Q1,721,Accommodation,0.09
+2024Q1,722,Food services and drinking places,-0.06
+2024Q1,81,"Other services, except government",0.01
+2024Q1,FIRE,"Finance, insurance, real estate, rental, and leasing",-0.13
+2024Q1,G,Government,0.25
+2024Q1,GDP,Gross domestic product,1.4
+2024Q1,GF,Federal,0.07
+2024Q1,GFE,Government enterprises,0.01
+2024Q1,GFG,General government,0.05
+2024Q1,GFGD,National defense,0.01
+2024Q1,GFGN,Nondefense,0.04
+2024Q1,GSL,State and local,0.19
+2024Q1,GSLE,Government enterprises,-0.03
+2024Q1,GSLG,General government,0.22
+2024Q1,HS,Housing,0.2
+2024Q1,ORE,Other real estate,0.01
+2024Q1,PGOOD,Private goods-producing industries<sup>1</sup>,-0.45
+2024Q1,PROF,Professional and business services,0.14
+2024Q1,PSERV,Private services-producing industries<sup>2</sup>,1.65
+2024Q1,PVT,Private industries,1.2
+2024Q2,11,"Agriculture, forestry, fishing, and hunting",0.12
+2024Q2,111CA,Farms,0.11
+2024Q2,113FF,"Forestry, fishing, and related activities",0.02
+2024Q2,21,Mining,-0.02
+2024Q2,211,Oil and gas extraction,0.02
+2024Q2,212,"Mining, except oil and gas",-0.04
+2024Q2,213,Support activities for mining,0
+2024Q2,22,Utilities,0.13
+2024Q2,23,Construction,0.15
+2024Q2,311FT,Food and beverage and tobacco products,0.06
+2024Q2,313TT,Textile mills and textile product mills,0
+2024Q2,315AL,Apparel and leather and allied products,0
+2024Q2,31G,Manufacturing,0.9
+2024Q2,31ND,Nondurable goods,0.74
+2024Q2,321,Wood products,-0.02
+2024Q2,322,Paper products,0.03
+2024Q2,323,Printing and related support activities,0
+2024Q2,324,Petroleum and coal products,0.41
+2024Q2,325,Chemical products,0.28
+2024Q2,326,Plastics and rubber products,-0.04
+2024Q2,327,Nonmetallic mineral products,0
+2024Q2,331,Primary metals,0.06
+2024Q2,332,Fabricated metal products,-0.03
+2024Q2,333,Machinery,0
+2024Q2,334,Computer and electronic products,0
+2024Q2,335,"Electrical equipment, appliances, and components",0
+2024Q2,3361MV,"Motor vehicles, bodies and trailers, and parts",0.09
+2024Q2,3364OT,Other transportation equipment,0.1
+2024Q2,337,Furniture and related products,0
+2024Q2,339,Miscellaneous manufacturing,-0.04
+2024Q2,33DG,Durable goods,0.16
+2024Q2,42,Wholesale trade,0.06
+2024Q2,441,Motor vehicle and parts dealers,0.03
+2024Q2,445,Food and beverage stores,-0.04
+2024Q2,44RT,Retail trade,0.02
+2024Q2,452,General merchandise stores,-0.02
+2024Q2,481,Air transportation,0.04
+2024Q2,482,Rail transportation,-0.01
+2024Q2,483,Water transportation,0.01
+2024Q2,484,Truck transportation,0.03
+2024Q2,485,Transit and ground passenger transportation,0.09
+2024Q2,486,Pipeline transportation,-0.01
+2024Q2,487OS,Other transportation and support activities,-0.09
+2024Q2,48TW,Transportation and warehousing,0.03
+2024Q2,493,Warehousing and storage,-0.03
+2024Q2,4A0,Other retail,0.05
+2024Q2,51,Information,0.29
+2024Q2,511,"Publishing industries, except internet (includes software)",0.09
+2024Q2,512,Motion picture and sound recording industries,0.04
+2024Q2,513,Broadcasting and telecommunications,0.01
+2024Q2,514,"Data processing, internet publishing, and other information services",0.17
+2024Q2,52,Finance and insurance,0.45
+2024Q2,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.16
+2024Q2,523,"Securities, commodity contracts, and investments",0.12
+2024Q2,524,Insurance carriers and related activities,0.13
+2024Q2,525,"Funds, trusts, and other financial vehicles",0.03
+2024Q2,53,Real estate and rental and leasing,0.54
+2024Q2,531,Real estate,0.42
+2024Q2,532RL,Rental and leasing services and lessors of intangible assets,0.12
+2024Q2,54,"Professional, scientific, and technical services",0.25
+2024Q2,5411,Legal services,0.15
+2024Q2,5412OP,"Miscellaneous professional, scientific, and technical services",0.05
+2024Q2,5415,Computer systems design and related services,0.05
+2024Q2,55,Management of companies and enterprises,-0.1
+2024Q2,56,Administrative and waste management services,0.12
+2024Q2,561,Administrative and support services,0.13
+2024Q2,562,Waste management and remediation services,-0.01
+2024Q2,6,"Educational services, health care, and social assistance",0.5
+2024Q2,61,Educational services,0.03
+2024Q2,62,Health care and social assistance,0.47
+2024Q2,621,Ambulatory health care services,0.24
+2024Q2,622,Hospitals,0.11
+2024Q2,623,Nursing and residential care facilities,0.05
+2024Q2,624,Social assistance,0.08
+2024Q2,7,"Arts, entertainment, recreation, accommodation, and food services",0.04
+2024Q2,71,"Arts, entertainment, and recreation",0.15
+2024Q2,711AS,"Performing arts, spectator sports, museums, and related activities",0.13
+2024Q2,713,"Amusements, gambling, and recreation industries",0.01
+2024Q2,72,Accommodation and food services,-0.11
+2024Q2,721,Accommodation,-0.16
+2024Q2,722,Food services and drinking places,0.05
+2024Q2,81,"Other services, except government",0
+2024Q2,FIRE,"Finance, insurance, real estate, rental, and leasing",0.99
+2024Q2,G,Government,0.16
+2024Q2,GDP,Gross domestic product,3.6
+2024Q2,GF,Federal,0.06
+2024Q2,GFE,Government enterprises,0.02
+2024Q2,GFG,General government,0.04
+2024Q2,GFGD,National defense,0.03
+2024Q2,GFGN,Nondefense,0.02
+2024Q2,GSL,State and local,0.1
+2024Q2,GSLE,Government enterprises,-0.04
+2024Q2,GSLG,General government,0.14
+2024Q2,HS,Housing,0.2
+2024Q2,ORE,Other real estate,0.23
+2024Q2,PGOOD,Private goods-producing industries<sup>1</sup>,1.16
+2024Q2,PROF,Professional and business services,0.27
+2024Q2,PSERV,Private services-producing industries<sup>2</sup>,2.32
+2024Q2,PVT,Private industries,3.48
+2024Q3,11,"Agriculture, forestry, fishing, and hunting",-0.13
+2024Q3,111CA,Farms,-0.12
+2024Q3,113FF,"Forestry, fishing, and related activities",-0.01
+2024Q3,21,Mining,0.05
+2024Q3,211,Oil and gas extraction,-0.02
+2024Q3,212,"Mining, except oil and gas",0.02
+2024Q3,213,Support activities for mining,0.05
+2024Q3,22,Utilities,-0.09
+2024Q3,23,Construction,0.09
+2024Q3,311FT,Food and beverage and tobacco products,0.15
+2024Q3,313TT,Textile mills and textile product mills,0
+2024Q3,315AL,Apparel and leather and allied products,0
+2024Q3,31G,Manufacturing,0.46
+2024Q3,31ND,Nondurable goods,0.22
+2024Q3,321,Wood products,0.06
+2024Q3,322,Paper products,-0.02
+2024Q3,323,Printing and related support activities,0
+2024Q3,324,Petroleum and coal products,-0.06
+2024Q3,325,Chemical products,0.19
+2024Q3,326,Plastics and rubber products,-0.04
+2024Q3,327,Nonmetallic mineral products,0.01
+2024Q3,331,Primary metals,0.06
+2024Q3,332,Fabricated metal products,-0.01
+2024Q3,333,Machinery,-0.02
+2024Q3,334,Computer and electronic products,0.03
+2024Q3,335,"Electrical equipment, appliances, and components",0.01
+2024Q3,3361MV,"Motor vehicles, bodies and trailers, and parts",-0.04
+2024Q3,3364OT,Other transportation equipment,0.12
+2024Q3,337,Furniture and related products,0
+2024Q3,339,Miscellaneous manufacturing,0.02
+2024Q3,33DG,Durable goods,0.24
+2024Q3,42,Wholesale trade,0.25
+2024Q3,441,Motor vehicle and parts dealers,0.26
+2024Q3,445,Food and beverage stores,0.06
+2024Q3,44RT,Retail trade,0.51
+2024Q3,452,General merchandise stores,0.15
+2024Q3,481,Air transportation,0.02
+2024Q3,482,Rail transportation,-0.01
+2024Q3,483,Water transportation,0
+2024Q3,484,Truck transportation,0
+2024Q3,485,Transit and ground passenger transportation,0.04
+2024Q3,486,Pipeline transportation,0.01
+2024Q3,487OS,Other transportation and support activities,0.04
+2024Q3,48TW,Transportation and warehousing,0.17
+2024Q3,493,Warehousing and storage,0.08
+2024Q3,4A0,Other retail,0.04
+2024Q3,51,Information,0.4
+2024Q3,511,"Publishing industries, except internet (includes software)",0.03
+2024Q3,512,Motion picture and sound recording industries,0.06
+2024Q3,513,Broadcasting and telecommunications,0.07
+2024Q3,514,"Data processing, internet publishing, and other information services",0.24
+2024Q3,52,Finance and insurance,-0.31
+2024Q3,521CI,"Federal Reserve banks, credit intermediation, and related activities",-0.34
+2024Q3,523,"Securities, commodity contracts, and investments",-0.13
+2024Q3,524,Insurance carriers and related activities,0.09
+2024Q3,525,"Funds, trusts, and other financial vehicles",0.06
+2024Q3,53,Real estate and rental and leasing,0.55
+2024Q3,531,Real estate,0.49
+2024Q3,532RL,Rental and leasing services and lessors of intangible assets,0.05
+2024Q3,54,"Professional, scientific, and technical services",0.4
+2024Q3,5411,Legal services,-0.07
+2024Q3,5412OP,"Miscellaneous professional, scientific, and technical services",0.36
+2024Q3,5415,Computer systems design and related services,0.11
+2024Q3,55,Management of companies and enterprises,-0.15
+2024Q3,56,Administrative and waste management services,0.04
+2024Q3,561,Administrative and support services,0.01
+2024Q3,562,Waste management and remediation services,0.03
+2024Q3,6,"Educational services, health care, and social assistance",0.45
+2024Q3,61,Educational services,0.07
+2024Q3,62,Health care and social assistance,0.38
+2024Q3,621,Ambulatory health care services,0.2
+2024Q3,622,Hospitals,0.08
+2024Q3,623,Nursing and residential care facilities,0.03
+2024Q3,624,Social assistance,0.07
+2024Q3,7,"Arts, entertainment, recreation, accommodation, and food services",0.11
+2024Q3,71,"Arts, entertainment, and recreation",0.06
+2024Q3,711AS,"Performing arts, spectator sports, museums, and related activities",0.06
+2024Q3,713,"Amusements, gambling, and recreation industries",0
+2024Q3,72,Accommodation and food services,0.05
+2024Q3,721,Accommodation,0.03
+2024Q3,722,Food services and drinking places,0.03
+2024Q3,81,"Other services, except government",0.11
+2024Q3,FIRE,"Finance, insurance, real estate, rental, and leasing",0.23
+2024Q3,G,Government,0.3
+2024Q3,GDP,Gross domestic product,3.2
+2024Q3,GF,Federal,0.11
+2024Q3,GFE,Government enterprises,0.04
+2024Q3,GFG,General government,0.06
+2024Q3,GFGD,National defense,0.02
+2024Q3,GFGN,Nondefense,0.04
+2024Q3,GSL,State and local,0.19
+2024Q3,GSLE,Government enterprises,0.05
+2024Q3,GSLG,General government,0.14
+2024Q3,HS,Housing,0.25
+2024Q3,ORE,Other real estate,0.25
+2024Q3,PGOOD,Private goods-producing industries<sup>1</sup>,0.47
+2024Q3,PROF,Professional and business services,0.29
+2024Q3,PSERV,Private services-producing industries<sup>2</sup>,2.43
+2024Q3,PVT,Private industries,2.9
+2024Q4,11,"Agriculture, forestry, fishing, and hunting",-0.03
+2024Q4,111CA,Farms,-0.04
+2024Q4,113FF,"Forestry, fishing, and related activities",0.01
+2024Q4,21,Mining,0.02
+2024Q4,211,Oil and gas extraction,0.01
+2024Q4,212,"Mining, except oil and gas",-0.01
+2024Q4,213,Support activities for mining,0.02
+2024Q4,22,Utilities,0.19
+2024Q4,23,Construction,0.11
+2024Q4,311FT,Food and beverage and tobacco products,0.07
+2024Q4,313TT,Textile mills and textile product mills,0.01
+2024Q4,315AL,Apparel and leather and allied products,0
+2024Q4,31G,Manufacturing,0.04
+2024Q4,31ND,Nondurable goods,0.05
+2024Q4,321,Wood products,0.04
+2024Q4,322,Paper products,0
+2024Q4,323,Printing and related support activities,0
+2024Q4,324,Petroleum and coal products,-0.18
+2024Q4,325,Chemical products,0.15
+2024Q4,326,Plastics and rubber products,0
+2024Q4,327,Nonmetallic mineral products,0.01
+2024Q4,331,Primary metals,0.03
+2024Q4,332,Fabricated metal products,0.05
+2024Q4,333,Machinery,-0.12
+2024Q4,334,Computer and electronic products,-0.03
+2024Q4,335,"Electrical equipment, appliances, and components",0.03
+2024Q4,3361MV,"Motor vehicles, bodies and trailers, and parts",0.06
+2024Q4,3364OT,Other transportation equipment,-0.1
+2024Q4,337,Furniture and related products,0
+2024Q4,339,Miscellaneous manufacturing,0.02
+2024Q4,33DG,Durable goods,-0.02
+2024Q4,42,Wholesale trade,0.07
+2024Q4,441,Motor vehicle and parts dealers,-0.02
+2024Q4,445,Food and beverage stores,-0.01
+2024Q4,44RT,Retail trade,-0.28
+2024Q4,452,General merchandise stores,-0.05
+2024Q4,481,Air transportation,-0.08
+2024Q4,482,Rail transportation,0
+2024Q4,483,Water transportation,0.02
+2024Q4,484,Truck transportation,0.27
+2024Q4,485,Transit and ground passenger transportation,0
+2024Q4,486,Pipeline transportation,0
+2024Q4,487OS,Other transportation and support activities,0
+2024Q4,48TW,Transportation and warehousing,0.23
+2024Q4,493,Warehousing and storage,0.02
+2024Q4,4A0,Other retail,-0.21
+2024Q4,51,Information,0.3
+2024Q4,511,"Publishing industries, except internet (includes software)",0.03
+2024Q4,512,Motion picture and sound recording industries,0.06
+2024Q4,513,Broadcasting and telecommunications,0.04
+2024Q4,514,"Data processing, internet publishing, and other information services",0.18
+2024Q4,52,Finance and insurance,0.3
+2024Q4,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.08
+2024Q4,523,"Securities, commodity contracts, and investments",-0.03
+2024Q4,524,Insurance carriers and related activities,0.17
+2024Q4,525,"Funds, trusts, and other financial vehicles",0.08
+2024Q4,53,Real estate and rental and leasing,0.71
+2024Q4,531,Real estate,0.63
+2024Q4,532RL,Rental and leasing services and lessors of intangible assets,0.07
+2024Q4,54,"Professional, scientific, and technical services",0.31
+2024Q4,5411,Legal services,-0.07
+2024Q4,5412OP,"Miscellaneous professional, scientific, and technical services",0.24
+2024Q4,5415,Computer systems design and related services,0.15
+2024Q4,55,Management of companies and enterprises,-0.25
+2024Q4,56,Administrative and waste management services,0.04
+2024Q4,561,Administrative and support services,0.05
+2024Q4,562,Waste management and remediation services,-0.01
+2024Q4,6,"Educational services, health care, and social assistance",0.35
+2024Q4,61,Educational services,0.07
+2024Q4,62,Health care and social assistance,0.28
+2024Q4,621,Ambulatory health care services,0.12
+2024Q4,622,Hospitals,0.09
+2024Q4,623,Nursing and residential care facilities,0.03
+2024Q4,624,Social assistance,0.05
+2024Q4,7,"Arts, entertainment, recreation, accommodation, and food services",0.08
+2024Q4,71,"Arts, entertainment, and recreation",0.01
+2024Q4,711AS,"Performing arts, spectator sports, museums, and related activities",0.01
+2024Q4,713,"Amusements, gambling, and recreation industries",0
+2024Q4,72,Accommodation and food services,0.07
+2024Q4,721,Accommodation,0.09
+2024Q4,722,Food services and drinking places,-0.02
+2024Q4,81,"Other services, except government",-0.02
+2024Q4,FIRE,"Finance, insurance, real estate, rental, and leasing",1
+2024Q4,G,Government,0.22
+2024Q4,GDP,Gross domestic product,2.4
+2024Q4,GF,Federal,0.07
+2024Q4,GFE,Government enterprises,-0.01
+2024Q4,GFG,General government,0.08
+2024Q4,GFGD,National defense,0.02
+2024Q4,GFGN,Nondefense,0.07
+2024Q4,GSL,State and local,0.15
+2024Q4,GSLE,Government enterprises,0.03
+2024Q4,GSLG,General government,0.12
+2024Q4,HS,Housing,0.22
+2024Q4,ORE,Other real estate,0.41
+2024Q4,PGOOD,Private goods-producing industries<sup>1</sup>,0.13
+2024Q4,PROF,Professional and business services,0.1
+2024Q4,PSERV,Private services-producing industries<sup>2</sup>,2.03
+2024Q4,PVT,Private industries,2.17
+2025Q1,11,"Agriculture, forestry, fishing, and hunting",-0.03
+2025Q1,111CA,Farms,-0.03
+2025Q1,113FF,"Forestry, fishing, and related activities",0.01
+2025Q1,21,Mining,-0.13
+2025Q1,211,Oil and gas extraction,-0.2
+2025Q1,212,"Mining, except oil and gas",-0.02
+2025Q1,213,Support activities for mining,0.09
+2025Q1,22,Utilities,-0.01
+2025Q1,23,Construction,-0.14
+2025Q1,311FT,Food and beverage and tobacco products,0.06
+2025Q1,313TT,Textile mills and textile product mills,0
+2025Q1,315AL,Apparel and leather and allied products,0
+2025Q1,31G,Manufacturing,-0.18
+2025Q1,31ND,Nondurable goods,-0.37
+2025Q1,321,Wood products,-0.02
+2025Q1,322,Paper products,-0.01
+2025Q1,323,Printing and related support activities,0
+2025Q1,324,Petroleum and coal products,-0.08
+2025Q1,325,Chemical products,-0.33
+2025Q1,326,Plastics and rubber products,0
+2025Q1,327,Nonmetallic mineral products,-0.02
+2025Q1,331,Primary metals,0.02
+2025Q1,332,Fabricated metal products,-0.06
+2025Q1,333,Machinery,0.04
+2025Q1,334,Computer and electronic products,0.07
+2025Q1,335,"Electrical equipment, appliances, and components",0.02
+2025Q1,3361MV,"Motor vehicles, bodies and trailers, and parts",0.02
+2025Q1,3364OT,Other transportation equipment,0.17
+2025Q1,337,Furniture and related products,0
+2025Q1,339,Miscellaneous manufacturing,-0.05
+2025Q1,33DG,Durable goods,0.19
+2025Q1,42,Wholesale trade,-0.3
+2025Q1,441,Motor vehicle and parts dealers,-0.23
+2025Q1,445,Food and beverage stores,-0.15
+2025Q1,44RT,Retail trade,-0.22
+2025Q1,452,General merchandise stores,-0.02
+2025Q1,481,Air transportation,0.14
+2025Q1,482,Rail transportation,-0.02
+2025Q1,483,Water transportation,-0.03
+2025Q1,484,Truck transportation,-0.18
+2025Q1,485,Transit and ground passenger transportation,0.01
+2025Q1,486,Pipeline transportation,0.01
+2025Q1,487OS,Other transportation and support activities,0.01
+2025Q1,48TW,Transportation and warehousing,-0.16
+2025Q1,493,Warehousing and storage,-0.1
+2025Q1,4A0,Other retail,0.18
+2025Q1,51,Information,0.45
+2025Q1,511,"Publishing industries, except internet (includes software)",0.26
+2025Q1,512,Motion picture and sound recording industries,-0.08
+2025Q1,513,Broadcasting and telecommunications,-0.04
+2025Q1,514,"Data processing, internet publishing, and other information services",0.3
+2025Q1,52,Finance and insurance,0.22
+2025Q1,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.24
+2025Q1,523,"Securities, commodity contracts, and investments",-0.2
+2025Q1,524,Insurance carriers and related activities,0.12
+2025Q1,525,"Funds, trusts, and other financial vehicles",0.06
+2025Q1,53,Real estate and rental and leasing,0.77
+2025Q1,531,Real estate,0.74
+2025Q1,532RL,Rental and leasing services and lessors of intangible assets,0.03
+2025Q1,54,"Professional, scientific, and technical services",0.13
+2025Q1,5411,Legal services,-0.11
+2025Q1,5412OP,"Miscellaneous professional, scientific, and technical services",-0.02
+2025Q1,5415,Computer systems design and related services,0.26
+2025Q1,55,Management of companies and enterprises,0.06
+2025Q1,56,Administrative and waste management services,-0.04
+2025Q1,561,Administrative and support services,-0.02
+2025Q1,562,Waste management and remediation services,-0.02
+2025Q1,6,"Educational services, health care, and social assistance",0.09
+2025Q1,61,Educational services,-0.05
+2025Q1,62,Health care and social assistance,0.13
+2025Q1,621,Ambulatory health care services,0.13
+2025Q1,622,Hospitals,-0.03
+2025Q1,623,Nursing and residential care facilities,0
+2025Q1,624,Social assistance,0.03
+2025Q1,7,"Arts, entertainment, recreation, accommodation, and food services",-0.2
+2025Q1,71,"Arts, entertainment, and recreation",-0.07
+2025Q1,711AS,"Performing arts, spectator sports, museums, and related activities",-0.03
+2025Q1,713,"Amusements, gambling, and recreation industries",-0.03
+2025Q1,72,Accommodation and food services,-0.14
+2025Q1,721,Accommodation,-0.07
+2025Q1,722,Food services and drinking places,-0.07
+2025Q1,81,"Other services, except government",-0.24
+2025Q1,FIRE,"Finance, insurance, real estate, rental, and leasing",0.98
+2025Q1,G,Government,0.06
+2025Q1,GDP,Gross domestic product,0.1
+2025Q1,GF,Federal,-0.07
+2025Q1,GFE,Government enterprises,0
+2025Q1,GFG,General government,-0.07
+2025Q1,GFGD,National defense,0
+2025Q1,GFGN,Nondefense,-0.08
+2025Q1,GSL,State and local,0.13
+2025Q1,GSLE,Government enterprises,0.03
+2025Q1,GSLG,General government,0.1
+2025Q1,HS,Housing,0.16
+2025Q1,ORE,Other real estate,0.57
+2025Q1,PGOOD,Private goods-producing industries<sup>1</sup>,-0.48
+2025Q1,PROF,Professional and business services,0.15
+2025Q1,PSERV,Private services-producing industries<sup>2</sup>,0.53
+2025Q1,PVT,Private industries,0.05
+2025Q2,11,"Agriculture, forestry, fishing, and hunting",-0.03
+2025Q2,111CA,Farms,-0.03
+2025Q2,113FF,"Forestry, fishing, and related activities",0
+2025Q2,21,Mining,0.38
+2025Q2,211,Oil and gas extraction,0.39
+2025Q2,212,"Mining, except oil and gas",0.03
+2025Q2,213,Support activities for mining,-0.04
+2025Q2,22,Utilities,-0.14
+2025Q2,23,Construction,0.29
+2025Q2,311FT,Food and beverage and tobacco products,-0.18
+2025Q2,313TT,Textile mills and textile product mills,0
+2025Q2,315AL,Apparel and leather and allied products,0
+2025Q2,31G,Manufacturing,1.25
+2025Q2,31ND,Nondurable goods,0.39
+2025Q2,321,Wood products,0.01
+2025Q2,322,Paper products,0.01
+2025Q2,323,Printing and related support activities,0
+2025Q2,324,Petroleum and coal products,-0.07
+2025Q2,325,Chemical products,0.59
+2025Q2,326,Plastics and rubber products,0.05
+2025Q2,327,Nonmetallic mineral products,0.01
+2025Q2,331,Primary metals,-0.1
+2025Q2,332,Fabricated metal products,0.04
+2025Q2,333,Machinery,0.08
+2025Q2,334,Computer and electronic products,0.24
+2025Q2,335,"Electrical equipment, appliances, and components",0.03
+2025Q2,3361MV,"Motor vehicles, bodies and trailers, and parts",0.29
+2025Q2,3364OT,Other transportation equipment,0.2
+2025Q2,337,Furniture and related products,0.01
+2025Q2,339,Miscellaneous manufacturing,0.02
+2025Q2,33DG,Durable goods,0.85
+2025Q2,42,Wholesale trade,0.25
+2025Q2,441,Motor vehicle and parts dealers,-0.44
+2025Q2,445,Food and beverage stores,0.07
+2025Q2,44RT,Retail trade,-0.72
+2025Q2,452,General merchandise stores,-0.13
+2025Q2,481,Air transportation,-0.07
+2025Q2,482,Rail transportation,0
+2025Q2,483,Water transportation,0.06
+2025Q2,484,Truck transportation,0
+2025Q2,485,Transit and ground passenger transportation,0.06
+2025Q2,486,Pipeline transportation,-0.01
+2025Q2,487OS,Other transportation and support activities,-0.04
+2025Q2,48TW,Transportation and warehousing,0.03
+2025Q2,493,Warehousing and storage,0.03
+2025Q2,4A0,Other retail,-0.22
+2025Q2,51,Information,0.66
+2025Q2,511,"Publishing industries, except internet (includes software)",0.37
+2025Q2,512,Motion picture and sound recording industries,0.01
+2025Q2,513,Broadcasting and telecommunications,0.1
+2025Q2,514,"Data processing, internet publishing, and other information services",0.17
+2025Q2,52,Finance and insurance,0.54
+2025Q2,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.27
+2025Q2,523,"Securities, commodity contracts, and investments",0.11
+2025Q2,524,Insurance carriers and related activities,0.1
+2025Q2,525,"Funds, trusts, and other financial vehicles",0.05
+2025Q2,53,Real estate and rental and leasing,0.65
+2025Q2,531,Real estate,0.48
+2025Q2,532RL,Rental and leasing services and lessors of intangible assets,0.17
+2025Q2,54,"Professional, scientific, and technical services",0.62
+2025Q2,5411,Legal services,0.04
+2025Q2,5412OP,"Miscellaneous professional, scientific, and technical services",0.07
+2025Q2,5415,Computer systems design and related services,0.51
+2025Q2,55,Management of companies and enterprises,0.26
+2025Q2,56,Administrative and waste management services,-0.12
+2025Q2,561,Administrative and support services,-0.12
+2025Q2,562,Waste management and remediation services,0.01
+2025Q2,6,"Educational services, health care, and social assistance",0.33
+2025Q2,61,Educational services,-0.02
+2025Q2,62,Health care and social assistance,0.34
+2025Q2,621,Ambulatory health care services,0.16
+2025Q2,622,Hospitals,0.11
+2025Q2,623,Nursing and residential care facilities,0
+2025Q2,624,Social assistance,0.07
+2025Q2,7,"Arts, entertainment, recreation, accommodation, and food services",0.09
+2025Q2,71,"Arts, entertainment, and recreation",0.01
+2025Q2,711AS,"Performing arts, spectator sports, museums, and related activities",-0.03
+2025Q2,713,"Amusements, gambling, and recreation industries",0.04
+2025Q2,72,Accommodation and food services,0.08
+2025Q2,721,Accommodation,0.13
+2025Q2,722,Food services and drinking places,-0.05
+2025Q2,81,"Other services, except government",-0.03
+2025Q2,FIRE,"Finance, insurance, real estate, rental, and leasing",1.19
+2025Q2,G,Government,-0.32
+2025Q2,GDP,Gross domestic product,4
+2025Q2,GF,Federal,-0.32
+2025Q2,GFE,Government enterprises,-0.03
+2025Q2,GFG,General government,-0.29
+2025Q2,GFGD,National defense,-0.12
+2025Q2,GFGN,Nondefense,-0.17
+2025Q2,GSL,State and local,0
+2025Q2,GSLE,Government enterprises,-0.09
+2025Q2,GSLG,General government,0.09
+2025Q2,HS,Housing,0.23
+2025Q2,ORE,Other real estate,0.25
+2025Q2,PGOOD,Private goods-producing industries<sup>1</sup>,1.89
+2025Q2,PROF,Professional and business services,0.76
+2025Q2,PSERV,Private services-producing industries<sup>2</sup>,2.41
+2025Q2,PVT,Private industries,4.3
+2025Q3,11,"Agriculture, forestry, fishing, and hunting",0.09
+2025Q3,111CA,Farms,0.09
+2025Q3,113FF,"Forestry, fishing, and related activities",0
+2025Q3,21,Mining,-0.02
+2025Q3,211,Oil and gas extraction,0.03
+2025Q3,212,"Mining, except oil and gas",0
+2025Q3,213,Support activities for mining,-0.05
+2025Q3,22,Utilities,0.23
+2025Q3,23,Construction,0.04
+2025Q3,311FT,Food and beverage and tobacco products,-0.23
+2025Q3,313TT,Textile mills and textile product mills,0
+2025Q3,315AL,Apparel and leather and allied products,0
+2025Q3,31G,Manufacturing,0.44
+2025Q3,31ND,Nondurable goods,-0.07
+2025Q3,321,Wood products,0.03
+2025Q3,322,Paper products,0.05
+2025Q3,323,Printing and related support activities,-0.01
+2025Q3,324,Petroleum and coal products,-0.09
+2025Q3,325,Chemical products,0.19
+2025Q3,326,Plastics and rubber products,0.03
+2025Q3,327,Nonmetallic mineral products,0.01
+2025Q3,331,Primary metals,0.07
+2025Q3,332,Fabricated metal products,0.1
+2025Q3,333,Machinery,0.03
+2025Q3,334,Computer and electronic products,0.02
+2025Q3,335,"Electrical equipment, appliances, and components",0
+2025Q3,3361MV,"Motor vehicles, bodies and trailers, and parts",0.15
+2025Q3,3364OT,Other transportation equipment,0.09
+2025Q3,337,Furniture and related products,0
+2025Q3,339,Miscellaneous manufacturing,0.01
+2025Q3,33DG,Durable goods,0.51
+2025Q3,42,Wholesale trade,0.14
+2025Q3,441,Motor vehicle and parts dealers,0.28
+2025Q3,445,Food and beverage stores,-0.01
+2025Q3,44RT,Retail trade,0.23
+2025Q3,452,General merchandise stores,0.01
+2025Q3,481,Air transportation,-0.02
+2025Q3,482,Rail transportation,0
+2025Q3,483,Water transportation,0.04
+2025Q3,484,Truck transportation,-0.08
+2025Q3,485,Transit and ground passenger transportation,0.06
+2025Q3,486,Pipeline transportation,0.04
+2025Q3,487OS,Other transportation and support activities,0.04
+2025Q3,48TW,Transportation and warehousing,0.11
+2025Q3,493,Warehousing and storage,0.03
+2025Q3,4A0,Other retail,-0.05
+2025Q3,51,Information,0.59
+2025Q3,511,"Publishing industries, except internet (includes software)",0.11
+2025Q3,512,Motion picture and sound recording industries,-0.04
+2025Q3,513,Broadcasting and telecommunications,-0.06
+2025Q3,514,"Data processing, internet publishing, and other information services",0.57
+2025Q3,52,Finance and insurance,0.94
+2025Q3,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.25
+2025Q3,523,"Securities, commodity contracts, and investments",0.51
+2025Q3,524,Insurance carriers and related activities,0.1
+2025Q3,525,"Funds, trusts, and other financial vehicles",0.08
+2025Q3,53,Real estate and rental and leasing,0.11
+2025Q3,531,Real estate,0.14
+2025Q3,532RL,Rental and leasing services and lessors of intangible assets,-0.03
+2025Q3,54,"Professional, scientific, and technical services",0.52
+2025Q3,5411,Legal services,0.18
+2025Q3,5412OP,"Miscellaneous professional, scientific, and technical services",0.25
+2025Q3,5415,Computer systems design and related services,0.09
+2025Q3,55,Management of companies and enterprises,0.15
+2025Q3,56,Administrative and waste management services,0.05
+2025Q3,561,Administrative and support services,0.07
+2025Q3,562,Waste management and remediation services,-0.01
+2025Q3,6,"Educational services, health care, and social assistance",0.31
+2025Q3,61,Educational services,0.02
+2025Q3,62,Health care and social assistance,0.29
+2025Q3,621,Ambulatory health care services,0.17
+2025Q3,622,Hospitals,0.06
+2025Q3,623,Nursing and residential care facilities,0.02
+2025Q3,624,Social assistance,0.04
+2025Q3,7,"Arts, entertainment, recreation, accommodation, and food services",0.08
+2025Q3,71,"Arts, entertainment, and recreation",0.11
+2025Q3,711AS,"Performing arts, spectator sports, museums, and related activities",0.09
+2025Q3,713,"Amusements, gambling, and recreation industries",0.02
+2025Q3,72,Accommodation and food services,-0.04
+2025Q3,721,Accommodation,-0.05
+2025Q3,722,Food services and drinking places,0.01
+2025Q3,81,"Other services, except government",-0.03
+2025Q3,FIRE,"Finance, insurance, real estate, rental, and leasing",1.05
+2025Q3,G,Government,-0.09
+2025Q3,GDP,Gross domestic product,3.9
+2025Q3,GF,Federal,-0.08
+2025Q3,GFE,Government enterprises,-0.02
+2025Q3,GFG,General government,-0.06
+2025Q3,GFGD,National defense,0.01
+2025Q3,GFGN,Nondefense,-0.07
+2025Q3,GSL,State and local,-0.01
+2025Q3,GSLE,Government enterprises,-0.06
+2025Q3,GSLG,General government,0.05
+2025Q3,HS,Housing,0.12
+2025Q3,ORE,Other real estate,0.02
+2025Q3,PGOOD,Private goods-producing industries<sup>1</sup>,0.55
+2025Q3,PROF,Professional and business services,0.72
+2025Q3,PSERV,Private services-producing industries<sup>2</sup>,3.42
+2025Q3,PVT,Private industries,3.97
+2025Q4,11,"Agriculture, forestry, fishing, and hunting",0.07
+2025Q4,111CA,Farms,0.08
+2025Q4,113FF,"Forestry, fishing, and related activities",-0.01
+2025Q4,21,Mining,0
+2025Q4,211,Oil and gas extraction,0.04
+2025Q4,212,"Mining, except oil and gas",-0.07
+2025Q4,213,Support activities for mining,0.03
+2025Q4,22,Utilities,-0.08
+2025Q4,23,Construction,-0.01
+2025Q4,311FT,Food and beverage and tobacco products,0.01
+2025Q4,313TT,Textile mills and textile product mills,0
+2025Q4,315AL,Apparel and leather and allied products,0
+2025Q4,31G,Manufacturing,-0.33
+2025Q4,31ND,Nondurable goods,-0.5
+2025Q4,321,Wood products,-0.01
+2025Q4,322,Paper products,-0.03
+2025Q4,323,Printing and related support activities,-0.01
+2025Q4,324,Petroleum and coal products,-0.22
+2025Q4,325,Chemical products,-0.26
+2025Q4,326,Plastics and rubber products,0.01
+2025Q4,327,Nonmetallic mineral products,-0.01
+2025Q4,331,Primary metals,0.02
+2025Q4,332,Fabricated metal products,0.11
+2025Q4,333,Machinery,0.08
+2025Q4,334,Computer and electronic products,-0.02
+2025Q4,335,"Electrical equipment, appliances, and components",0.05
+2025Q4,3361MV,"Motor vehicles, bodies and trailers, and parts",-0.09
+2025Q4,3364OT,Other transportation equipment,0.04
+2025Q4,337,Furniture and related products,0
+2025Q4,339,Miscellaneous manufacturing,0
+2025Q4,33DG,Durable goods,0.18
+2025Q4,42,Wholesale trade,0.43
+2025Q4,441,Motor vehicle and parts dealers,0.33
+2025Q4,445,Food and beverage stores,0.03
+2025Q4,44RT,Retail trade,0.27
+2025Q4,452,General merchandise stores,0.02
+2025Q4,481,Air transportation,-0.02
+2025Q4,482,Rail transportation,-0.02
+2025Q4,483,Water transportation,-0.04
+2025Q4,484,Truck transportation,-0.01
+2025Q4,485,Transit and ground passenger transportation,-0.03
+2025Q4,486,Pipeline transportation,0
+2025Q4,487OS,Other transportation and support activities,-0.09
+2025Q4,48TW,Transportation and warehousing,-0.23
+2025Q4,493,Warehousing and storage,-0.02
+2025Q4,4A0,Other retail,-0.11
+2025Q4,51,Information,0.33
+2025Q4,511,"Publishing industries, except internet (includes software)",0
+2025Q4,512,Motion picture and sound recording industries,0
+2025Q4,513,Broadcasting and telecommunications,0.02
+2025Q4,514,"Data processing, internet publishing, and other information services",0.31
+2025Q4,52,Finance and insurance,0.26
+2025Q4,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.13
+2025Q4,523,"Securities, commodity contracts, and investments",0.02
+2025Q4,524,Insurance carriers and related activities,0.03
+2025Q4,525,"Funds, trusts, and other financial vehicles",0.08
+2025Q4,53,Real estate and rental and leasing,0.02
+2025Q4,531,Real estate,0.02
+2025Q4,532RL,Rental and leasing services and lessors of intangible assets,0
+2025Q4,54,"Professional, scientific, and technical services",-0.01
+2025Q4,5411,Legal services,-0.03
+2025Q4,5412OP,"Miscellaneous professional, scientific, and technical services",0
+2025Q4,5415,Computer systems design and related services,0.02
+2025Q4,55,Management of companies and enterprises,0.08
+2025Q4,56,Administrative and waste management services,-0.01
+2025Q4,561,Administrative and support services,0
+2025Q4,562,Waste management and remediation services,-0.02
+2025Q4,6,"Educational services, health care, and social assistance",0.3
+2025Q4,61,Educational services,0.01
+2025Q4,62,Health care and social assistance,0.29
+2025Q4,621,Ambulatory health care services,0.22
+2025Q4,622,Hospitals,0.07
+2025Q4,623,Nursing and residential care facilities,0.02
+2025Q4,624,Social assistance,-0.02
+2025Q4,7,"Arts, entertainment, recreation, accommodation, and food services",0.02
+2025Q4,71,"Arts, entertainment, and recreation",0
+2025Q4,711AS,"Performing arts, spectator sports, museums, and related activities",0
+2025Q4,713,"Amusements, gambling, and recreation industries",0
+2025Q4,72,Accommodation and food services,0.02
+2025Q4,721,Accommodation,-0.09
+2025Q4,722,Food services and drinking places,0.11
+2025Q4,81,"Other services, except government",-0.01
+2025Q4,FIRE,"Finance, insurance, real estate, rental, and leasing",0.27
+2025Q4,G,Government,-0.89
+2025Q4,GDP,Gross domestic product,0.2
+2025Q4,GF,Federal,-0.91
+2025Q4,GFE,Government enterprises,-0.06
+2025Q4,GFG,General government,-0.85
+2025Q4,GFGD,National defense,-0.3
+2025Q4,GFGN,Nondefense,-0.55
+2025Q4,GSL,State and local,0.03
+2025Q4,GSLE,Government enterprises,0
+2025Q4,GSLG,General government,0.02
+2025Q4,HS,Housing,0.05
+2025Q4,ORE,Other real estate,-0.03
+2025Q4,PGOOD,Private goods-producing industries<sup>1</sup>,-0.27
+2025Q4,PROF,Professional and business services,0.05
+2025Q4,PSERV,Private services-producing industries<sup>2</sup>,1.35
+2025Q4,PVT,Private industries,1.08
+2026Q1,11,"Agriculture, forestry, fishing, and hunting",-0.09
+2026Q1,111CA,Farms,-0.1
+2026Q1,113FF,"Forestry, fishing, and related activities",0.01
+2026Q1,21,Mining,-0.09
+2026Q1,211,Oil and gas extraction,-0.09
+2026Q1,212,"Mining, except oil and gas",0
+2026Q1,213,Support activities for mining,-0.01
+2026Q1,22,Utilities,0.1
+2026Q1,23,Construction,-0.02
+2026Q1,311FT,Food and beverage and tobacco products,-0.06
+2026Q1,313TT,Textile mills and textile product mills,0
+2026Q1,315AL,Apparel and leather and allied products,0
+2026Q1,31G,Manufacturing,0.47
+2026Q1,31ND,Nondurable goods,0.23
+2026Q1,321,Wood products,-0.03
+2026Q1,322,Paper products,0.01
+2026Q1,323,Printing and related support activities,0
+2026Q1,324,Petroleum and coal products,0.2
+2026Q1,325,Chemical products,0.06
+2026Q1,326,Plastics and rubber products,0.01
+2026Q1,327,Nonmetallic mineral products,0
+2026Q1,331,Primary metals,-0.01
+2026Q1,332,Fabricated metal products,0.03
+2026Q1,333,Machinery,0.07
+2026Q1,334,Computer and electronic products,-0.03
+2026Q1,335,"Electrical equipment, appliances, and components",0
+2026Q1,3361MV,"Motor vehicles, bodies and trailers, and parts",0.1
+2026Q1,3364OT,Other transportation equipment,0.12
+2026Q1,337,Furniture and related products,0.01
+2026Q1,339,Miscellaneous manufacturing,-0.01
+2026Q1,33DG,Durable goods,0.24
+2026Q1,42,Wholesale trade,-0.35
+2026Q1,441,Motor vehicle and parts dealers,0.13
+2026Q1,445,Food and beverage stores,-0.12
+2026Q1,44RT,Retail trade,-0.38
+2026Q1,452,General merchandise stores,-0.37
+2026Q1,481,Air transportation,0.05
+2026Q1,482,Rail transportation,0.01
+2026Q1,483,Water transportation,-0.02
+2026Q1,484,Truck transportation,-0.01
+2026Q1,485,Transit and ground passenger transportation,-0.01
+2026Q1,486,Pipeline transportation,-0.01
+2026Q1,487OS,Other transportation and support activities,0.05
+2026Q1,48TW,Transportation and warehousing,-0.03
+2026Q1,493,Warehousing and storage,-0.1
+2026Q1,4A0,Other retail,-0.03
+2026Q1,51,Information,0.85
+2026Q1,511,"Publishing industries, except internet (includes software)",0.3
+2026Q1,512,Motion picture and sound recording industries,-0.04
+2026Q1,513,Broadcasting and telecommunications,0.29
+2026Q1,514,"Data processing, internet publishing, and other information services",0.31
+2026Q1,52,Finance and insurance,0.29
+2026Q1,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.07
+2026Q1,523,"Securities, commodity contracts, and investments",0.38
+2026Q1,524,Insurance carriers and related activities,-0.17
+2026Q1,525,"Funds, trusts, and other financial vehicles",0.02
+2026Q1,53,Real estate and rental and leasing,0.21
+2026Q1,531,Real estate,0.24
+2026Q1,532RL,Rental and leasing services and lessors of intangible assets,-0.03
+2026Q1,54,"Professional, scientific, and technical services",0.66
+2026Q1,5411,Legal services,-0.07
+2026Q1,5412OP,"Miscellaneous professional, scientific, and technical services",0.41
+2026Q1,5415,Computer systems design and related services,0.32
+2026Q1,55,Management of companies and enterprises,-0.07
+2026Q1,56,Administrative and waste management services,-0.05
+2026Q1,561,Administrative and support services,-0.05
+2026Q1,562,Waste management and remediation services,0
+2026Q1,6,"Educational services, health care, and social assistance",0.23
+2026Q1,61,Educational services,0.03
+2026Q1,62,Health care and social assistance,0.21
+2026Q1,621,Ambulatory health care services,0.03
+2026Q1,622,Hospitals,0.13
+2026Q1,623,Nursing and residential care facilities,0.02
+2026Q1,624,Social assistance,0.03
+2026Q1,7,"Arts, entertainment, recreation, accommodation, and food services",0.06
+2026Q1,71,"Arts, entertainment, and recreation",-0.02
+2026Q1,711AS,"Performing arts, spectator sports, museums, and related activities",-0.02
+2026Q1,713,"Amusements, gambling, and recreation industries",0
+2026Q1,72,Accommodation and food services,0.08
+2026Q1,721,Accommodation,0.03
+2026Q1,722,Food services and drinking places,0.05
+2026Q1,81,"Other services, except government",0.02
+2026Q1,FIRE,"Finance, insurance, real estate, rental, and leasing",0.5
+2026Q1,G,Government,0.65
+2026Q1,GDP,Gross domestic product,2.5
+2026Q1,GF,Federal,0.6
+2026Q1,GFE,Government enterprises,-0.03
+2026Q1,GFG,General government,0.63
+2026Q1,GFGD,National defense,0.21
+2026Q1,GFGN,Nondefense,0.42
+2026Q1,GSL,State and local,0.05
+2026Q1,GSLE,Government enterprises,0.02
+2026Q1,GSLG,General government,0.04
+2026Q1,HS,Housing,0.19
+2026Q1,ORE,Other real estate,0.05
+2026Q1,PGOOD,Private goods-producing industries<sup>1</sup>,0.27
+2026Q1,PROF,Professional and business services,0.54
+2026Q1,PSERV,Private services-producing industries<sup>2</sup>,1.54
+2026Q1,PVT,Private industries,1.81
+2026Q2,11,"Agriculture, forestry, fishing, and hunting",0.04
+2026Q2,111CA,Farms,0.03
+2026Q2,113FF,"Forestry, fishing, and related activities",0.01
+2026Q2,21,Mining,-0.12
+2026Q2,211,Oil and gas extraction,-0.12
+2026Q2,212,"Mining, except oil and gas",0.03
+2026Q2,213,Support activities for mining,-0.03
+2026Q2,22,Utilities,0.13
+2026Q2,23,Construction,0.14
+2026Q2,311FT,Food and beverage and tobacco products,0.09
+2026Q2,313TT,Textile mills and textile product mills,0
+2026Q2,315AL,Apparel and leather and allied products,0
+2026Q2,31G,Manufacturing,0.32
+2026Q2,31ND,Nondurable goods,-0.18
+2026Q2,321,Wood products,-0.01
+2026Q2,322,Paper products,0.01
+2026Q2,323,Printing and related support activities,0
+2026Q2,324,Petroleum and coal products,-0.4
+2026Q2,325,Chemical products,0.12
+2026Q2,326,Plastics and rubber products,0
+2026Q2,327,Nonmetallic mineral products,0
+2026Q2,331,Primary metals,0
+2026Q2,332,Fabricated metal products,0.1
+2026Q2,333,Machinery,0.17
+2026Q2,334,Computer and electronic products,0
+2026Q2,335,"Electrical equipment, appliances, and components",0.05
+2026Q2,3361MV,"Motor vehicles, bodies and trailers, and parts",0.04
+2026Q2,3364OT,Other transportation equipment,0.09
+2026Q2,337,Furniture and related products,0
+2026Q2,339,Miscellaneous manufacturing,0.06
+2026Q2,33DG,Durable goods,0.5
+2026Q2,42,Wholesale trade,0.33
+2026Q2,441,Motor vehicle and parts dealers,-0.05
+2026Q2,445,Food and beverage stores,-0.04
+2026Q2,44RT,Retail trade,-0.27
+2026Q2,452,General merchandise stores,-0.02
+2026Q2,481,Air transportation,-0.17
+2026Q2,482,Rail transportation,0.03
+2026Q2,483,Water transportation,-0.01
+2026Q2,484,Truck transportation,-0.33
+2026Q2,485,Transit and ground passenger transportation,0.03
+2026Q2,486,Pipeline transportation,0.05
+2026Q2,487OS,Other transportation and support activities,-0.02
+2026Q2,48TW,Transportation and warehousing,-0.37
+2026Q2,493,Warehousing and storage,0.05
+2026Q2,4A0,Other retail,-0.15
+2026Q2,51,Information,0.52
+2026Q2,511,"Publishing industries, except internet (includes software)",0.13
+2026Q2,512,Motion picture and sound recording industries,-0.04
+2026Q2,513,Broadcasting and telecommunications,0.01
+2026Q2,514,"Data processing, internet publishing, and other information services",0.42
+2026Q2,52,Finance and insurance,0.5
+2026Q2,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.01
+2026Q2,523,"Securities, commodity contracts, and investments",0.39
+2026Q2,524,Insurance carriers and related activities,0.05
+2026Q2,525,"Funds, trusts, and other financial vehicles",0.04
+2026Q2,53,Real estate and rental and leasing,0.57
+2026Q2,531,Real estate,0.49
+2026Q2,532RL,Rental and leasing services and lessors of intangible assets,0.09
+2026Q2,54,"Professional, scientific, and technical services",0.28
+2026Q2,5411,Legal services,-0.09
+2026Q2,5412OP,"Miscellaneous professional, scientific, and technical services",0.27
+2026Q2,5415,Computer systems design and related services,0.1
+2026Q2,55,Management of companies and enterprises,-0.05
+2026Q2,56,Administrative and waste management services,0.02
+2026Q2,561,Administrative and support services,0.01
+2026Q2,562,Waste management and remediation services,0.01
+2026Q2,6,"Educational services, health care, and social assistance",0.18
+2026Q2,61,Educational services,0.03
+2026Q2,62,Health care and social assistance,0.15
+2026Q2,621,Ambulatory health care services,0.13
+2026Q2,622,Hospitals,-0.02
+2026Q2,623,Nursing and residential care facilities,0.01
+2026Q2,624,Social assistance,0.03
+2026Q2,7,"Arts, entertainment, recreation, accommodation, and food services",0.01
+2026Q2,71,"Arts, entertainment, and recreation",-0.02
+2026Q2,711AS,"Performing arts, spectator sports, museums, and related activities",0.03
+2026Q2,713,"Amusements, gambling, and recreation industries",-0.04
+2026Q2,72,Accommodation and food services,0.03
+2026Q2,721,Accommodation,0
+2026Q2,722,Food services and drinking places,0.03
+2026Q2,81,"Other services, except government",0
+2026Q2,FIRE,"Finance, insurance, real estate, rental, and leasing",1.07
+2026Q2,G,Government,0.01
+2026Q2,GDP,Gross domestic product,2.2
+2026Q2,GF,Federal,-0.03
+2026Q2,GFE,Government enterprises,-0.05
+2026Q2,GFG,General government,0.02
+2026Q2,GFGD,National defense,0.01
+2026Q2,GFGN,Nondefense,0.01
+2026Q2,GSL,State and local,0.04
+2026Q2,GSLE,Government enterprises,0
+2026Q2,GSLG,General government,0.04
+2026Q2,HS,Housing,0.25
+2026Q2,ORE,Other real estate,0.23
+2026Q2,PGOOD,Private goods-producing industries<sup>1</sup>,0.37
+2026Q2,PROF,Professional and business services,0.25
+2026Q2,PSERV,Private services-producing industries<sup>2</sup>,1.85
+2026Q2,PVT,Private industries,2.22

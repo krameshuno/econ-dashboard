@@ -1,4 +1,12 @@
 {
+  "bea_gdp": {
+    "latest_period": "2026Q3",
+    "updated_at": "2026-12-05 22:18 UTC"
+  },
+  "bea_industry": {
+    "latest_period": "2026Q2",
+    "updated_at": "2026-12-05 22:18 UTC"
+  },
   "bls": {
     "latest_period": "2026-11-01",
     "updated_at": "2026-12-05 22:02 UTC"
