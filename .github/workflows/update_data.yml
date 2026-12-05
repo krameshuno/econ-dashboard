@@ -3,8 +3,9 @@ name: Update economic data
 on:
   schedule:
     # Every weekday at 14:00 UTC (9:00 or 10:00 a.m. Eastern), after the 8:30 a.m.
-    # release time BLS and BEA use. Release dates shift, so the scripts check daily
-    # and only change files when a new or revised period appears.
+    # release time BLS, BEA, and the weekly claims report (Thursdays) use. Release
+    # dates shift, so the scripts check daily and only change files when a new or
+    # revised period appears.
     - cron: "0 14 * * 1-5"
   workflow_dispatch:        # "Run workflow" button for the first backfill and for testing
 
@@ -35,6 +36,9 @@ jobs:
         env:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
         run: python collect_bls.py
+
+      - name: Collect weekly unemployment claims
+        run: python collect_claims.py
 
       - name: Collect BEA data
         env:

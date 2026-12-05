@@ -17,6 +17,7 @@ RAW_DIR = DATA_DIR / "raw"
 PROCESSED_DIR = DATA_DIR / "processed"
 
 BLS_RAW_FILE = RAW_DIR / "bls_raw.csv"
+CLAIMS_RAW_FILE = RAW_DIR / "claims_raw.csv"
 BEA_GDP_RAW_FILE = RAW_DIR / "bea_gdp_raw.csv"
 BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
 METADATA_FILE = DATA_DIR / "metadata.json"
@@ -24,6 +25,7 @@ METADATA_FILE = DATA_DIR / "metadata.json"
 MONTHLY_FILE = PROCESSED_DIR / "monthly.csv"
 GDP_QUARTERLY_FILE = PROCESSED_DIR / "gdp_quarterly.csv"
 GDP_CONTRIB_FILE = PROCESSED_DIR / "gdp_contributions.csv"
+CLAIMS_FILE = PROCESSED_DIR / "claims_weekly.csv"
 
 # ---------------------------------------------------------------------------
 # History to keep
@@ -58,6 +60,17 @@ SECTOR_KEYS = [k for k, (_, _, g) in BLS_SERIES.items() if g == "sector"]
 CPI_KEYS = ["cpi", "cpi_core", "cpi_food", "cpi_energy"]
 
 BLS_API_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+
+# ---------------------------------------------------------------------------
+# Weekly unemployment insurance claims (U.S. Department of Labor, ETA).
+# BLS does not publish them; FRED republishes the seasonally adjusted series
+# as a keyless CSV download. key -> (FRED series id, label)
+# ---------------------------------------------------------------------------
+CLAIMS_SERIES = {
+    "initial_claims": ("ICSA", "Initial claims"),
+    "continued_claims": ("CCSA", "Continuing claims"),
+}
+FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
 # ---------------------------------------------------------------------------
 # BEA (quarterly)

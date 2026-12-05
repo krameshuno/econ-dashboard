@@ -1,7 +1,8 @@
 """Clean the raw API data and compute the measures the dashboard shows.
 
-Inputs  (data/raw):       bls_raw.csv, bea_gdp_raw.csv, bea_industry_raw.csv
-Outputs (data/processed): monthly.csv, gdp_quarterly.csv, gdp_contributions.csv
+Inputs  (data/raw):       bls_raw.csv, claims_raw.csv, bea_gdp_raw.csv, bea_industry_raw.csv
+Outputs (data/processed): monthly.csv, claims_weekly.csv, gdp_quarterly.csv,
+                          gdp_contributions.csv
 
 Run:  python process.py
 """
@@ -56,6 +57,29 @@ def build_monthly(raw: pd.DataFrame) -> pd.DataFrame:
     )
 
     out = out.round(4).reset_index()
+    out["date"] = out["date"].dt.strftime("%Y-%m-%d")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Weekly claims
+# ---------------------------------------------------------------------------
+def build_claims(raw: pd.DataFrame) -> pd.DataFrame:
+    """One row per week: initial and continuing claims, plus the 4-week average of initial claims."""
+    raw = raw.copy()
+    raw["date"] = pd.to_datetime(raw["date"])
+    wide = raw.pivot_table(index="date", columns="key", values="value", aggfunc="last").sort_index()
+    # Every week on the index, so a missing week stays a gap instead of being skipped.
+    wide = wide.reindex(pd.date_range(wide.index.min(), wide.index.max(), freq="7D"))
+    wide.index.name = "date"
+    for key in config.CLAIMS_SERIES:
+        if key not in wide:
+            wide[key] = np.nan
+    out = wide[list(config.CLAIMS_SERIES)].copy()
+    # The 4-week average smooths holiday and weather swings in the weekly count.
+    out["initial_claims_4wk"] = out["initial_claims"].rolling(4, min_periods=4).mean()
+    out = out.round(1).reset_index()
+    out.columns.name = None
     out["date"] = out["date"].dt.strftime("%Y-%m-%d")
     return out
 
@@ -151,6 +175,12 @@ def main() -> int:
     changed = write_csv_if_changed(monthly, config.MONTHLY_FILE)
     print(f"monthly.csv: {'updated' if changed else 'unchanged'} "
           f"({monthly['date'].min()} to {monthly['date'].max()})")
+
+    claims_raw = read_csv_or_none(config.CLAIMS_RAW_FILE)
+    if claims_raw is not None and not claims_raw.empty:
+        claims = build_claims(claims_raw)
+        changed = write_csv_if_changed(claims, config.CLAIMS_FILE)
+        print(f"claims_weekly.csv: {'updated' if changed else 'unchanged'} (through {claims['date'].max()})")
 
     gdp_raw = read_csv_or_none(config.BEA_GDP_RAW_FILE)
     industry_raw = read_csv_or_none(config.BEA_INDUSTRY_RAW_FILE, dtype={"industry_code": str})

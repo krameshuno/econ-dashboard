@@ -101,13 +101,14 @@ def table_view(df: pd.DataFrame, columns: dict[str, str], key: str) -> None:
 # Page
 # ---------------------------------------------------------------------------
 monthly = load(config.MONTHLY_FILE)
+claims = load(config.CLAIMS_FILE)
 gdp_q = load(config.GDP_QUARTERLY_FILE)
 contrib = load(config.GDP_CONTRIB_FILE)
 meta = load_metadata()
 
 st.title("U.S. Jobs, Inflation, and GDP")
 st.caption(
-    "Data from the Bureau of Labor Statistics and the Bureau of Economic Analysis, "
+    "Data from the Bureau of Labor Statistics, the Department of Labor, and the Bureau of Economic Analysis, "
     "updated automatically when new data is released. Blue marks growth or improvement, "
     "orange marks decline or pressure. Hover any chart for exact values."
 )
@@ -130,7 +131,7 @@ with st.sidebar:
     )
     st.divider()
     st.subheader("Data status")
-    for source, label in (("bls", "BLS monthly"), ("bea_gdp", "BEA GDP"),
+    for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("bea_gdp", "BEA GDP"),
                           ("bea_industry", "BEA GDP by industry")):
         if source in meta:
             st.caption(f"{label}: through {meta[source]['latest_period'][:7]}, "
@@ -141,16 +142,22 @@ with st.sidebar:
 
 in_range = (monthly["date"].dt.date >= start) & (monthly["date"].dt.date <= end)
 m = monthly.loc[in_range].reset_index(drop=True)
+c = None
+if claims is not None:
+    # Weekly claims run ahead of the monthly data, so at the slider's end show every week
+    # on file; otherwise keep the weeks through the end of the chosen month.
+    claims_end = claims["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
+    c = claims[(claims["date"] >= pd.Timestamp(start)) & (claims["date"] <= claims_end)].reset_index(drop=True)
 
-tab_overview, tab_sectors, tab_inflation, tab_gdp, tab_wages = st.tabs(
-    ["Overview", "Sectors", "Inflation", "GDP growth", "Wages and slack"]
+tab_overview, tab_jobs, tab_sectors, tab_inflation, tab_gdp, tab_wages = st.tabs(
+    ["Overview", "Jobs and claims", "Sectors", "Inflation", "GDP growth", "Wages and slack"]
 )
 
 # ---------------------------------------------------------------------------
 # Overview
 # ---------------------------------------------------------------------------
 with tab_overview:
-    cols = st.columns(5)
+    cols = st.columns(3) + st.columns(3)
 
     val, prev, when = latest(monthly, "payroll_change")
     avg3, _, _ = latest(monthly, "payroll_change_3mo")
@@ -170,9 +177,21 @@ with tab_overview:
         delta=f"{chg:+.1f} pts" if chg is not None else None, delta_color=tone(chg, False),
     )
 
+    if claims is not None and claims["initial_claims"].notna().any():
+        val, prev, when = latest(claims, "initial_claims")
+        chg = val - prev if prev is not None else None
+        cols[2].metric(
+            f"Jobless claims, week of {when:%b} {when.day}", f"{val / 1000:,.0f}K",
+            delta=f"{chg / 1000:+,.0f}K" if chg is not None else None, delta_color=tone(chg, False),
+            help="New filings for unemployment benefits in the week, seasonally adjusted. "
+                 "Released every Thursday by the Department of Labor.",
+        )
+    else:
+        cols[2].metric("Jobless claims", "n/a", help="Run collect_claims.py to load weekly claims.")
+
     val, prev, when = latest(monthly, "cpi_yoy")
     chg = val - prev if prev is not None else None
-    cols[2].metric(
+    cols[3].metric(
         f"Inflation (CPI), {month_label(when)}", f"{val:.1f}%" if val is not None else "n/a",
         delta=f"{chg:+.1f} pts" if chg is not None else None, delta_color=tone(chg, False),
         help="Year-over-year change in the Consumer Price Index.",
@@ -180,7 +199,7 @@ with tab_overview:
 
     val, prev, when = latest(monthly, "ahe_yoy")
     chg = val - prev if prev is not None else None
-    cols[3].metric(
+    cols[4].metric(
         f"Wage growth, {month_label(when)}", f"{val:.1f}%" if val is not None else "n/a",
         delta=f"{chg:+.1f} pts" if chg is not None else None, delta_color=tone(chg, True),
         help="Year-over-year change in average hourly earnings, private sector.",
@@ -190,25 +209,13 @@ with tab_overview:
         g = gdp_q.dropna(subset=["gdp_growth"])
         val, q = g["gdp_growth"].iloc[-1], g["quarter"].iloc[-1]
         chg = val - g["gdp_growth"].iloc[-2] if len(g) > 1 else None
-        cols[4].metric(
+        cols[5].metric(
             f"Real GDP growth, {q}", f"{val:.1f}%",
             delta=f"{chg:+.1f} pts" if chg is not None else None, delta_color=tone(chg, True),
             help="Quarterly change in real GDP, seasonally adjusted annual rate.",
         )
     else:
-        cols[4].metric("Real GDP growth", "n/a", help="Add a BEA API key to load GDP data.")
-
-    st.subheader("Monthly payroll change")
-    st.caption("Jobs added or lost each month, in thousands, with the three-month average.")
-    d3.bar_chart(m["date"], m["payroll_change"], fmt=",.0f", suffix="K", y_label="Thousands of jobs",
-                 value_label="Payroll change",
-                 overlay={"label": "Three-month average", "color": GOLD, "values": m["payroll_change_3mo"]})
-
-    st.subheader("Hiring calendar")
-    st.caption("Each cell is one month's payroll change. Read across a row to compare months within a year.")
-    years, grid, hide = calendar_grid(m, "payroll_change")
-    d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.0f", suffix="K", signed=True, calendar=True,
-               legend_label="Jobs added (thousands)", row_height=34)
+        cols[5].metric("Real GDP growth", "n/a", help="Add a BEA API key to load GDP data.")
 
     left, right = st.columns(2)
     with left:
@@ -221,6 +228,73 @@ with tab_overview:
                       y_label="Percent", suffix="%")
     table_view(m, {"nonfarm": "Nonfarm employment (K)", "payroll_change": "Payroll change (K)",
                    "unemployment": "Unemployment rate (%)"}, "t_overview")
+
+# ---------------------------------------------------------------------------
+# Jobs and claims
+# ---------------------------------------------------------------------------
+with tab_jobs:
+    st.subheader("Jobs created each month")
+    st.caption("Net change in nonfarm payroll employment, in thousands, with the three-month average. "
+               "The latest two months are preliminary and are revised in the next two reports.")
+    d3.bar_chart(m["date"], m["payroll_change"], fmt=",.0f", suffix="K", y_label="Thousands of jobs",
+                 value_label="Jobs created",
+                 overlay={"label": "Three-month average", "color": GOLD, "values": m["payroll_change_3mo"]})
+
+    st.subheader("Jobs created by year")
+    yearly = m.dropna(subset=["payroll_change"]).groupby(m["date"].dt.year)
+    totals = yearly["payroll_change"].sum()
+    labels = []
+    for yr, grp in yearly:
+        months = grp["date"].dt.month
+        if len(grp) == 12:
+            labels.append(str(yr))
+        else:
+            labels.append(f"{yr} ({calendar.month_abbr[months.min()]}–{calendar.month_abbr[months.max()]})")
+    st.caption("Total net jobs added in each calendar year within the date range. "
+               "Partial years show the months included.")
+    d3.bar_chart(labels, totals.values, dates=False, fmt=",.0f", suffix="K",
+                 y_label="Thousands of jobs", value_label="Jobs created", height=300)
+
+    st.subheader("Hiring calendar")
+    st.caption("Each cell is one month's net job gain or loss. Read across a row to compare months within a year.")
+    years, grid, hide = calendar_grid(m, "payroll_change")
+    d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.0f", suffix="K", signed=True, calendar=True,
+               legend_label="Jobs added (thousands)", row_height=34)
+
+    st.subheader("Weekly unemployment claims")
+    if c is None or c.empty:
+        st.info("Claims data is not loaded yet. Run the workflow to collect it.")
+    else:
+        st.caption("Initial claims are new filings for unemployment benefits, an early sign of layoffs. "
+                   "The 4-week average smooths out holiday and weather swings. Seasonally adjusted.")
+        d3.line_chart(c["date"], [
+            {"label": "Initial claims", "color": PURPLE, "values": c["initial_claims"] / 1000},
+            {"label": "4-week average", "color": GOLD, "values": c["initial_claims_4wk"] / 1000},
+        ], y_label="Thousands of claims", fmt=",.0f", suffix="K",
+            date_format="%b %-d, %Y", tip_date_format="Week ending %b %-d, %Y")
+
+        st.subheader("Claims calendar")
+        st.caption("Average weekly initial claims in each month, compared with the typical level for the "
+                   "whole period: orange means more layoffs than usual, blue fewer.")
+        cm = (c.set_index("date")["initial_claims"].resample("MS").mean() / 1000).rename("claims").reset_index()
+        years, grid, hide = calendar_grid(cm, "claims")
+        d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.0f", suffix="K", calendar=True,
+                   center=float(cm["claims"].median()), low_color=BLUE, high_color=ORANGE,
+                   legend_label="Average weekly claims vs. typical", row_height=34)
+
+        st.subheader("Continuing claims")
+        st.caption("People still receiving unemployment benefits after their first week. "
+                   "A rising count means laid-off workers are taking longer to find jobs.")
+        d3.line_chart(c["date"], [{"label": "Continuing claims", "color": MAGENTA,
+                                   "values": c["continued_claims"] / 1e6}],
+                      y_label="Millions of people", fmt=".2f", suffix="M",
+                      date_format="%b %-d, %Y", tip_date_format="Week ending %b %-d, %Y")
+        with st.expander("View the weekly claims data"):
+            view = c.rename(columns={"initial_claims": "Initial claims", "continued_claims": "Continuing claims",
+                                     "initial_claims_4wk": "Initial claims, 4-week avg"})
+            view["date"] = view["date"].dt.strftime("%Y-%m-%d")
+            st.dataframe(view.rename(columns={"date": "Week ending"}).iloc[::-1], hide_index=True, key="t_claims")
+    table_view(m, {"payroll_change": "Jobs created (K)", "payroll_change_3mo": "3-month average (K)"}, "t_jobs")
 
 # ---------------------------------------------------------------------------
 # Sectors
@@ -357,7 +431,8 @@ with tab_wages:
 
 st.divider()
 st.caption(
-    "Sources: [BLS Public Data API](https://www.bls.gov/developers/) and "
-    "[BEA Data API](https://apps.bea.gov/api/). This product uses the BEA Data API "
+    "Sources: [BLS Public Data API](https://www.bls.gov/developers/), "
+    "[BEA Data API](https://apps.bea.gov/api/), and the Department of Labor's weekly claims "
+    "report via [FRED](https://fred.stlouisfed.org/series/ICSA). This product uses the BEA Data API "
     "but is not endorsed or certified by BEA. Charts use the IBM colorblind-safe palette."
 )

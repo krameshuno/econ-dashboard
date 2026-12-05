@@ -79,3 +79,16 @@ def bea_industry_response(contribs: dict[str, dict[str, float]],
                          "IndustrYDescription": prefix.capitalize() + " (sample)",
                          "DataValue": f"{value:.2f}", "NoteRef": "13"})
     return {"BEAAPI": {"Request": {}, "Results": [{"Statistic": "Contributions", "Data": data}]}}
+
+
+def fred_csv(series_id: str, start: str = "2021-01-02", end: str = "2026-11-28",
+             base: float = 220000, missing: tuple = ()) -> str:
+    """FRED's CSV download: observation_date plus one value column, '.' for missing."""
+    import pandas as pd
+    weeks = pd.date_range(start, end, freq="W-SAT")
+    lines = [f"observation_date,{series_id}"]
+    for i, d in enumerate(weeks):
+        day = d.strftime("%Y-%m-%d")
+        value = "." if day in missing else f"{base + 1000 * (i % 7):.0f}"
+        lines.append(f"{day},{value}")
+    return "\n".join(lines) + "\n"

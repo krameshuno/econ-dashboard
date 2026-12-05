@@ -15,15 +15,16 @@ It answers four questions:
 ## How it works
 
 ```
-BLS API ─┐
-         ├─> GitHub Action (weekdays) ─> collect_*.py ─> process.py ─> data/*.csv ─> Streamlit app
-BEA API ─┘          commits only when a new or revised period appears
+BLS API ───────┐
+FRED (DOL claims) ├─> GitHub Action (weekdays) ─> collect_*.py ─> process.py ─> data/*.csv ─> Streamlit app
+BEA API ───────┘          commits only when a new or revised period appears
 ```
 
 | File | What it does |
 | --- | --- |
 | `config.py` | Every series ID, file path, industry group, and chart color, in one place |
 | `collect_bls.py` | Pulls 15 monthly BLS series. First run backfills 5 years; later runs re-pull the last year so revisions replace old values |
+| `collect_claims.py` | Pulls weekly initial and continuing unemployment claims (Department of Labor, seasonally adjusted) from FRED's keyless CSV download |
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
 | `process.py` | Cleans the raw data and computes the dashboard measures |
 | `app.py` | The Streamlit dashboard (five tabs) |
@@ -39,6 +40,7 @@ BEA API ─┘          commits only when a new or revised period appears
 | --- | --- | --- |
 | Jobs | Total nonfarm employment (CES0000000001), unemployment rate U-3 (LNS14000000), underemployment rate U-6 (LNS13327709), labor force participation (LNS11300000) | BLS |
 | Wages | Average hourly earnings, total private (CES0500000003) | BLS |
+| Unemployment claims | Weekly initial claims (ICSA) and continuing claims (CCSA), seasonally adjusted | U.S. Department of Labor, via FRED |
 | Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
 | Sector hiring | Manufacturing, construction, retail trade, financial activities, education and health, leisure and hospitality | BLS |
 | GDP | Real GDP growth, and the contribution of each of 22 industry groups | BEA |
@@ -50,7 +52,8 @@ palette (`#648FFF`, `#DC267F`, `#C98A00`, `#785EF0`, `#FE6100`), checked for con
 against the background. Blue means growth or improvement and orange means decline or
 pressure, so no chart depends on red versus green.
 
-- **Heat maps** show data that forms a grid: hiring by month and year, sector growth by
+- **Heat maps** show data that forms a grid: hiring by month and year, average weekly
+  jobless claims by month and year (centered on the period's typical level), sector growth by
   month, inflation by component (centered on the Fed's 2% target), real wage growth by
   month, and each industry's contribution to GDP by quarter. The highest and lowest cells
   are outlined and described under the grid. Unpublished months are hatched.
@@ -65,7 +68,9 @@ D3 loads from the jsDelivr CDN (with unpkg as a fallback). To run offline, downl
 
 | Measure | Calculation |
 | --- | --- |
-| Monthly payroll change | Nonfarm employment this month minus last month (thousands) |
+| Monthly payroll change (jobs created) | Nonfarm employment this month minus last month (thousands) |
+| Jobs created by year | Sum of monthly payroll changes in each calendar year (partial years labeled) |
+| Initial claims, 4-week average | Mean of the latest four weekly initial claims |
 | Three-month average change | Mean of the last three payroll changes |
 | Year-over-year growth | Percent change from the same month a year earlier |
 | Inflation rate | Year-over-year change in each CPI index |
@@ -118,6 +123,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 export BLS_API_KEY=your-key BEA_API_KEY=your-key       # Windows: set BLS_API_KEY=...
 python collect_bls.py
+python collect_claims.py
 python collect_bea.py
 python process.py
 streamlit run app.py
@@ -146,5 +152,8 @@ and that every dashboard tab renders.
 ## Data sources
 
 - U.S. Bureau of Labor Statistics, [Public Data API](https://www.bls.gov/developers/)
+- U.S. Employment and Training Administration, Unemployment Insurance Weekly Claims Report,
+  [Initial Claims (ICSA)](https://fred.stlouisfed.org/series/ICSA) and
+  [Continued Claims (CCSA)](https://fred.stlouisfed.org/series/CCSA), retrieved from FRED
 - U.S. Bureau of Economic Analysis, [Data API](https://apps.bea.gov/api/). This product uses
   the BEA Data API but is not endorsed or certified by BEA.

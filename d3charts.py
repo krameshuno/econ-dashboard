@@ -89,13 +89,19 @@ def _render(kind: str, spec: dict, height: int) -> None:
 # Public chart functions
 # ---------------------------------------------------------------------------
 def line_chart(dates, series: Sequence[dict], *, y_label: str = "", fmt: str = ".1f",
-               suffix: str = "", height: int = 320, ref_line: dict | None = None) -> None:
-    """series: [{"label": str, "color": hex, "values": iterable}]"""
+               suffix: str = "", height: int = 320, ref_line: dict | None = None,
+               date_format: str = "%b %Y", tip_date_format: str | None = None) -> None:
+    """series: [{"label": str, "color": hex, "values": iterable}]
+
+    date_format labels dates in annotations (D3 time format, e.g. "%b %-d, %Y" for weekly
+    data); tip_date_format does the same in the hover tooltip and defaults to date_format.
+    """
     _render("line", {
         "x": _dates(dates),
         "series": [{"label": s["label"], "color": s["color"], "values": _nums(s["values"])}
                    for s in series],
         "yLabel": y_label, "fmt": fmt, "suffix": suffix, "refLine": ref_line,
+        "dateFmt": date_format, "tipDateFmt": tip_date_format or date_format,
     }, height)
 
 
@@ -249,6 +255,11 @@ function dot(g, x, y, color) {
     .attr("fill", color).attr("stroke", THEME.bg).attr("stroke-width", 2);
 }
 
+// Axis ticks: thousands separators for counts ("2,500"), plain decimals otherwise.
+function tickFmt(spec) {
+  return d3.format(spec.fmt && spec.fmt.includes(",") ? ",~f" : "~g");
+}
+
 function yAxis(g, y, width, label, fmtTick) {
   const ax = g.append("g").call(d3.axisLeft(y).ticks(5).tickSize(-width).tickFormat(fmtTick));
   ax.select(".domain").remove();
@@ -278,6 +289,7 @@ function legend(svg, items, x, y) {
 // ---------- line chart ----------
 function drawLine(spec, W, H) {
   const fmt = makeFmt(spec);
+  const dFmt = d3.utcFormat(spec.dateFmt || "%b %Y"), tFmt = d3.utcFormat(spec.tipDateFmt || spec.dateFmt || "%b %Y");
   const multi = spec.series.length > 1;
   const m = {top: multi ? 48 : 28, right: 18, bottom: 30, left: 48};
   const w = W - m.left - m.right, h = H - m.top - m.bottom;
@@ -292,7 +304,7 @@ function drawLine(spec, W, H) {
   const x = d3.scaleUtc().domain(d3.extent(xs)).range([0, w]);
   const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice().range([h, 0]);
 
-  yAxis(g, y, w, spec.yLabel, d3.format(spec.fmt && spec.fmt.includes(",") ? "~s" : "~g"));
+  yAxis(g, y, w, spec.yLabel, tickFmt(spec));
   const xa = g.append("g").attr("transform", `translate(0,${h})`)
     .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(w / 95))).tickSizeOuter(0));
   styleXAxis(xa);
@@ -336,7 +348,7 @@ function drawLine(spec, W, H) {
     [[peak, "Peak", -1], [low, "Low", 1]].forEach(([p, name, dir]) => {
       if (p[1] === last) return;
       const px = x(xs[p[1]]), py = y(p[0]);
-      const title = multi ? `${s.label} ${name.toLowerCase()} ${monthFmt(xs[p[1]])}` : `${name} ${monthFmt(xs[p[1]])}`;
+      const title = multi ? `${s.label} ${name.toLowerCase()} ${dFmt(xs[p[1]])}` : `${name} ${dFmt(xs[p[1]])}`;
       if (annotate(ann, placer, px, py, title, fmt(p[0]), dir))
         dot(ann, px, py, s.color);
     });
@@ -353,7 +365,7 @@ function drawLine(spec, W, H) {
       const i = bis(xs, x.invert(d3.pointer(ev)[0]));
       const cx = x(xs[i]);
       cross.attr("x1", cx).attr("x2", cx).style("display", null);
-      let html = `<b>${monthFmt(xs[i])}</b>`;
+      let html = `<b>${tFmt(xs[i])}</b>`;
       spec.series.forEach((s, k) => {
         const v = s.values[i];
         hov[k].style("display", v == null ? "none" : null).attr("cx", cx).attr("cy", v == null ? 0 : y(v));
@@ -386,7 +398,7 @@ function drawBar(spec, W, H) {
   const pad = (hi - lo) * 0.18 || 1;
   const x = d3.scaleBand().domain(cats).range([0, w]).paddingInner(cats.length > 40 ? 0.12 : 0.22);
   const y = d3.scaleLinear().domain([Math.min(0, lo - (lo < 0 ? pad : 0)), hi + pad]).nice().range([h, 0]);
-  yAxis(g, y, w, spec.yLabel, d3.format("~s"));
+  yAxis(g, y, w, spec.yLabel, tickFmt(spec));
   const every = Math.ceil(cats.length / Math.max(2, Math.floor(w / 80)));
   const xa = g.append("g").attr("transform", `translate(0,${h})`)
     .call(d3.axisBottom(x).tickValues(cats.filter((c, i) => (cats.length - 1 - i) % every === 0)).tickFormat(label).tickSizeOuter(0));

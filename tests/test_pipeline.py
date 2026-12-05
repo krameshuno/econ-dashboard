@@ -10,6 +10,7 @@ import pytest
 
 import collect_bea
 import collect_bls
+import collect_claims
 import config
 import process
 from tests import fake_api
@@ -25,6 +26,14 @@ def clean_data_dir():
 def run_bls(monkeypatch, response):
     monkeypatch.setattr(collect_bls, "fetch_bls", lambda *a, **k: response)
     assert collect_bls.main() == 0
+
+
+def run_claims(monkeypatch, **kwargs):
+    def fake(series_id, start):
+        base = 220000 if series_id == "ICSA" else 1900000
+        return fake_api.fred_csv(series_id, base=base, **kwargs)
+    monkeypatch.setattr(collect_claims, "fetch_series", fake)
+    assert collect_claims.main() == 0
 
 
 def run_bea(monkeypatch, gdp, industry):
@@ -108,6 +117,38 @@ def test_monthly_measures(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# Weekly claims
+# ---------------------------------------------------------------------------
+def test_parse_fred_csv_handles_missing_and_old_header():
+    text = "DATE,ICSA\n2026-11-21,215000\n2026-11-28,.\n"
+    df = collect_claims.parse_fred_csv(text, "ICSA", "initial_claims")
+    assert df["date"].tolist() == ["2026-11-21", "2026-11-28"]
+    assert df["value"].iloc[0] == 215000 and pd.isna(df["value"].iloc[1])
+    with pytest.raises(RuntimeError):
+        collect_claims.parse_fred_csv("<html>error</html>", "ICSA", "initial_claims")
+
+
+def test_claims_collect_and_process(monkeypatch):
+    run_claims(monkeypatch, missing=("2025-10-11",))
+    run_bls(monkeypatch, fake_api.bls_response())
+    process.main()
+    w = pd.read_csv(config.CLAIMS_FILE).set_index("date")
+    assert w.index.max() == "2026-11-28"
+    last_line = fake_api.fred_csv("ICSA").strip().splitlines()[-1]
+    assert w.loc["2026-11-28", "initial_claims"] == float(last_line.split(",")[1])
+    last4 = w["initial_claims"].tail(4).mean()
+    assert w["initial_claims_4wk"].iloc[-1] == pytest.approx(last4, abs=0.1)
+    assert np.isnan(w.loc["2025-10-11", "initial_claims"])
+    assert np.isnan(w.loc["2025-10-11", "initial_claims_4wk"])      # gap is not averaged over
+    meta = json.loads(config.METADATA_FILE.read_text())
+    assert meta["claims"]["latest_period"] == "2026-11-28"
+    # A rerun with the same data changes nothing.
+    before = config.CLAIMS_RAW_FILE.read_bytes()
+    run_claims(monkeypatch, missing=("2025-10-11",))
+    assert config.CLAIMS_RAW_FILE.read_bytes() == before
+
+
+# ---------------------------------------------------------------------------
 # BEA collection and GDP measures
 # ---------------------------------------------------------------------------
 def industry_values(n_positive: int, big: tuple = (1.0, 0.6, 0.4)) -> dict:
@@ -187,6 +228,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     from streamlit.testing.v1 import AppTest
 
     run_bls(monkeypatch, fake_api.bls_response(missing={"cpi": "2025-10", "unemployment": "2025-10"}))
+    run_claims(monkeypatch)
     run_bea(
         monkeypatch,
         fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0}),
@@ -199,15 +241,16 @@ def test_dashboard_renders_every_tab(monkeypatch):
 
     at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 5
-    assert len(at.metric) >= 8
+    assert len(at.tabs) == 6
+    assert len(at.metric) >= 9
     assert at.metric[0].value.endswith("K")
+    assert at.metric[2].label.startswith("Jobless claims") and at.metric[2].value.endswith("K")
 
     # Every chart is a D3 component; heat maps are present on four tabs.
     charts = at.get("iframe")
-    assert len(charts) >= 14
+    assert len(charts) >= 20
     html = " ".join(c.proto.srcdoc for c in charts)
-    assert html.count('const KIND = "heatmap"') == 5
+    assert html.count('const KIND = "heatmap"') == 6
     assert "Not published" in html            # missing CPI month is hatched, not filled
 
     # Changing the quarter and the date range reruns cleanly.
