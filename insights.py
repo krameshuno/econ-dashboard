@@ -346,6 +346,19 @@ def buffett_band(ratio: float) -> tuple[str, str]:
     return config.BUFFETT_BANDS[-1][1], config.BUFFETT_BANDS[-1][2]
 
 
+def rank_text(val_q: pd.DataFrame, ratio: float) -> str:
+    """Plain-language rank of a reading against every official quarter."""
+    n = len(val_q)
+    higher = int((val_q["buffett_pct"] > ratio).sum())
+    since = pd.Timestamp(val_q["date"].iloc[0]).year
+    if higher == 0:
+        return f"highest of all {n} quarters since {since}"
+    if higher <= 3:
+        top = val_q.nlargest(higher, "buffett_pct")["quarter"].map(_qlabel).tolist()
+        return f"above all but {higher} of {n} quarters since {since} ({', '.join(top)})"
+    return f"higher than {n - higher} of {n} quarters since {since}"
+
+
 def _qlabel(q: str) -> str:
     return f"Q{q[-1]} {q[:4]}"
 
@@ -388,9 +401,7 @@ def valuation_insight(val_q: pd.DataFrame | None, est: pd.DataFrame | None, p: P
         ("Latest official reading", f"{last['buffett_pct']:.0f}% ({_qlabel(last['quarter'])})"),
         (f"End of {_qlabel(base['quarter'])}", f"{base['buffett_pct']:.0f}% ({move:+.0f} pts since)"),
         ("Versus long-run trend", f"{vs:+.0f}% ({sd:+.1f} standard deviations)"),
-        ("Historical rank", (f"higher than every quarter since {pd.Timestamp(val_q['date'].iloc[0]).year}"
-                             if pct >= 99.95 else
-                             f"higher than {pct:.0f}% of quarters since {pd.Timestamp(val_q['date'].iloc[0]).year}")),
+        ("Historical rank", rank_text(val_q, ratio)),
         ("Stock market value / GDP", f"${eq_t:.1f}T / ${gdp_t:.1f}T"),
         ("Rule-of-thumb bands", bands),
     ]

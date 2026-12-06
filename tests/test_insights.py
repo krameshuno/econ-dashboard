@@ -124,3 +124,12 @@ def test_valuation_insight_reports_trend_and_estimate():
     assert "256% of GDP" in ins.headline and "66% above its long-run trend" in ins.headline
     assert ("End of Q4 2025", ins.facts[2][1]) == ins.facts[2]           # compared with the end of last year
     assert "S&P 500's +8.0% change" in ins.note
+
+
+def test_rank_text():
+    val_q = pd.DataFrame({"date": pd.date_range("1950-01-01", periods=5, freq="QS"),
+                          "quarter": ["1950Q1", "1950Q2", "1950Q3", "1950Q4", "1951Q1"],
+                          "buffett_pct": [50, 60, 70, 80, 255]})
+    assert I.rank_text(val_q, 260) == "highest of all 5 quarters since 1950"
+    assert I.rank_text(val_q, 248) == "above all but 1 of 5 quarters since 1950 (Q1 1951)"
+    assert I.rank_text(val_q, 55) == "higher than 1 of 5 quarters since 1950"
