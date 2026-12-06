@@ -205,3 +205,28 @@ def test_web_service_takes_priority_over_smtp(monkeypatch):
     monkeypatch.setenv("EMAIL_API_URL", "https://example.com/mail")
     monkeypatch.setenv("EMAIL_SOURCE", "sender@example.com")
     assert notify.email_method() == "api"
+
+
+def load_debt(monkeypatch, end):
+    import collect_debt
+    pages = fake_api.treasury_debt_pages(end=end)
+    monkeypatch.setattr(collect_debt, "fetch_debt_page", lambda n: pages[n - 1])
+    monkeypatch.setattr(collect_debt, "fetch_series", lambda sid, start: fake_api.fred_debt_gdp_csv(sid))
+    monkeypatch.setattr(collect_debt.time, "sleep", lambda s: None)
+    collect_debt.main()
+    process.main()
+
+
+def test_new_debt_day_is_described(monkeypatch):
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28")
+    load_debt(monkeypatch, end="2026-12-02")
+    before = notify.current_state()
+    load_debt(monkeypatch, end="2026-12-03")
+    after = notify.current_state()
+    lines = notify.describe_changes(before, after)
+    assert len(lines) == 1, lines                     # no stray "revised" lines for the debt files
+    assert lines[0].startswith("Federal debt on Dec 3, 2026: $48.12 trillion, +$5.0 billion since Dec 2, 2026")
+    assert "+$1.30 trillion added over the last 12 months" in lines[0]
+    subject, _ = notify.build_update(before, after, "ok")
+    assert subject == "Econ dashboard updated: federal debt"
+    assert "(about $3.6 billion a day)" in lines[0]

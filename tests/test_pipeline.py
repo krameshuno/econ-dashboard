@@ -11,6 +11,7 @@ import pytest
 import collect_bea
 import collect_bls
 import collect_claims
+import collect_debt
 import collect_rates
 import collect_valuation
 import config
@@ -28,6 +29,14 @@ def clean_data_dir():
 def run_bls(monkeypatch, response):
     monkeypatch.setattr(collect_bls, "fetch_bls", lambda *a, **k: response)
     assert collect_bls.main() == 0
+
+
+def run_debt(monkeypatch, end=fake_api.DEBT_END):
+    pages = fake_api.treasury_debt_pages(end=end)
+    monkeypatch.setattr(collect_debt, "fetch_debt_page", lambda n: pages[n - 1])
+    monkeypatch.setattr(collect_debt, "fetch_series", lambda sid, start: fake_api.fred_debt_gdp_csv(sid))
+    monkeypatch.setattr(collect_debt.time, "sleep", lambda s: None)
+    assert collect_debt.main() == 0
 
 
 def run_claims(monkeypatch, **kwargs):
@@ -311,6 +320,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     run_claims(monkeypatch)
     run_rates(monkeypatch)
     run_valuation(monkeypatch)
+    run_debt(monkeypatch)
     run_bea(
         monkeypatch,
         fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0}),
@@ -323,7 +333,12 @@ def test_dashboard_renders_every_tab(monkeypatch):
 
     at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 8
+    assert len(at.tabs) == 9
+    debt_tab = next(t for t in at.tabs if t.label == "Federal debt")
+    debt_metrics = {m.label: m.value for m in debt_tab.metric}
+    assert debt_metrics["Total federal debt, Dec 3, 2026"] == "$48.12T"
+    assert debt_metrics["Added in the last 12 months"] == "+$1.30T"
+    assert debt_metrics["Added this fiscal year (FY2027)"] == "+$230B"
     insights_tab = at.tabs[1]
     assert insights_tab.label == "Insights"
     badges = [b.proto.body for b in insights_tab.get("badge")] if insights_tab.get("badge") else []
@@ -339,7 +354,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     charts = at.get("iframe")
     assert len(charts) >= 25
     html = " ".join(c.proto.srcdoc for c in charts)
-    assert html.count('const KIND = "heatmap"') == 7
+    assert html.count('const KIND = "heatmap"') == 8                 # includes the borrowing calendar
     assert '"band": {' in html and '"xType": "point"' in html   # Fed range band and yield curve
     labels = [m.label for m in at.metric]
     assert "Fed funds target range" in labels
@@ -358,3 +373,52 @@ def test_dashboard_without_data_shows_instructions():
     at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
     assert not at.exception
     assert "No data yet" in at.info[0].value
+
+
+# ---------------------------------------------------------------------------
+# Federal debt
+# ---------------------------------------------------------------------------
+def test_debt_collection_keeps_whole_millions_and_split(monkeypatch):
+    run_debt(monkeypatch)
+    raw = config.DEBT_RAW_FILE.read_text().splitlines()
+    assert raw[0] == "date,total_m,public_m,intragov_m"
+    assert raw[1] == "1993-04-01,4200000,,"                # no split reported before 2001
+    assert raw[-1] == "2026-12-03,48125000,38500000,9625000"
+    meta = json.loads(config.METADATA_FILE.read_text())
+    assert meta["debt"]["latest_period"] == "2026-12-03"
+    assert meta["debt_gdp"]["latest_period"] == "2026-07-01"
+    before = config.DEBT_RAW_FILE.read_text()
+    run_debt(monkeypatch)                                   # a second run changes nothing
+    assert config.DEBT_RAW_FILE.read_text() == before
+
+
+def test_debt_pace_and_debt_to_gdp(monkeypatch):
+    run_debt(monkeypatch)
+    run_valuation(monkeypatch)                              # supplies nominal GDP
+    daily, monthly, quarterly, summary = process.build_debt(
+        pd.read_csv(config.DEBT_RAW_FILE), pd.read_csv(config.DEBT_GDP_RAW_FILE),
+        pd.read_csv(config.VALUATION_RAW_FILE))
+    s = summary.iloc[0]
+    # $5 billion every business day.
+    assert s["change_day_b"] == pytest.approx(5.0)
+    assert s["added_12m_b"] == pytest.approx(261 * 5.0)     # business days in the last 365 days
+    assert s["added_fytd_b"] == pytest.approx(46 * 5.0)     # Oct 1 to Dec 3, 2026
+    assert s["fiscal_year"] == 2027
+    assert s["per_day_b"] == pytest.approx(1305 / 365, abs=0.01)
+    assert s["days_per_trillion"] == round(1000 / s["per_day_b"])
+    assert s["milestone_t"] == 48 and s["milestone_date"] <= "2026-12-03"
+    gdp_b = pd.read_csv(config.VALUATION_RAW_FILE).query("key == 'gdp_nominal'")["value"].iloc[-1]
+    assert s["debt_gdp_est_pct"] == pytest.approx(100 * 48125.0 / gdp_b, abs=0.01)
+    assert s["official_quarter"] == "2026Q3" and s["official_total_pct"] == pytest.approx(120.0)
+    # Months: end-of-month debt and the change from the month before, tagged by fiscal year.
+    nov = monthly[monthly["date"] == "2026-11-01"].iloc[0]
+    assert nov["added_b"] == pytest.approx(21 * 5.0)        # 21 business days in Nov 2026
+    assert nov["fiscal_year"] == 2027
+    assert monthly[monthly["date"] == "2026-09-01"]["fiscal_year"].iloc[0] == 2026
+    assert quarterly["quarter"].iloc[-1] == "2026Q3"
+    assert pd.isna(daily["public_b"].iloc[0]) and daily["public_b"].iloc[-1] == pytest.approx(38500.0)
+
+
+def test_debt_treasury_error_is_reported():
+    with pytest.raises(RuntimeError):
+        collect_debt.parse_debt([{"error": "bad request"}])

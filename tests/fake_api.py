@@ -135,3 +135,39 @@ def fred_valuation_csv(series_id: str, start: str = "1950-01-01") -> str:
         value = gdp_b if series_id == "GDP" else gdp_b * ratio * 1000   # equities in $ millions
         lines.append(f"{d:%Y-%m-%d},{value:.1f}")
     return "\n".join(lines) + "\n"
+
+
+DEBT_END = "2026-12-03"
+
+
+def treasury_debt_pages(end: str = DEBT_END, page_size: int = 5000) -> list[dict]:
+    """Fake Debt to the Penny pages. Debt rises $5 billion every business day from
+    $4.2 trillion on 1993-04-01; the public/intragovernmental split starts in October 2001
+    (earlier rows report "null"), with the public holding 80%."""
+    import pandas as pd
+    days = pd.bdate_range("1993-04-01", end)
+    rows = []
+    for i, d in enumerate(days):
+        total = 4.2e12 + 5e9 * i + 0.37
+        split = d >= pd.Timestamp("2001-10-01")
+        rows.append({
+            "record_date": f"{d:%Y-%m-%d}",
+            "tot_pub_debt_out_amt": f"{total:.2f}",
+            "debt_held_public_amt": f"{0.8 * total:.2f}" if split else "null",
+            "intragov_hold_amt": f"{0.2 * total:.2f}" if split else "null",
+        })
+    chunks = [rows[i:i + page_size] for i in range(0, len(rows), page_size)]
+    return [{"data": c, "meta": {"count": len(c), "total-count": len(rows), "total-pages": len(chunks)}}
+            for c in chunks]
+
+
+def fred_debt_gdp_csv(series_id: str, start: str = "1966-01-01") -> str:
+    """Fake quarterly debt-to-GDP: total from 40% to 120% (1966 to Q3 2026), public 80% of that."""
+    import pandas as pd
+    quarters = pd.date_range(start, "2026-07-01", freq="QS")
+    lines = [f"observation_date,{series_id}"]
+    for i, d in enumerate(quarters):
+        total = 40 + 80 * i / (len(quarters) - 1)
+        v = total if series_id == "GFDEGDQ188S" else 0.8 * total
+        lines.append(f"{d:%Y-%m-%d},{v:.3f}")
+    return "\n".join(lines) + "\n"

@@ -55,6 +55,8 @@ SOURCES = {          # metadata key -> (step id in the workflow, plain name)
     "valuation": ("valuation", "Buffett Indicator inputs"),
     "bea_gdp": ("bea", "BEA GDP"),
     "bea_industry": ("bea", "BEA GDP by industry"),
+    "debt": ("debt", "Federal debt (Treasury, daily)"),
+    "debt_gdp": ("debt", "Debt-to-GDP (quarterly)"),
 }
 
 
@@ -93,6 +95,8 @@ def current_state() -> dict:
     g = _read(config.GDP_QUARTERLY_FILE)
     e = _read(config.VALUATION_ESTIMATE_FILE)
     vq = _read(config.VALUATION_FILE)
+    ds = _read(config.DEBT_SUMMARY_FILE)
+    dg = _read(config.DEBT_GDP_FILE)
 
     state = {"latest": {k: v.get("latest_period") for k, v in meta.items()}, "values": {}, "files": {}}
     vals = state["values"]
@@ -115,6 +119,16 @@ def current_state() -> dict:
     if vq is not None and not vq.empty:
         vals["buffett_official"] = {"date": vq["quarter"].iloc[-1], "value": float(vq["buffett_pct"].iloc[-1]),
                                     "prev": None}
+    if ds is not None and not ds.empty:
+        row = ds.iloc[0]
+        vals["debt"] = {k: (None if pd.isna(row.get(k)) else (str(row[k]) if k in ("as_of", "prev_date")
+                                                                else float(row[k])))
+                        for k in ("as_of", "prev_date", "total_b", "change_day_b", "added_12m_b",
+                                  "per_day_b", "debt_gdp_est_pct")}
+    if dg is not None and dg["debt_gdp_total"].notna().any():
+        dq = dg.dropna(subset=["debt_gdp_total"]).iloc[-1]
+        vals["debt_gdp"] = {"date": dq["quarter"], "value": float(dq["debt_gdp_total"]),
+                            "public": None if pd.isna(dq["debt_gdp_public"]) else float(dq["debt_gdp_public"])}
     for path in sorted(config.PROCESSED_DIR.glob("*.csv")):
         state["files"][path.name] = _hash(path)
     return state
@@ -125,6 +139,13 @@ def current_state() -> dict:
 # ---------------------------------------------------------------------------
 def _month(d: str) -> str:
     return pd.Timestamp(d).strftime("%B %Y")
+
+
+def _money(billions: float) -> str:
+    """Signed $ billions as +$X.XX trillion or +$XX billion."""
+    sign = "+" if billions >= 0 else "-"
+    b = abs(billions)
+    return f"{sign}${b / 1000:,.2f} trillion" if b >= 1000 else f"{sign}${b:,.1f} billion"
 
 
 def _day(d: str) -> str:
@@ -180,13 +201,27 @@ def describe_changes(before: dict, after: dict) -> list[str]:
     if ea is not None and eb is not None and round(ea, 1) != round(eb, 1):
         lines.append(f"Buffett Indicator estimate now {ea:.0f}% of GDP (was {eb:.0f}%).")
 
+    if new_period("debt") and v.get("debt"):
+        d = v["debt"]
+        day = f", {_money(d['change_day_b'])} since {_day(d['prev_date'])}" if d.get("change_day_b") is not None else ""
+        pace = (f"; {_money(d['added_12m_b'])} added over the last 12 months (about "
+                f"{_money(d['per_day_b']).lstrip('+')} a day)" if d.get("added_12m_b") is not None else "")
+        ratio = f". Debt-to-GDP is about {d['debt_gdp_est_pct']:.0f}%" if d.get("debt_gdp_est_pct") is not None else ""
+        lines.append(f"Federal debt on {_day(d['as_of'])}: ${d['total_b'] / 1000:,.2f} trillion{day}{pace}{ratio}.")
+    if new_period("debt_gdp") and v.get("debt_gdp"):
+        g = v["debt_gdp"]
+        pub = f" (debt held by the public {g['public']:.1f}%)" if g.get("public") is not None else ""
+        lines.append(f"New official debt-to-GDP for {g['date']}: {g['value']:.1f}%{pub}.")
+
     # Files that changed without a new period: revisions to earlier data.
     revised = [name for name, h in after.get("files", {}).items()
                if before.get("files", {}).get(name) not in (None, h)]
     period_files = {"bls": "monthly.csv", "claims": "claims_weekly.csv", "rates": "rates_daily.csv",
                     "bea_gdp": "gdp_quarterly.csv", "bea_industry": "gdp_contributions.csv",
-                    "valuation": "buffett_quarterly.csv"}
-    explained = {f for k, f in period_files.items() if new_period(k)} | {"buffett_estimate.csv"}
+                    "valuation": "buffett_quarterly.csv", "debt_gdp": "debt_gdp_quarterly.csv"}
+    explained = {f for k, f in period_files.items() if new_period(k)} | {"buffett_estimate.csv", "debt_summary.csv"}
+    if new_period("debt"):
+        explained |= {"debt_daily.csv", "debt_monthly.csv"}
     if new_period("bea_gdp"):
         explained.add("gdp_contributions.csv")
     for name in revised:
@@ -347,7 +382,8 @@ def build_update(before: dict, after: dict, site_status: str) -> tuple[str, str]
     names = []
     la, lb = after.get("latest", {}), before.get("latest", {})
     labels = {"bls": "jobs report", "claims": "jobless claims", "rates": "interest rates",
-              "bea_gdp": "GDP", "bea_industry": "GDP by industry", "valuation": "Buffett Indicator"}
+              "bea_gdp": "GDP", "bea_industry": "GDP by industry", "valuation": "Buffett Indicator",
+              "debt": "federal debt", "debt_gdp": "debt-to-GDP"}
     for key, label in labels.items():
         if la.get(key) and la.get(key) != lb.get(key):
             names.append(label)

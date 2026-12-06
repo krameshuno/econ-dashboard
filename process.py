@@ -165,6 +165,118 @@ def build_valuation(raw: pd.DataFrame):
 
 
 # ---------------------------------------------------------------------------
+# Federal debt
+# ---------------------------------------------------------------------------
+def fiscal_year(ts: pd.Timestamp) -> int:
+    """The federal fiscal year runs October 1 to September 30 and is named for its end."""
+    return ts.year + 1 if ts.month >= 10 else ts.year
+
+
+def _on_or_before(daily: pd.DataFrame, when: pd.Timestamp) -> pd.Series | None:
+    rows = daily[daily["date"] <= when]
+    return None if rows.empty else rows.iloc[-1]
+
+
+def build_debt(raw: pd.DataFrame, ratios: pd.DataFrame | None = None, gdp_raw: pd.DataFrame | None = None):
+    """Daily, monthly, and quarterly debt tables, plus a one-row summary of the latest pace.
+
+    raw:     debt_raw.csv (whole millions of dollars)
+    ratios:  debt_gdp_raw.csv (official quarterly debt-to-GDP, percent)
+    gdp_raw: valuation_raw.csv, for nominal GDP behind today's debt-to-GDP estimate
+    """
+    d = raw.copy()
+    d["date"] = pd.to_datetime(d["date"])
+    d = d.sort_values("date").drop_duplicates("date", keep="last")
+    daily = pd.DataFrame({"date": d["date"]})
+    for src, col in (("total_m", "total_b"), ("public_m", "public_b"), ("intragov_m", "intragov_b")):
+        daily[col] = (pd.to_numeric(d[src], errors="coerce") / 1e3).round(1)
+    daily = daily.reset_index(drop=True)
+
+    # Month by month: debt at the last business day of each month and the change from
+    # the month before.
+    me = daily.set_index("date").resample("MS").last().dropna(subset=["total_b"])
+    monthly = pd.DataFrame({
+        "date": me.index,
+        "total_b": me["total_b"].values,
+        "added_b": me["total_b"].diff().round(1).values,
+        "public_b": me["public_b"].values,
+        "public_added_b": me["public_b"].diff().round(1).values,
+    })
+    monthly["fiscal_year"] = [fiscal_year(t) for t in monthly["date"]]
+
+    # Official debt-to-GDP (quarterly).
+    quarterly = pd.DataFrame(columns=["date", "quarter", "debt_gdp_total", "debt_gdp_public"])
+    if ratios is not None and not ratios.empty:
+        wide = ratios.pivot_table(index="date", columns="key", values="value", aggfunc="last").sort_index()
+        wide = wide.reindex(columns=list(config.DEBT_GDP_SERIES)).dropna(how="all")
+        quarterly = pd.DataFrame({
+            "date": wide.index,
+            "quarter": pd.PeriodIndex(wide.index, freq="Q").astype(str),
+            "debt_gdp_total": wide["debt_gdp_total"].round(2).values,
+            "debt_gdp_public": wide["debt_gdp_public"].round(2).values,
+        })
+
+    # The latest day and how fast debt is being added.
+    last = daily.iloc[-1]
+    as_of = last["date"]
+
+    def added_since(when):
+        base = _on_or_before(daily, when)
+        return (None, None) if base is None else (round(last["total_b"] - base["total_b"], 1), base["date"])
+
+    prev_day = daily.iloc[-2] if len(daily) > 1 else None
+    added_30d, _ = added_since(as_of - pd.Timedelta(days=30))
+    added_12m, base_12m = added_since(as_of - pd.Timedelta(days=365))
+    fy = fiscal_year(as_of)
+    added_fytd, _ = added_since(pd.Timestamp(year=fy - 1, month=9, day=30))
+    added_cytd, _ = added_since(pd.Timestamp(year=as_of.year - 1, month=12, day=31))
+    per_day = None
+    if added_12m is not None:
+        days = (as_of - base_12m).days
+        per_day = round(added_12m / days, 2) if days else None
+    milestone = int(last["total_b"] // 1000)               # whole trillions passed
+    crossed = daily.loc[daily["total_b"] >= milestone * 1000, "date"].min()
+    summary = {
+        "as_of": as_of.strftime("%Y-%m-%d"),
+        "total_b": last["total_b"], "public_b": last["public_b"], "intragov_b": last["intragov_b"],
+        "change_day_b": round(last["total_b"] - prev_day["total_b"], 1) if prev_day is not None else None,
+        "prev_date": prev_day["date"].strftime("%Y-%m-%d") if prev_day is not None else None,
+        "added_30d_b": added_30d,
+        "added_12m_b": added_12m,
+        "growth_12m_pct": (round(100 * added_12m / (last["total_b"] - added_12m), 2)
+                           if added_12m is not None else None),
+        "per_day_b": per_day,
+        "days_per_trillion": round(1000 / per_day) if per_day and per_day > 0 else None,
+        "fiscal_year": fy,
+        "added_fytd_b": added_fytd,
+        "added_cytd_b": added_cytd,
+        "milestone_t": milestone,
+        "milestone_date": crossed.strftime("%Y-%m-%d") if pd.notna(crossed) else None,
+    }
+    if not quarterly.empty:
+        q_last = quarterly.dropna(subset=["debt_gdp_total"]).iloc[-1]
+        summary.update({"official_quarter": q_last["quarter"],
+                        "official_total_pct": q_last["debt_gdp_total"],
+                        "official_public_pct": q_last["debt_gdp_public"]})
+    if gdp_raw is not None and not gdp_raw.empty:
+        gdp = gdp_raw[gdp_raw["key"] == "gdp_nominal"].dropna(subset=["value"]).sort_values("date")
+        if not gdp.empty:
+            gdp_b = float(gdp["value"].iloc[-1])            # $ billions, seasonally adjusted annual rate
+            summary.update({
+                "gdp_quarter": str(pd.Period(gdp["date"].iloc[-1], freq="Q")),
+                "gdp_b": round(gdp_b, 1),
+                "debt_gdp_est_pct": round(100 * last["total_b"] / gdp_b, 2),
+                "public_gdp_est_pct": (round(100 * last["public_b"] / gdp_b, 2)
+                                       if pd.notna(last["public_b"]) else None),
+            })
+    daily["date"] = daily["date"].dt.strftime("%Y-%m-%d")
+    monthly["date"] = monthly["date"].dt.strftime("%Y-%m-%d")
+    if not quarterly.empty:
+        quarterly["date"] = pd.to_datetime(quarterly["date"]).dt.strftime("%Y-%m-%d")
+    return daily, monthly, quarterly, pd.DataFrame([summary])
+
+
+# ---------------------------------------------------------------------------
 # Quarterly GDP measures
 # ---------------------------------------------------------------------------
 def select_industry_groups(raw: pd.DataFrame) -> pd.DataFrame:
@@ -276,6 +388,17 @@ def main() -> int:
         if not val_est.empty:
             write_csv_if_changed(val_est, config.VALUATION_ESTIMATE_FILE)
             print(f"buffett_estimate.csv: {val_est['buffett_pct'].iloc[0]:.1f}% as of {val_est['as_of'].iloc[0]}")
+
+    debt_raw = read_csv_or_none(config.DEBT_RAW_FILE)
+    if debt_raw is not None and not debt_raw.empty:
+        daily, dmonthly, dq, dsum = build_debt(debt_raw, read_csv_or_none(config.DEBT_GDP_RAW_FILE), val_raw)
+        for df, path in ((daily, config.DEBT_DAILY_FILE), (dmonthly, config.DEBT_MONTHLY_FILE),
+                         (dq, config.DEBT_GDP_FILE), (dsum, config.DEBT_SUMMARY_FILE)):
+            if not df.empty:
+                write_csv_if_changed(df, path)
+        row = dsum.iloc[0]
+        print(f"debt files: ${row['total_b'] / 1000:,.2f} trillion on {row['as_of']}, "
+              f"{row['added_12m_b']:+,.0f} billion over 12 months")
 
     gdp_raw = read_csv_or_none(config.BEA_GDP_RAW_FILE)
     industry_raw = read_csv_or_none(config.BEA_INDUSTRY_RAW_FILE, dtype={"industry_code": str})

@@ -108,12 +108,16 @@ buffett = load(config.VALUATION_FILE)
 buffett_est = load(config.VALUATION_ESTIMATE_FILE)
 gdp_q = load(config.GDP_QUARTERLY_FILE)
 contrib = load(config.GDP_CONTRIB_FILE)
+debt_daily = load(config.DEBT_DAILY_FILE)
+debt_monthly = load(config.DEBT_MONTHLY_FILE)
+debt_gdp = load(config.DEBT_GDP_FILE)
+debt_sum = load(config.DEBT_SUMMARY_FILE)
 meta = load_metadata()
 
 st.title("U.S. Jobs, Inflation, and GDP")
 st.caption(
     "Data from the Bureau of Labor Statistics, the Department of Labor, the Federal Reserve, "
-    "and the Bureau of Economic Analysis, "
+    "the Bureau of Economic Analysis, and the U.S. Treasury, "
     "updated automatically when new data is released. Blue marks growth or improvement, "
     "orange marks decline or pressure. Hover any chart for exact values."
 )
@@ -138,11 +142,11 @@ with st.sidebar:
     st.subheader("Data status")
     for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("rates", "Interest rates"),
                           ("bea_gdp", "BEA GDP"),
-                          ("bea_industry", "BEA GDP by industry")):
+                          ("bea_industry", "BEA GDP by industry"), ("debt", "Federal debt")):
         if source in meta:
             period = meta[source]["latest_period"]
             period = (f"week ending {period}" if source == "claims"
-                      else period if source == "rates" else period[:7])
+                      else period if source in ("rates", "debt") else period[:7])
             st.caption(f"{label}: through {period}, updated {meta[source]['updated_at']}")
     st.download_button(
         "Download monthly data (CSV)", monthly.to_csv(index=False), "monthly.csv", "text/csv",
@@ -161,9 +165,10 @@ if rates is not None:
     rates_end = rates["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
     r = rates[(rates["date"] >= pd.Timestamp(start)) & (rates["date"] <= rates_end)].reset_index(drop=True)
 
-tab_overview, tab_insights, tab_jobs, tab_sectors, tab_inflation, tab_rates, tab_gdp, tab_wages = st.tabs(
+(tab_overview, tab_insights, tab_jobs, tab_sectors, tab_inflation, tab_rates, tab_gdp, tab_debt,
+ tab_wages) = st.tabs(
     ["Overview", "Insights", "Jobs and claims", "Sectors", "Inflation", "Interest rates", "GDP growth",
-     "Wages and slack"]
+     "Federal debt", "Wages and slack"]
 )
 
 # ---------------------------------------------------------------------------
@@ -627,6 +632,170 @@ with tab_gdp:
             st.dataframe(gq.drop(columns=["date"]).iloc[::-1], hide_index=True, key="t_gdp")
 
 # ---------------------------------------------------------------------------
+# Federal debt
+# ---------------------------------------------------------------------------
+def money(billions, signed: bool = False) -> str:
+    """$ billions as $X.XXT or $XXXB."""
+    if billions is None or pd.isna(billions):
+        return "n/a"
+    sign = ("+" if billions > 0 else "-" if billions < 0 else "") if signed else ("-" if billions < 0 else "")
+    b = abs(billions)
+    return f"{sign}${b / 1000:,.2f}T" if b >= 1000 else f"{sign}${b:,.0f}B" if b >= 10 else f"{sign}${b:,.1f}B"
+
+
+def day_label(ts) -> str:
+    ts = pd.Timestamp(ts)
+    return f"{ts:%b} {ts.day}, {ts.year}"
+
+
+with tab_debt:
+    if debt_daily is None or debt_sum is None or debt_daily.empty:
+        st.info("Debt data is not loaded yet. Run the workflow to collect it.")
+    else:
+        sm = debt_sum.iloc[0]
+        as_of = pd.Timestamp(sm["as_of"])
+        st.caption("Total public debt outstanding from the U.S. Treasury's Debt to the Penny, reported every "
+                   "business day, with the official debt-to-GDP ratio. Orange marks debt being added, blue "
+                   "marks debt paid down. Long-run charts show the full history; the monthly charts follow "
+                   "the date range filter.")
+        t = st.columns(3) + st.columns(3)
+        t[0].metric(
+            f"Total federal debt, {day_label(as_of)}", money(sm["total_b"]),
+            delta=(f"{money(sm['change_day_b'], signed=True)} since {day_label(sm['prev_date'])}"
+                   if pd.notna(sm.get("change_day_b")) else None),
+            delta_color=tone(sm.get("change_day_b"), False), delta_arrow="off",
+            help="Total public debt outstanding: debt held by the public plus intragovernmental holdings.",
+        )
+        if pd.notna(sm.get("debt_gdp_est_pct")):
+            official = (f"Official {sm['official_quarter']}: {sm['official_total_pct']:.1f}%"
+                        if pd.notna(sm.get("official_total_pct")) else None)
+            t[1].metric(
+                "Debt-to-GDP, today (estimate)", f"{sm['debt_gdp_est_pct']:.1f}%",
+                delta=official, delta_color="gray", delta_arrow="off",
+                help=f"Today's total debt divided by nominal GDP for {sm['gdp_quarter']} "
+                     f"({money(sm['gdp_b'])} at an annual rate). The official ratio is published "
+                     "quarterly after GDP comes out.",
+            )
+        elif pd.notna(sm.get("official_total_pct")):
+            t[1].metric(f"Debt-to-GDP, {sm['official_quarter']}", f"{sm['official_total_pct']:.1f}%")
+        else:
+            t[1].metric("Debt-to-GDP", "n/a")
+        t[2].metric(
+            "Added in the last 12 months", money(sm["added_12m_b"], signed=True),
+            delta=(f"{sm['growth_12m_pct']:+.1f}% in a year" if pd.notna(sm.get("growth_12m_pct")) else None),
+            delta_color=tone(sm["added_12m_b"], False), delta_arrow="off",
+            help=f"Change in total debt from {day_label(as_of - pd.Timedelta(days=365))} "
+                 f"(or the business day before) to {day_label(as_of)}.",
+        )
+        per_day = sm.get("per_day_b")
+        t[3].metric(
+            "Added per day, 12-month average", money(per_day, signed=True) if pd.notna(per_day) else "n/a",
+            delta=(f"A new trillion about every {int(sm['days_per_trillion'])} days"
+                   if pd.notna(sm.get("days_per_trillion")) else None),
+            delta_color="gray", delta_arrow="off",
+            help="The last 12 months' increase divided by the calendar days in it, weekends included. "
+                 f"Debt passed ${int(sm['milestone_t'])} trillion on {day_label(sm['milestone_date'])}."
+                 if pd.notna(sm.get("milestone_date")) else None,
+        )
+        t[4].metric(
+            f"Added this fiscal year (FY{int(sm['fiscal_year'])})", money(sm["added_fytd_b"], signed=True),
+            delta=f"Calendar {as_of.year} so far: {money(sm['added_cytd_b'], signed=True)}",
+            delta_color="gray", delta_arrow="off",
+            help=f"The federal fiscal year runs from October 1 to September 30; FY{int(sm['fiscal_year'])} "
+                 f"began on October 1, {int(sm['fiscal_year']) - 1}.",
+        )
+        t[5].metric(
+            "Debt held by the public", money(sm["public_b"]),
+            delta=f"Owed to government trust funds: {money(sm['intragov_b'])}",
+            delta_color="gray", delta_arrow="off",
+            help="Debt held by the public is owed to investors, including foreign governments and the "
+                 "Federal Reserve. Intragovernmental holdings are owed to federal trust funds such as "
+                 "Social Security.",
+        )
+
+        st.subheader("Total federal debt since 1993")
+        st.caption("Weekly snapshot of total public debt in trillions of dollars, split into debt held by the "
+                   "public and intragovernmental holdings from 2001, when Treasury began reporting the split. "
+                   "Flat stretches are periods when borrowing hit the legal debt limit.")
+        weekly = debt_daily.set_index("date").resample("W-FRI").last().dropna(subset=["total_b"])
+        if weekly.index[-1] != debt_daily["date"].iloc[-1]:
+            weekly.index = weekly.index[:-1].append(pd.DatetimeIndex([debt_daily["date"].iloc[-1]]))
+        d3.line_chart(weekly.index, [
+            {"label": "Total debt", "color": BLUE, "values": weekly["total_b"] / 1000},
+            {"label": "Held by the public", "color": MAGENTA, "values": weekly["public_b"] / 1000},
+            {"label": "Intragovernmental", "color": GOLD, "values": weekly["intragov_b"] / 1000,
+             "annotate": False},
+        ], y_label="Trillions of dollars", fmt=",.2f", suffix="T", height=380,
+            date_format="%b %Y", tip_date_format="Week ending %b %-d, %Y")
+
+        if debt_gdp is not None and not debt_gdp.empty:
+            st.subheader("Debt as a share of the economy")
+            st.caption("Official quarterly debt-to-GDP ratios since 1966. The gold dashes carry the latest "
+                       "official quarter to today: total debt on the latest day divided by the latest GDP.")
+            dates = list(debt_gdp["date"])
+            tot = list(debt_gdp["debt_gdp_total"])
+            pub = list(debt_gdp["debt_gdp_public"])
+            series = [{"label": "Total debt", "color": BLUE, "values": tot},
+                      {"label": "Held by the public", "color": MAGENTA, "values": pub}]
+            last_off = debt_gdp.dropna(subset=["debt_gdp_total"]).iloc[-1]
+            if pd.notna(sm.get("debt_gdp_est_pct")) and as_of > last_off["date"]:
+                dates.append(as_of)
+                tot.append(None)
+                pub.append(None)
+                est = [None] * len(dates)
+                est[debt_gdp.index.get_loc(last_off.name)] = last_off["debt_gdp_total"]
+                est[-1] = sm["debt_gdp_est_pct"]
+                series.append({"label": "Estimate today", "color": GOLD, "dashed": True, "values": est})
+            d3.line_chart(dates, series, y_label="Percent of GDP", fmt=".0f", suffix="%", height=360,
+                          ref_line={"value": 100, "label": "Debt equals one year of GDP"},
+                          date_format="Q%q %Y", tip_date_format="Q%q %Y")
+
+        month_open = (as_of + pd.offsets.BDay(1)).month == as_of.month
+        debt_end = debt_monthly["date"].max() if end == last else pd.Timestamp(end)
+        dm = debt_monthly[(debt_monthly["date"].dt.date >= start)
+                          & (debt_monthly["date"] <= debt_end)].reset_index(drop=True)
+        if not dm.empty:
+            st.subheader("Debt added each month")
+            partial = f" The latest month runs only through {day_label(as_of)}." if month_open else ""
+            st.caption("Change in total debt from the end of one month to the end of the next, in billions of "
+                       "dollars, with the 12-month average." + partial)
+            avg12 = debt_monthly.set_index("date")["added_b"].rolling(12).mean()
+            d3.bar_chart(dm["date"], dm["added_b"], fmt=",.0f", suffix="B", y_label="Billions of dollars",
+                         value_label="Debt added", up_color=ORANGE, down_color=BLUE,
+                         overlay={"label": "12-month average", "color": GOLD,
+                                  "values": avg12.reindex(dm["date"]).values})
+
+        st.subheader("Debt added by fiscal year")
+        fy = debt_monthly.dropna(subset=["added_b"]).groupby("fiscal_year")["added_b"].sum()
+        fy = fy[fy.index >= 1994]
+        cur_fy = int(sm["fiscal_year"])
+        fy_labels = [f"FY{y}" if y != cur_fy else f"FY{y} to {as_of:%b} {as_of.day}" for y in fy.index]
+        st.caption("Total debt added in each federal fiscal year (October through September), in billions of "
+                   "dollars. Debt is added when the government spends more than it collects and when trust "
+                   "funds invest their surpluses in Treasury securities.")
+        d3.bar_chart(fy_labels, fy.values, dates=False, fmt=",.0f", suffix="B", y_label="Billions of dollars",
+                     value_label="Debt added", up_color=ORANGE, down_color=BLUE, height=320)
+
+        st.subheader("Borrowing calendar")
+        st.caption("Debt added in each month of each year, in billions of dollars. Darker orange means more "
+                   "borrowing; blue months are when debt fell, usually around April tax receipts. "
+                   "The current month appears once it is complete.")
+        cal = debt_monthly[debt_monthly["date"].dt.year >= as_of.year - 19]
+        if month_open:          # leave the unfinished month out so it does not read as a low month
+            cal = cal[cal["date"] < as_of.to_period("M").to_timestamp()]
+        years, grid, hide = calendar_grid(cal, "added_b")
+        d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.0f", suffix="B", signed=True, calendar=True,
+                   low_color=BLUE, high_color=ORANGE, legend_label="Debt added (billions)", row_height=26)
+
+        with st.expander("View the monthly debt data"):
+            view = debt_monthly.rename(columns={
+                "total_b": "Total debt ($B)", "added_b": "Added in month ($B)",
+                "public_b": "Held by the public ($B)", "public_added_b": "Public debt added ($B)",
+                "fiscal_year": "Fiscal year"})
+            view["date"] = view["date"].dt.strftime("%Y-%m")
+            st.dataframe(view.rename(columns={"date": "Month"}).iloc[::-1], hide_index=True, key="t_debt")
+
+# ---------------------------------------------------------------------------
 # Wages and slack
 # ---------------------------------------------------------------------------
 with tab_wages:
@@ -660,7 +829,8 @@ st.divider()
 st.caption(
     "Sources: [BLS Public Data API](https://www.bls.gov/developers/), "
     "[BEA Data API](https://apps.bea.gov/api/), the Department of Labor's weekly claims report, "
-    "Federal Reserve and Treasury rates, Fed Financial Accounts (Z.1) equity values, and the S&P 500 "
-    "via [FRED](https://fred.stlouisfed.org/). This product uses the BEA Data API "
+    "Federal Reserve and Treasury rates, Fed Financial Accounts (Z.1) equity values, the S&P 500, and "
+    "debt-to-GDP ratios via [FRED](https://fred.stlouisfed.org/), and daily federal debt from the "
+    "Treasury's [Debt to the Penny](https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/). This product uses the BEA Data API "
     "but is not endorsed or certified by BEA. Charts use the IBM colorblind-safe palette."
 )

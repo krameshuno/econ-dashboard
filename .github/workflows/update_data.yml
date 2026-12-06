@@ -78,6 +78,11 @@ jobs:
         continue-on-error: true
         run: python collect_valuation.py
 
+      - name: Collect federal debt
+        id: debt
+        continue-on-error: true
+        run: python collect_debt.py
+
       - name: Collect BEA data
         id: bea
         continue-on-error: true
@@ -114,7 +119,8 @@ jobs:
           OUTCOMES: >-
             bls=${{ steps.bls.outcome }},claims=${{ steps.claims.outcome }},
             rates=${{ steps.rates.outcome }},valuation=${{ steps.valuation.outcome }},
-            bea=${{ steps.bea.outcome }},process=${{ steps.process.outcome }}
+            bea=${{ steps.bea.outcome }},debt=${{ steps.debt.outcome }},
+            process=${{ steps.process.outcome }}
         run: python notify.py report
 
       - name: Email the dashboard update
@@ -128,7 +134,8 @@ jobs:
         if: >-
           steps.bls.outcome == 'failure' || steps.claims.outcome == 'failure' ||
           steps.rates.outcome == 'failure' || steps.valuation.outcome == 'failure' ||
-          steps.bea.outcome == 'failure' || steps.process.outcome == 'failure'
+          steps.bea.outcome == 'failure' || steps.debt.outcome == 'failure' ||
+          steps.process.outcome == 'failure'
         run: |
           echo "One or more collection steps failed; see the steps above."
           exit 1

@@ -22,6 +22,8 @@ RATES_RAW_FILE = RAW_DIR / "rates_raw.csv"
 VALUATION_RAW_FILE = RAW_DIR / "valuation_raw.csv"
 BEA_GDP_RAW_FILE = RAW_DIR / "bea_gdp_raw.csv"
 BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
+DEBT_RAW_FILE = RAW_DIR / "debt_raw.csv"
+DEBT_GDP_RAW_FILE = RAW_DIR / "debt_gdp_raw.csv"
 METADATA_FILE = DATA_DIR / "metadata.json"
 DASHBOARD_URL = "https://us-jobs-inflation-gdp.streamlit.app"
 
@@ -32,6 +34,10 @@ CLAIMS_FILE = PROCESSED_DIR / "claims_weekly.csv"
 RATES_FILE = PROCESSED_DIR / "rates_daily.csv"
 VALUATION_FILE = PROCESSED_DIR / "buffett_quarterly.csv"
 VALUATION_ESTIMATE_FILE = PROCESSED_DIR / "buffett_estimate.csv"
+DEBT_DAILY_FILE = PROCESSED_DIR / "debt_daily.csv"
+DEBT_MONTHLY_FILE = PROCESSED_DIR / "debt_monthly.csv"
+DEBT_GDP_FILE = PROCESSED_DIR / "debt_gdp_quarterly.csv"
+DEBT_SUMMARY_FILE = PROCESSED_DIR / "debt_summary.csv"
 
 # ---------------------------------------------------------------------------
 # History to keep
@@ -179,3 +185,27 @@ BUFFETT_BANDS = [
     (115, "Modestly overvalued", "orange"),
     (float("inf"), "Significantly overvalued", "orange"),
 ]
+
+# ---------------------------------------------------------------------------
+# Federal debt
+#   Debt to the Penny (U.S. Treasury, Fiscal Data API; daily, every business day since
+#   April 1993; keyless). Total public debt outstanding, split since 2001 into debt held
+#   by the public and intragovernmental holdings (money the government owes its own
+#   trust funds, such as Social Security).
+#   GFDEGDQ188S  total public debt as a percent of GDP (quarterly, from FRED)
+#   FYGFGDQ188S  federal debt held by the public as a percent of GDP (quarterly, from FRED)
+# Today's debt-to-GDP is an estimate: the latest daily debt divided by the latest
+# nominal GDP (the GDP series the Buffett Indicator collector already downloads).
+# ---------------------------------------------------------------------------
+DEBT_API_URL = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
+                "v2/accounting/od/debt_to_penny")
+DEBT_FIELDS = {          # API field -> column in debt_raw.csv (whole millions of dollars)
+    "tot_pub_debt_out_amt": "total_m",
+    "debt_held_public_amt": "public_m",
+    "intragov_hold_amt": "intragov_m",
+}
+DEBT_GDP_SERIES = {
+    "debt_gdp_total": ("GFDEGDQ188S", "Total public debt, percent of GDP"),
+    "debt_gdp_public": ("FYGFGDQ188S", "Debt held by the public, percent of GDP"),
+}
+DEBT_GDP_HISTORY_START = "1966-01-01"

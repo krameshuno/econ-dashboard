@@ -116,14 +116,20 @@ def line_chart(dates, series: Sequence[dict], *, y_label: str = "", fmt: str = "
 
 def bar_chart(categories, values, *, dates: bool = True, y_label: str = "", fmt: str = ".1f",
               suffix: str = "", height: int = 320, overlay: dict | None = None,
-              value_label: str = "Value") -> None:
-    """Signed vertical bars. overlay: {"label", "color", "values"} drawn as a line."""
+              value_label: str = "Value", up_color: str | None = None,
+              down_color: str | None = None) -> None:
+    """Signed vertical bars. overlay: {"label", "color", "values"} drawn as a line.
+
+    Bars above zero are blue and below zero orange; up_color/down_color swap that for
+    measures where a rise is unfavorable (for example, debt added).
+    """
     _render("bar", {
         "x": _dates(categories) if dates else [str(c) for c in categories],
         "isDate": dates,
         "values": _nums(values),
         "overlay": None if overlay is None else {**overlay, "values": _nums(overlay["values"])},
         "yLabel": y_label, "fmt": fmt, "suffix": suffix, "valueLabel": value_label,
+        "upColor": up_color, "downColor": down_color,
     }, height)
 
 
@@ -320,7 +326,8 @@ function drawLine(spec, W, H) {
   const x = isPoint ? d3.scalePoint().domain(spec.x).range([0, w]).padding(0.35)
                     : d3.scaleUtc().domain(d3.extent(xs)).range([0, w]);
   const X = i => (isPoint ? x(spec.x[i]) : x(xs[i]));
-  const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice().range([h, 0]);
+  // Values that never go below zero keep zero as the floor instead of padding into negatives.
+  const y = d3.scaleLinear().domain([lo >= 0 && lo - pad < 0 ? 0 : lo - pad, hi + pad]).nice().range([h, 0]);
 
   yAxis(g, y, w, spec.yLabel, tickFmt(spec));
   const xa = g.append("g").attr("transform", `translate(0,${h})`)
@@ -427,6 +434,7 @@ function drawBar(spec, W, H) {
   const svg = d3.select("#chart").append("svg").attr("width", W).attr("height", H);
   const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
   const cats = spec.x, vals = spec.values;
+  const upC = spec.upColor || THEME.positive, downC = spec.downColor || THEME.negative;
   const label = spec.isDate ? (c => monthFmt(parseDate(c))) : (c => c);
   const all = vals.concat(hasOv ? spec.overlay.values : []).filter(v => v != null).concat([0]);
   const [lo, hi] = d3.extent(all);
@@ -442,7 +450,7 @@ function drawBar(spec, W, H) {
 
   g.append("g").selectAll("path").data(cats.map((c, i) => [c, vals[i]]).filter(d => d[1] != null)).join("path")
     .attr("d", d => barPath(x(d[0]), x.bandwidth(), y(0), y(d[1]), 3))
-    .attr("fill", d => d[1] >= 0 ? THEME.positive : THEME.negative)
+    .attr("fill", d => d[1] >= 0 ? upC : downC)
     .on("mousemove", (ev, d) => {
       let html = `<b>${label(d[0])}</b><br>${spec.valueLabel}: <b>${fmt(d[1])}</b>`;
       if (hasOv) { const v = spec.overlay.values[cats.indexOf(d[0])]; html += `<br>${spec.overlay.label}: <b>${fmt(v)}</b>`; }
@@ -454,7 +462,7 @@ function drawBar(spec, W, H) {
     const line = d3.line().defined(d => d[1] != null).x(d => x(d[0]) + x.bandwidth() / 2).y(d => y(d[1])).curve(d3.curveMonotoneX);
     g.append("path").datum(cats.map((c, i) => [c, spec.overlay.values[i]])).attr("fill", "none")
       .attr("stroke", spec.overlay.color).attr("stroke-width", 2).attr("d", line).style("pointer-events", "none");
-    legend(svg, [{label: spec.valueLabel + " (bars)", color: THEME.positive}, spec.overlay], m.left, 12);
+    legend(svg, [{label: spec.valueLabel + " (bars)", color: upC}, spec.overlay], m.left, 12);
   }
 
   const placer = new Placer({x0: -m.left + 4, x1: w + m.right - 2, y0: -m.top + (hasOv ? 24 : 2), y1: h + 2});

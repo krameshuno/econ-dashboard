@@ -17,7 +17,8 @@ It answers four questions:
 ```
 BLS API ──────────────┐
 FRED (DOL claims, rates) ├─> GitHub Action (twice each weekday) ─> collect_*.py ─> process.py ─> data/*.csv ─> Streamlit app
-BEA API ──────────────┘          commits only when a new or revised period appears
+BEA API ──────────────┤
+Treasury Fiscal Data ─┘          commits only when a new or revised period appears
 ```
 
 | File | What it does |
@@ -29,8 +30,9 @@ BEA API ──────────────┘          commits only when
 | `fred.py` | Shared download and parsing for FRED's keyless CSV endpoint |
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
 | `process.py` | Cleans the raw data and computes the dashboard measures |
-| `app.py` | The Streamlit dashboard (five tabs) |
+| `app.py` | The Streamlit dashboard (nine tabs) |
 | `collect_valuation.py` | Pulls corporate equity market value (Fed Z.1), nominal GDP, and the S&P 500 from FRED for the Buffett Indicator |
+| `collect_debt.py` | Pulls total federal debt for every business day since 1993 from the Treasury's Debt to the Penny (keyless), and the official debt-to-GDP ratios from FRED |
 | `notify.py` | Compares the data before and after each run and sends the run-report and dashboard-updated emails |
 | `insights.py` | Rules that turn the data into the Insights tab's verdicts (broad or narrow GDP growth, hiring, layoffs, real wages, yield curve) |
 | `d3charts.py` | D3.js line, bar, and heat map charts: dark theme, IBM colorblind-safe palette, peak and low labels |
@@ -51,6 +53,7 @@ BEA API ──────────────┘          commits only when
 | Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
 | Sector hiring | Manufacturing, construction, retail trade, financial activities, education and health, leisure and hospitality | BLS |
 | GDP | Real GDP growth, and the contribution of each of 22 industry groups | BEA |
+| Federal debt | Total public debt outstanding, debt held by the public, and intragovernmental holdings (daily); total debt as a percent of GDP (GFDEGDQ188S) and debt held by the public as a percent of GDP (FYGFGDQ188S), quarterly | U.S. Treasury, Fiscal Data API; Office of Management and Budget and Federal Reserve Bank of St. Louis, via FRED |
 
 ## Charts
 
@@ -62,7 +65,8 @@ pressure, so no chart depends on red versus green.
 - **Heat maps** show data that forms a grid: hiring by month and year, average weekly
   jobless claims by month and year (centered on the period's typical level), sector growth by
   month, inflation by component (centered on the Fed's 2% target), real wage growth by
-  month, and each industry's contribution to GDP by quarter. The highest and lowest cells
+  month, each industry's contribution to GDP by quarter, and federal debt added by month
+  (orange for borrowing, blue for months when debt fell). The highest and lowest cells
   are outlined and described under the grid. Unpublished months are hatched.
 - **Line and bar charts** label the peak, the low, and the latest value directly on the
   chart, and every chart shows exact values on hover.
@@ -97,6 +101,22 @@ which is why the trend comparison sits alongside the verdict.
 
 When the current quarter's data is not out yet (BEA's industry detail, or CPI for recent months),
 the card uses the latest available quarter and says so.
+
+## Federal debt tab
+
+| Number | How it is calculated |
+| --- | --- |
+| Total federal debt | Total public debt outstanding on the latest business day (Debt to the Penny) |
+| Debt-to-GDP today | Latest total debt divided by the latest nominal GDP (annual rate). The official quarterly ratio (GFDEGDQ188S) is shown beside it and charted back to 1966 |
+| Added in the last 12 months | Debt on the latest day minus debt on the same date a year earlier (or the business day before) |
+| Added per day | The 12-month increase divided by the 365 calendar days in it, and the days that pace takes to add another trillion |
+| Added this fiscal year | Change since September 30; the federal fiscal year runs October to September |
+| Debt added each month | End-of-month debt minus the previous month's; the latest month is partial until it ends |
+
+Debt held by the public is owed to outside investors, including the Federal Reserve and
+foreign governments; intragovernmental holdings are owed to federal trust funds such as
+Social Security. Treasury reports that split from 2001 on. Flat stretches in the daily
+series are periods when borrowing reached the statutory debt limit.
 
 ## Measures
 
@@ -160,6 +180,8 @@ the dashboard from that commit within a few minutes.
 | Fed funds target range and effective rate | Daily (the target changes only at FOMC meetings) | Morning run |
 | Treasury yields | Daily; FRED posts each day's yields the next business afternoon | Evening run |
 | GDP and GDP by industry | Quarterly, with revised estimates in between | Morning run |
+| Federal debt (Debt to the Penny) | Every business day, for the previous business day | Both runs |
+| Official debt-to-GDP | Quarterly, after GDP is published | Morning run |
 
 GitHub may start scheduled runs up to an hour late when its servers are busy. Any run can
 also be started by hand from the Actions tab. Rates are daily official figures, not
@@ -179,7 +201,7 @@ The workflow can send two emails:
 | Email | When | What it says |
 | --- | --- | --- |
 | **Run report** ("Econ dashboard check: ...") | After every run, twice each weekday | Each source checked, its latest period, what is new, and any step that failed, with a link to the run log |
-| **Dashboard updated** ("Econ dashboard updated: jobs report, ...") | Only when new data was committed | A summary of the new numbers (for example, payrolls, unemployment, claims, yields, GDP, the Buffett Indicator), after waiting a few minutes for Streamlit to redeploy and checking the app answers |
+| **Dashboard updated** ("Econ dashboard updated: jobs report, ...") | Only when new data was committed | A summary of the new numbers (for example, payrolls, unemployment, claims, yields, GDP, the Buffett Indicator, federal debt), after waiting a few minutes for Streamlit to redeploy and checking the app answers |
 
 `notify.py` builds both emails. It saves the latest values before the collectors run, compares
 them afterwards, and describes each new period or revision in plain language.
@@ -242,6 +264,7 @@ python collect_bls.py
 python collect_claims.py
 python collect_rates.py
 python collect_valuation.py
+python collect_debt.py
 python collect_bea.py
 python process.py
 streamlit run app.py
@@ -276,5 +299,10 @@ and that every dashboard tab renders.
 - U.S. Employment and Training Administration, Unemployment Insurance Weekly Claims Report,
   [Initial Claims (ICSA)](https://fred.stlouisfed.org/series/ICSA) and
   [Continued Claims (CCSA)](https://fred.stlouisfed.org/series/CCSA), retrieved from FRED
+- U.S. Department of the Treasury, Bureau of the Fiscal Service,
+  [Debt to the Penny](https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/) (Fiscal Data API)
+- U.S. Office of Management and Budget and Federal Reserve Bank of St. Louis,
+  [Federal Debt: Total Public Debt as Percent of GDP (GFDEGDQ188S)](https://fred.stlouisfed.org/series/GFDEGDQ188S)
+  and [Federal Debt Held by the Public as Percent of GDP (FYGFGDQ188S)](https://fred.stlouisfed.org/series/FYGFGDQ188S), retrieved from FRED
 - U.S. Bureau of Economic Analysis, [Data API](https://apps.bea.gov/api/). This product uses
   the BEA Data API but is not endorsed or certified by BEA.
