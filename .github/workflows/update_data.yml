@@ -22,6 +22,17 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      # Email settings (repository secrets). Without them the emails are written to the
+      # run's summary page instead. See "Email notifications" in the README.
+      SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+      NOTIFY_RUN_REPORT: ${{ vars.NOTIFY_RUN_REPORT }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,37 +46,84 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Remember the latest values before collecting
+        run: python notify.py snapshot
+
+      # Each source runs on its own: if one fails, the others still update, the email
+      # names the failed step, and the run is marked failed at the end.
       - name: Collect BLS data
+        id: bls
+        continue-on-error: true
         env:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
         run: python collect_bls.py
 
       - name: Collect weekly unemployment claims
+        id: claims
+        continue-on-error: true
         run: python collect_claims.py
 
       - name: Collect interest rates
+        id: rates
+        continue-on-error: true
         run: python collect_rates.py
 
       - name: Collect Buffett Indicator inputs
+        id: valuation
+        continue-on-error: true
         run: python collect_valuation.py
 
       - name: Collect BEA data
+        id: bea
+        continue-on-error: true
         env:
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
         run: python collect_bea.py
 
       - name: Process data
+        id: process
+        continue-on-error: true
         run: python process.py
 
       - name: Commit and push if data changed
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
           if git diff --staged --quiet; then
             echo "No new data today." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Update data $(date -u +%Y-%m-%d)"
             git push
             echo "New data committed; Streamlit will redeploy the dashboard." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Email the run report
+        if: always()
+        env:
+          COMMITTED: ${{ steps.commit.outputs.changed }}
+          OUTCOMES: >-
+            bls=${{ steps.bls.outcome }},claims=${{ steps.claims.outcome }},
+            rates=${{ steps.rates.outcome }},valuation=${{ steps.valuation.outcome }},
+            bea=${{ steps.bea.outcome }},process=${{ steps.process.outcome }}
+        run: python notify.py report
+
+      - name: Email the dashboard update
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          COMMITTED: "true"
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ steps.commit.outputs.sha }}
+        run: python notify.py update
+
+      - name: Mark the run failed if any step failed
+        if: >-
+          steps.bls.outcome == 'failure' || steps.claims.outcome == 'failure' ||
+          steps.rates.outcome == 'failure' || steps.valuation.outcome == 'failure' ||
+          steps.bea.outcome == 'failure' || steps.process.outcome == 'failure'
+        run: |
+          echo "One or more collection steps failed; see the steps above."
+          exit 1

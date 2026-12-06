@@ -31,6 +31,7 @@ BEA API ──────────────┘          commits only when
 | `process.py` | Cleans the raw data and computes the dashboard measures |
 | `app.py` | The Streamlit dashboard (five tabs) |
 | `collect_valuation.py` | Pulls corporate equity market value (Fed Z.1), nominal GDP, and the S&P 500 from FRED for the Buffett Indicator |
+| `notify.py` | Compares the data before and after each run and sends the run-report and dashboard-updated emails |
 | `insights.py` | Rules that turn the data into the Insights tab's verdicts (broad or narrow GDP growth, hiring, layoffs, real wages, yield curve) |
 | `d3charts.py` | D3.js line, bar, and heat map charts: dark theme, IBM colorblind-safe palette, peak and low labels |
 | `.github/workflows/update_data.yml` | The scheduled workflow |
@@ -170,6 +171,45 @@ each page load.
 1. Sign in at <https://share.streamlit.io> with your GitHub account.
 2. Click **Create app**, choose the repository, branch `main`, and main file `app.py`.
 3. Deploy. Every data commit from the workflow redeploys the app automatically.
+
+## Email notifications
+
+The workflow can send two emails:
+
+| Email | When | What it says |
+| --- | --- | --- |
+| **Run report** ("Econ dashboard check: ...") | After every run, twice each weekday | Each source checked, its latest period, what is new, and any step that failed, with a link to the run log |
+| **Dashboard updated** ("Econ dashboard updated: jobs report, ...") | Only when new data was committed | A summary of the new numbers (for example, payrolls, unemployment, claims, yields, GDP, the Buffett Indicator), after waiting a few minutes for Streamlit to redeploy and checking the app answers |
+
+`notify.py` builds both emails. It saves the latest values before the collectors run, compares
+them afterwards, and describes each new period or revision in plain language.
+
+### Set up email (Gmail example)
+
+1. Turn on 2-Step Verification for the Google account that will send the emails.
+2. Create an app password at <https://myaccount.google.com/apppasswords> (name it "econ-dashboard").
+   Google shows a 16-character password once.
+3. In the GitHub repository: **Settings > Secrets and variables > Actions > New repository secret**.
+   Add:
+
+   | Secret | Value |
+   | --- | --- |
+   | `SMTP_USERNAME` | The sending Gmail address |
+   | `SMTP_PASSWORD` | The app password from step 2 (not your normal password) |
+   | `EMAIL_TO` | Where to send the emails; separate several addresses with commas |
+
+   Optional: `SMTP_SERVER` and `SMTP_PORT` for another provider (defaults `smtp.gmail.com` and
+   `465`; use port `587` for providers that need STARTTLS), and `EMAIL_FROM` for a different
+   sender address.
+4. Run the workflow once from the Actions tab to get a test email.
+
+Until the three required secrets exist, nothing is emailed: both messages appear on the run's
+summary page instead, so you can see what the emails will say.
+
+To get only the "dashboard updated" email, add a repository **variable** (Settings > Secrets
+and variables > Actions > Variables) named `NOTIFY_RUN_REPORT` with the value `false`.
+
+GitHub also emails you on its own when a scheduled run fails, so a failure reaches you either way.
 
 ## Run it locally
 

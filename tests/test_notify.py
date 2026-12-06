@@ -1,0 +1,144 @@
+"""Tests for the email notifications (no real email is sent)."""
+
+import json
+import shutil
+
+import pytest
+
+import collect_bls
+import collect_claims
+import config
+import notify
+import process
+from tests import fake_api
+
+
+@pytest.fixture(autouse=True)
+def clean(monkeypatch, tmp_path):
+    shutil.rmtree(config.DATA_DIR, ignore_errors=True)
+    config.DATA_DIR.mkdir(parents=True)
+    monkeypatch.setattr(notify, "STATE_FILE", tmp_path / "before.json")
+    for k in ("SMTP_USERNAME", "SMTP_PASSWORD", "EMAIL_TO", "GITHUB_STEP_SUMMARY", "NOTIFY_RUN_REPORT"):
+        monkeypatch.delenv(k, raising=False)
+
+
+def load_data(monkeypatch, end_month, claims_end, revise=None):
+    monkeypatch.setattr(collect_bls, "fetch_bls",
+                        lambda *a, **k: fake_api.bls_response(end_month=end_month, overrides=revise or {}))
+    monkeypatch.setattr(collect_claims, "fetch_series",
+                        lambda sid, start: fake_api.fred_csv(sid, end=claims_end,
+                                                             base=220000 if sid == "ICSA" else 1.9e6))
+    collect_bls.main()
+    collect_claims.main()
+    process.main()
+
+
+def test_new_month_and_week_are_described(monkeypatch):
+    load_data(monkeypatch, end_month=10, claims_end="2026-11-21")
+    before = notify.current_state()
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28")
+    after = notify.current_state()
+    lines = notify.describe_changes(before, after)
+    assert any(l.startswith("New jobs report for November 2026") for l in lines)
+    assert any("week ending Nov 28, 2026" in l for l in lines)
+    assert not any("Revised" in l for l in lines)
+
+
+def test_revision_without_new_period(monkeypatch):
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28")
+    before = notify.current_state()
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28", revise={("nonfarm", "2026-10"): 999.0})
+    lines = notify.describe_changes(before, notify.current_state())
+    assert lines == ["Revised earlier figures in monthly.csv (no new period)."]
+
+
+def test_no_changes_report(monkeypatch):
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28")
+    state = notify.current_state()
+    subject, body = notify.build_report(state, state, {"bls": "success", "claims": "success"}, committed=False)
+    assert subject == "Econ dashboard check: no new data"
+    assert "Nothing new since the last check" in body
+
+
+def test_failed_step_in_report(monkeypatch):
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28")
+    state = notify.current_state()
+    subject, body = notify.build_report(state, state, {"bls": "failure", "claims": "success"}, committed=False)
+    assert subject == "Econ dashboard check: 1 step failed"
+    assert "BLS jobs, wages, and inflation: FAILED" in body
+
+
+def test_snapshot_report_and_update_commands(monkeypatch, capsys):
+    load_data(monkeypatch, end_month=10, claims_end="2026-11-21")
+    assert notify.main(["notify.py", "snapshot"]) == 0
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28")
+    monkeypatch.setenv("COMMITTED", "true")
+    monkeypatch.setenv("OUTCOMES", "bls=success, claims=success, rates=skipped")
+    assert notify.main(["notify.py", "report"]) == 0
+    out = capsys.readouterr().out
+    assert "Econ dashboard check: 3 updates found" in out and "Email not configured" in out
+    assert "New inflation reading for November 2026" in out
+    monkeypatch.setenv("SKIP_SITE_CHECK", "true")
+    assert notify.main(["notify.py", "update"]) == 0
+    out = capsys.readouterr().out
+    assert "Econ dashboard updated: jobs report, jobless claims" in out
+    assert "Summary of updates:" in out
+    assert config.DASHBOARD_URL in out
+
+
+def test_run_report_can_be_turned_off(monkeypatch, capsys):
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28")
+    notify.main(["notify.py", "snapshot"])
+    monkeypatch.setenv("NOTIFY_RUN_REPORT", "false")
+    assert notify.main(["notify.py", "report"]) == 0
+    assert "turned off" in capsys.readouterr().out
+
+
+class FakeSMTP:
+    sent = []
+
+    def __init__(self, server, port, **kwargs):
+        self.server, self.port = server, port
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def starttls(self, context=None):
+        self.tls = True
+
+    def login(self, user, password):
+        assert user == "me@example.com" and password == "app-password"
+
+    def send_message(self, msg):
+        FakeSMTP.sent.append((self.server, self.port, msg))
+
+
+@pytest.mark.parametrize("port, cls", [("465", "SMTP_SSL"), ("587", "SMTP")])
+def test_send_email_over_smtp(monkeypatch, tmp_path, port, cls):
+    FakeSMTP.sent.clear()
+    monkeypatch.setattr(notify.smtplib, cls, FakeSMTP)
+    monkeypatch.setenv("SMTP_USERNAME", "me@example.com")
+    monkeypatch.setenv("SMTP_PASSWORD", "app-password")
+    monkeypatch.setenv("EMAIL_TO", "you@example.com")
+    monkeypatch.setenv("SMTP_PORT", port)
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert notify.send_email("Subject line", "Body text") == "sent"
+    server, used_port, msg = FakeSMTP.sent[0]
+    assert (server, used_port) == ("smtp.gmail.com", int(port))
+    assert msg["To"] == "you@example.com" and msg["Subject"] == "Subject line"
+    assert "Body text" in summary.read_text()
+
+
+def test_check_site(monkeypatch):
+    class R:
+        status_code, text = 200, "ok"
+    monkeypatch.setattr(notify.requests, "get", lambda url, timeout: R())
+    assert "was up" in notify.check_site("https://example.streamlit.app", settle=0, wait=0)
+    def down(url, timeout):
+        raise notify.requests.ConnectionError("down")
+    monkeypatch.setattr(notify.requests, "get", down)
+    assert "did not answer" in notify.check_site("https://example.streamlit.app", settle=0, attempts=2, wait=0)

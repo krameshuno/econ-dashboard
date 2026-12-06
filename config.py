@@ -23,6 +23,7 @@ VALUATION_RAW_FILE = RAW_DIR / "valuation_raw.csv"
 BEA_GDP_RAW_FILE = RAW_DIR / "bea_gdp_raw.csv"
 BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
 METADATA_FILE = DATA_DIR / "metadata.json"
+DASHBOARD_URL = "https://us-jobs-inflation-gdp.streamlit.app"
 
 MONTHLY_FILE = PROCESSED_DIR / "monthly.csv"
 GDP_QUARTERLY_FILE = PROCESSED_DIR / "gdp_quarterly.csv"
