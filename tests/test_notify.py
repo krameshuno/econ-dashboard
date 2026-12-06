@@ -18,7 +18,8 @@ def clean(monkeypatch, tmp_path):
     shutil.rmtree(config.DATA_DIR, ignore_errors=True)
     config.DATA_DIR.mkdir(parents=True)
     monkeypatch.setattr(notify, "STATE_FILE", tmp_path / "before.json")
-    for k in ("SMTP_USERNAME", "SMTP_PASSWORD", "EMAIL_TO", "GITHUB_STEP_SUMMARY", "NOTIFY_RUN_REPORT"):
+    for k in ("SMTP_USERNAME", "SMTP_PASSWORD", "EMAIL_TO", "EMAIL_REPLY_TO", "EMAIL_FROM",
+              "GITHUB_STEP_SUMMARY", "NOTIFY_RUN_REPORT"):
         monkeypatch.delenv(k, raising=False)
 
 
@@ -124,12 +125,15 @@ def test_send_email_over_smtp(monkeypatch, tmp_path, port, cls):
     monkeypatch.setenv("SMTP_PASSWORD", "app-password")
     monkeypatch.setenv("EMAIL_TO", "you@example.com")
     monkeypatch.setenv("SMTP_PORT", port)
+    monkeypatch.setenv("EMAIL_REPLY_TO", "reply@example.edu")
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     assert notify.send_email("Subject line", "Body text") == "sent"
     server, used_port, msg = FakeSMTP.sent[0]
     assert (server, used_port) == ("smtp.gmail.com", int(port))
     assert msg["To"] == "you@example.com" and msg["Subject"] == "Subject line"
+    assert msg["From"] == "Econ dashboard <me@example.com>"
+    assert msg["Reply-To"] == "reply@example.edu"
     assert "Body text" in summary.read_text()
 
 

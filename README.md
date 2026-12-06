@@ -196,7 +196,12 @@ them afterwards, and describes each new period or revision in plain language.
    | --- | --- |
    | `SMTP_USERNAME` | The sending Gmail address |
    | `SMTP_PASSWORD` | The app password from step 2 (not your normal password) |
-   | `EMAIL_TO` | Where to send the emails; separate several addresses with commas |
+   | `EMAIL_TO` | Where to send the emails; separate several addresses with commas (may also be a repository variable) |
+
+   Optional: a repository variable `EMAIL_REPLY_TO` so replies go to another address (this
+   project sends from Gmail to a university address and replies to the university address).
+   University Microsoft 365 accounts usually cannot be the sender: they allow only Microsoft
+   sign-in (OAuth) for sending, not a password.
 
    Optional: `SMTP_SERVER` and `SMTP_PORT` for another provider (defaults `smtp.gmail.com` and
    `465`; use port `587` for providers that need STARTTLS), and `EMAIL_FROM` for a different

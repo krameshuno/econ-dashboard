@@ -11,7 +11,8 @@ Email settings come from environment variables (GitHub repository secrets):
     SMTP_USERNAME, SMTP_PASSWORD   login for the sending account (required to send)
     EMAIL_TO                       recipient address(es), comma-separated (required)
     SMTP_SERVER, SMTP_PORT         default smtp.gmail.com and 465 (use 587 for STARTTLS)
-    EMAIL_FROM                     default SMTP_USERNAME
+    EMAIL_FROM                     default "Econ dashboard <SMTP_USERNAME>"
+    EMAIL_REPLY_TO                 optional Reply-To address
     NOTIFY_RUN_REPORT              "false" turns off the after-every-run email
 
 Without SMTP_USERNAME, SMTP_PASSWORD, and EMAIL_TO, nothing is emailed: the message is
@@ -206,8 +207,10 @@ def send_email(subject: str, body: str) -> str:
         return "printed"
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = os.environ.get("EMAIL_FROM") or os.environ["SMTP_USERNAME"]
+    msg["From"] = os.environ.get("EMAIL_FROM") or f"Econ dashboard <{os.environ['SMTP_USERNAME']}>"
     msg["To"] = os.environ["EMAIL_TO"]
+    if os.environ.get("EMAIL_REPLY_TO"):
+        msg["Reply-To"] = os.environ["EMAIL_REPLY_TO"]
     msg.set_content(body)
     server = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
     port = int(os.environ.get("SMTP_PORT", "465"))
