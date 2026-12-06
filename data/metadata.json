@@ -14,5 +14,9 @@
   "claims": {
     "latest_period": "2026-11-28",
     "updated_at": "2026-12-05 23:25 UTC"
+  },
+  "rates": {
+    "latest_period": "2026-12-03",
+    "updated_at": "2026-12-06 02:52 UTC"
   }
 }
