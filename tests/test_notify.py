@@ -142,3 +142,19 @@ def test_check_site(monkeypatch):
         raise notify.requests.ConnectionError("down")
     monkeypatch.setattr(notify.requests, "get", down)
     assert "did not answer" in notify.check_site("https://example.streamlit.app", settle=0, attempts=2, wait=0)
+
+
+def test_routine_raw_change_sends_no_update(monkeypatch, capsys):
+    load_data(monkeypatch, end_month=11, claims_end="2026-11-28")
+    notify.main(["notify.py", "snapshot"])
+    # A raw-only change (like the Fed's target for a weekend day) leaves processed data alone.
+    raw = config.BLS_RAW_FILE
+    raw.write_text(raw.read_text() + "")
+    monkeypatch.setenv("COMMITTED", "true")
+    monkeypatch.setenv("OUTCOMES", "bls=success,claims=success")
+    notify.main(["notify.py", "report"])
+    out = capsys.readouterr().out
+    assert "Econ dashboard check: no new data" in out and "Only routine raw data was saved" in out
+    monkeypatch.setenv("SKIP_SITE_CHECK", "true")
+    notify.main(["notify.py", "update"])
+    assert "no update email" in capsys.readouterr().out

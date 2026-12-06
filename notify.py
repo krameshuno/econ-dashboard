@@ -238,7 +238,7 @@ def build_report(before: dict, after: dict, outcomes: dict, committed: bool) -> 
         failed.append("Processing")
     if failed:
         subject = f"Econ dashboard check: {len(failed)} step{'s' if len(failed) != 1 else ''} failed"
-    elif committed:
+    elif changes:
         subject = f"Econ dashboard check: {len(changes)} update{'s' if len(changes) != 1 else ''} found"
     else:
         subject = "Econ dashboard check: no new data"
@@ -258,6 +258,9 @@ def build_report(before: dict, after: dict, outcomes: dict, committed: bool) -> 
         lines.append("")
         lines.append("The new data was committed to GitHub; a separate email confirms the dashboard update."
                      if committed else "Changes were found but not committed.")
+    elif committed:
+        lines.append("Only routine raw data was saved (for example, the Fed's target range for a "
+                     "non-trading day). Nothing on the dashboard changed, so no update email was sent.")
     else:
         lines.append("Nothing new since the last check. The dashboard was left as it is.")
     if failed:
@@ -327,6 +330,9 @@ def main(argv: list[str]) -> int:
         send_email(*build_report(before, after, _outcomes(), committed))
         return 0
     if cmd == "update":
+        if not describe_changes(before, after):
+            print("Only routine raw data changed; nothing on the dashboard is different, so no update email.")
+            return 0
         site = check_site(DASHBOARD_URL) if os.environ.get("SKIP_SITE_CHECK") != "true" else "Site check skipped."
         send_email(*build_update(before, after, site))
         return 0
