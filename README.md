@@ -115,7 +115,7 @@ the card uses the latest available quarter and says so.
 
 Debt held by the public is owed to outside investors, including the Federal Reserve and
 foreign governments; intragovernmental holdings are owed to federal trust funds such as
-Social Security. Treasury reports that split from 2001 on. Flat stretches in the daily
+Social Security. Treasury reports that split from September 1997 on. Flat stretches in the daily
 series are periods when borrowing reached the statutory debt limit.
 
 ## Measures

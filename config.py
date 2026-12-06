@@ -189,7 +189,7 @@ BUFFETT_BANDS = [
 # ---------------------------------------------------------------------------
 # Federal debt
 #   Debt to the Penny (U.S. Treasury, Fiscal Data API; daily, every business day since
-#   April 1993; keyless). Total public debt outstanding, split since 2001 into debt held
+#   April 1993; keyless). Total public debt outstanding, split since September 1997 into debt held
 #   by the public and intragovernmental holdings (money the government owes its own
 #   trust funds, such as Social Security).
 #   GFDEGDQ188S  total public debt as a percent of GDP (quarterly, from FRED)

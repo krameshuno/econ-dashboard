@@ -715,7 +715,7 @@ with tab_debt:
 
         st.subheader("Total federal debt since 1993")
         st.caption("Weekly snapshot of total public debt in trillions of dollars, split into debt held by the "
-                   "public and intragovernmental holdings from 2001, when Treasury began reporting the split. "
+                   "public and intragovernmental holdings from September 1997, when Treasury began reporting the split. "
                    "Flat stretches are periods when borrowing hit the legal debt limit.")
         weekly = debt_daily.set_index("date").resample("W-FRI").last().dropna(subset=["total_b"])
         if weekly.index[-1] != debt_daily["date"].iloc[-1]:

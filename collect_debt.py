@@ -2,7 +2,7 @@
 
     debt_raw.csv      Treasury's Debt to the Penny: total public debt outstanding every
                       business day since April 1993, split into debt held by the public and
-                      intragovernmental holdings (split available from 2001). Whole millions.
+                      intragovernmental holdings (split available from September 1997). Whole millions.
     debt_gdp_raw.csv  Official debt-to-GDP ratios (quarterly, from FRED).
 
 Both sources are keyless. The whole daily history fits in one request, so every run
