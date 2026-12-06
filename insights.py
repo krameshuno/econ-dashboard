@@ -336,11 +336,84 @@ def yield_insight(rates: pd.DataFrame | None, p: Period) -> Insight:
     return Insight(title, status, tone, headline, facts, note)
 
 
-def all_insights(monthly, claims, rates, gdp_q, contrib, p: Period) -> list[Insight]:
+# ---------------------------------------------------------------------------
+# Buffett Indicator
+# ---------------------------------------------------------------------------
+def buffett_band(ratio: float) -> tuple[str, str]:
+    for upper, label, tone in config.BUFFETT_BANDS:
+        if ratio <= upper:
+            return label, tone
+    return config.BUFFETT_BANDS[-1][1], config.BUFFETT_BANDS[-1][2]
+
+
+def _qlabel(q: str) -> str:
+    return f"Q{q[-1]} {q[:4]}"
+
+
+def valuation_insight(val_q: pd.DataFrame | None, est: pd.DataFrame | None, p: Period) -> Insight:
+    title = "Stock market valuation (Buffett Indicator)"
+    if val_q is None or val_q.empty:
+        return Insight(title, "No data", "gray", "Buffett Indicator data is not loaded yet.")
+    last = val_q.iloc[-1]
+    if est is not None and not est.empty:
+        e = est.iloc[0]
+        ratio, vs, sd, pct = e["buffett_pct"], e["vs_trend_pct"], e["trend_sd"], e["percentile"]
+        as_of = pd.Timestamp(e["as_of"])
+        now_label = f"estimate for {as_of:%b} {as_of.day}, {as_of.year}"
+        eq_t, gdp_t = e["equities_t"], e["gdp_t"]
+    else:
+        ratio, vs, sd = last["buffett_pct"], last["vs_trend_pct"], last["trend_sd"]
+        pct = 100 * float((val_q["buffett_pct"] < ratio).mean())
+        now_label = f"{_qlabel(last['quarter'])}, latest official reading"
+        eq_t, gdp_t = last["equities_t"], last["gdp_t"]
+    status, tone = buffett_band(ratio)
+
+    # Starting point: the last official quarter ending before the period began
+    # (or the latest one published, if that quarter is not out yet).
+    q_end = pd.to_datetime(val_q["date"]) + pd.offsets.QuarterEnd(0)
+    before = val_q[q_end < p.start]
+    base = before.iloc[-1] if not before.empty else last
+    move = ratio - base["buffett_pct"]
+
+    lo_fair = next(u for u, lbl, _ in config.BUFFETT_BANDS if lbl == "Fair value")
+    headline = (f"Stocks are worth about {ratio:.0f}% of GDP ({now_label}), which the classic rule of thumb "
+                f"calls {status.lower()}. The ratio is {abs(vs):.0f}% {'above' if vs >= 0 else 'below'} its "
+                f"long-run trend and {'up' if move >= 0 else 'down'} {abs(move):.0f} points since the end of "
+                f"{_qlabel(base['quarter'])}.")
+    bands = "; ".join(
+        f"{'up to ' + format(u, '.0f') + '%' if u != float('inf') else 'above ' + format(config.BUFFETT_BANDS[-2][0], '.0f') + '%'} {lbl.lower()}"
+        for u, lbl, _ in config.BUFFETT_BANDS)
+    facts = [
+        ("Buffett Indicator", f"{ratio:.0f}% ({now_label})"),
+        ("Latest official reading", f"{last['buffett_pct']:.0f}% ({_qlabel(last['quarter'])})"),
+        (f"End of {_qlabel(base['quarter'])}", f"{base['buffett_pct']:.0f}% ({move:+.0f} pts since)"),
+        ("Versus long-run trend", f"{vs:+.0f}% ({sd:+.1f} standard deviations)"),
+        ("Historical rank", (f"higher than every quarter since {pd.Timestamp(val_q['date'].iloc[0]).year}"
+                             if pct >= 99.95 else
+                             f"higher than {pct:.0f}% of quarters since {pd.Timestamp(val_q['date'].iloc[0]).year}")),
+        ("Stock market value / GDP", f"${eq_t:.1f}T / ${gdp_t:.1f}T"),
+        ("Rule-of-thumb bands", bands),
+    ]
+    fair_or_below = val_q[val_q["buffett_pct"] <= lo_fair]
+    notes = []
+    if status != "Fair value" and not fair_or_below.empty:
+        notes.append(f"The ratio was last at or below the {lo_fair:.0f}% fair-value ceiling in "
+                     f"{_qlabel(fair_or_below['quarter'].iloc[-1])}. The classic bands come from a time when "
+                     f"the ratio was much lower; the trend comparison accounts for its long rise.")
+    if est is not None and not est.empty:
+        notes.append(f"The estimate moves the Fed's {_qlabel(e['based_on_quarter'])} equity value by the "
+                     f"S&P 500's {e['index_change_pct']:+.1f}% change since that quarter ended, divided by "
+                     f"{_qlabel(e['gdp_quarter'])} GDP.")
+    return Insight(title, status, tone, headline, facts, " ".join(notes) or None)
+
+
+def all_insights(monthly, claims, rates, gdp_q, contrib, p: Period,
+                 val_q=None, val_est=None) -> list[Insight]:
     return [
         gdp_insight(gdp_q, contrib, p),
         jobs_insight(monthly, p),
         claims_insight(claims, p),
         wages_insight(monthly, p),
         yield_insight(rates, p),
+        valuation_insight(val_q, val_est, p),
     ]

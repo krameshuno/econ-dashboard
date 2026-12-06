@@ -1,8 +1,9 @@
 """Clean the raw API data and compute the measures the dashboard shows.
 
-Inputs  (data/raw):       bls_raw.csv, claims_raw.csv, rates_raw.csv,
+Inputs  (data/raw):       bls_raw.csv, claims_raw.csv, rates_raw.csv, valuation_raw.csv,
                           bea_gdp_raw.csv, bea_industry_raw.csv
 Outputs (data/processed): monthly.csv, claims_weekly.csv, rates_daily.csv,
+                          buffett_quarterly.csv, buffett_estimate.csv,
                           gdp_quarterly.csv, gdp_contributions.csv
 
 Run:  python process.py
@@ -104,6 +105,63 @@ def build_rates(raw: pd.DataFrame) -> pd.DataFrame:
     out = out.round(3).reset_index()
     out.columns.name = None
     return out
+
+
+# ---------------------------------------------------------------------------
+# Buffett Indicator
+# ---------------------------------------------------------------------------
+def build_valuation(raw: pd.DataFrame):
+    """Quarterly Buffett Indicator with its long-run trend, plus a current estimate.
+
+    Ratio = market value of corporate equities / nominal GDP, in percent.
+    Trend = exponential trend fitted to the whole history (a straight line in logs), the
+    same way valuation trackers detrend the ratio; the deviation says how stretched today's
+    reading is relative to the ratio's own rising path.
+    """
+    wide = raw.pivot_table(index="date", columns="key", values="value", aggfunc="last").sort_index()
+    q = wide[["equities", "gdp_nominal"]].dropna().copy()
+    q["equities_t"] = q["equities"] / 1e6          # $ millions -> $ trillions
+    q["gdp_t"] = q["gdp_nominal"] / 1e3            # $ billions -> $ trillions
+    q["buffett_pct"] = 100 * q["equities_t"] / q["gdp_t"]
+    t = np.arange(len(q))
+    slope, intercept = np.polyfit(t, np.log(q["buffett_pct"]), 1)
+    q["trend_pct"] = np.exp(intercept + slope * t)
+    resid = np.log(q["buffett_pct"]) - np.log(q["trend_pct"])
+    q["vs_trend_pct"] = 100 * (q["buffett_pct"] / q["trend_pct"] - 1)
+    q["trend_sd"] = resid / resid.std()           # standard deviations from trend
+    q = q.reset_index()
+    q["quarter"] = pd.PeriodIndex(q["date"], freq="Q").astype(str)
+    out = q[["date", "quarter", "equities_t", "gdp_t", "buffett_pct", "trend_pct", "vs_trend_pct", "trend_sd"]].round(4)
+
+    # Current estimate: move the latest quarter-end equity value by the S&P 500's change
+    # since that quarter ended, and divide by the latest nominal GDP.
+    est = pd.DataFrame()
+    if "market_index" in wide:
+        idx = wide["market_index"].dropna()
+        last_eq = q.iloc[-1]
+        q_end = pd.Timestamp(last_eq["date"]) + pd.offsets.QuarterEnd(0)
+        at_end = idx[idx.index <= q_end.strftime("%Y-%m-%d")]
+        if not at_end.empty and idx.index.max() > at_end.index.max():
+            change = idx.iloc[-1] / at_end.iloc[-1] - 1
+            gdp_all = wide["gdp_nominal"].dropna()
+            gdp_latest_t = gdp_all.iloc[-1] / 1e3
+            est_equities = last_eq["equities_t"] * (1 + change)
+            n_hist = len(q)
+            trend_now = float(np.exp(intercept + slope * (n_hist - 1)))
+            ratio = 100 * est_equities / gdp_latest_t
+            est = pd.DataFrame([{
+                "as_of": idx.index.max(),
+                "based_on_quarter": last_eq["quarter"],
+                "index_change_pct": 100 * change,
+                "equities_t": est_equities,
+                "gdp_quarter": str(pd.Period(gdp_all.index[-1], freq="Q")),
+                "gdp_t": gdp_latest_t,
+                "buffett_pct": ratio,
+                "vs_trend_pct": 100 * (ratio / trend_now - 1),
+                "trend_sd": float(np.log(ratio / trend_now) / resid.std()),
+                "percentile": 100 * float((q["buffett_pct"] < ratio).mean()),
+            }]).round(4)
+    return out, est
 
 
 # ---------------------------------------------------------------------------
@@ -209,6 +267,15 @@ def main() -> int:
         rates = build_rates(rates_raw)
         changed = write_csv_if_changed(rates, config.RATES_FILE)
         print(f"rates_daily.csv: {'updated' if changed else 'unchanged'} (through {rates['date'].max()})")
+
+    val_raw = read_csv_or_none(config.VALUATION_RAW_FILE)
+    if val_raw is not None and not val_raw.empty:
+        val_q, val_est = build_valuation(val_raw)
+        changed = write_csv_if_changed(val_q, config.VALUATION_FILE)
+        print(f"buffett_quarterly.csv: {'updated' if changed else 'unchanged'} (through {val_q['quarter'].iloc[-1]})")
+        if not val_est.empty:
+            write_csv_if_changed(val_est, config.VALUATION_ESTIMATE_FILE)
+            print(f"buffett_estimate.csv: {val_est['buffett_pct'].iloc[0]:.1f}% as of {val_est['as_of'].iloc[0]}")
 
     gdp_raw = read_csv_or_none(config.BEA_GDP_RAW_FILE)
     industry_raw = read_csv_or_none(config.BEA_INDUSTRY_RAW_FILE, dtype={"industry_code": str})

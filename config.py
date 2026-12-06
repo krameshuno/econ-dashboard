@@ -19,6 +19,7 @@ PROCESSED_DIR = DATA_DIR / "processed"
 BLS_RAW_FILE = RAW_DIR / "bls_raw.csv"
 CLAIMS_RAW_FILE = RAW_DIR / "claims_raw.csv"
 RATES_RAW_FILE = RAW_DIR / "rates_raw.csv"
+VALUATION_RAW_FILE = RAW_DIR / "valuation_raw.csv"
 BEA_GDP_RAW_FILE = RAW_DIR / "bea_gdp_raw.csv"
 BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
 METADATA_FILE = DATA_DIR / "metadata.json"
@@ -28,6 +29,8 @@ GDP_QUARTERLY_FILE = PROCESSED_DIR / "gdp_quarterly.csv"
 GDP_CONTRIB_FILE = PROCESSED_DIR / "gdp_contributions.csv"
 CLAIMS_FILE = PROCESSED_DIR / "claims_weekly.csv"
 RATES_FILE = PROCESSED_DIR / "rates_daily.csv"
+VALUATION_FILE = PROCESSED_DIR / "buffett_quarterly.csv"
+VALUATION_ESTIMATE_FILE = PROCESSED_DIR / "buffett_estimate.csv"
 
 # ---------------------------------------------------------------------------
 # History to keep
@@ -151,3 +154,27 @@ NARROW_MAX_BREADTH = 50     # 10 or fewer of 22 industries
 NARROW_MIN_TOP3 = 80
 # Claims are "rising" or "falling" when the average moves by more than this percent.
 CLAIMS_CHANGE_PCT = 5
+
+# ---------------------------------------------------------------------------
+# Buffett Indicator: market value of U.S. corporate equities / nominal GDP.
+#   NCBEILQ027S  nonfinancial corporate business; corporate equities; liability, level
+#                (Fed Financial Accounts, Z.1; quarterly, millions of dollars)
+#   GDP          nominal GDP (BEA; quarterly, billions of dollars, annual rate)
+#   SP500        S&P 500 index (daily), used only to carry the latest quarterly value
+#                forward to today as an estimate
+# ---------------------------------------------------------------------------
+VALUATION_SERIES = {
+    "equities": ("NCBEILQ027S", "Market value of corporate equities"),
+    "gdp_nominal": ("GDP", "Nominal GDP"),
+}
+MARKET_INDEX = ("SP500", "S&P 500 index")
+VALUATION_HISTORY_START = "1950-01-01"
+# Rule-of-thumb bands (upper bound in percent, verdict, color). The classic cutoffs
+# are often traced to Buffett's 2001 Fortune remarks.
+BUFFETT_BANDS = [
+    (50, "Significantly undervalued", "blue"),
+    (75, "Modestly undervalued", "blue"),
+    (90, "Fair value", "gray"),
+    (115, "Modestly overvalued", "orange"),
+    (float("inf"), "Significantly overvalued", "orange"),
+]

@@ -104,6 +104,8 @@ def table_view(df: pd.DataFrame, columns: dict[str, str], key: str) -> None:
 monthly = load(config.MONTHLY_FILE)
 claims = load(config.CLAIMS_FILE)
 rates = load(config.RATES_FILE)
+buffett = load(config.VALUATION_FILE)
+buffett_est = load(config.VALUATION_ESTIMATE_FILE)
 gdp_q = load(config.GDP_QUARTERLY_FILE)
 contrib = load(config.GDP_CONTRIB_FILE)
 meta = load_metadata()
@@ -258,8 +260,8 @@ with tab_insights:
                "Each verdict follows a fixed rule, listed under \"How we decide\" at the bottom. "
                "This tab always uses the latest data; the date range filter does not apply.")
     q_period, ytd_period = insights.make_periods(monthly)
-    q_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, q_period)
-    y_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, ytd_period)
+    q_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, q_period, buffett, buffett_est)
+    y_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, ytd_period, buffett, buffett_est)
     head_l, head_r = st.columns(2)
     head_l.subheader(f"This quarter: {q_period.label}")
     head_l.caption(f"Compared with {q_period.compare_label}")
@@ -271,6 +273,31 @@ with tab_insights:
             insight_card(q_ins)
         with right:
             insight_card(y_ins)
+
+    if buffett is not None and not buffett.empty:
+        st.subheader("Buffett Indicator since 1950")
+        st.caption("Market value of U.S. corporate equities as a percent of GDP, quarterly, with its long-run "
+                   "trend. The shaded band is the classic fair-value range; the gold dashes carry the latest "
+                   "official quarter forward to today using the S&P 500.")
+        dates = list(buffett["date"])
+        main = list(buffett["buffett_pct"])
+        trend = list(buffett["trend_pct"])
+        est_series = [None] * len(main)
+        if buffett_est is not None and not buffett_est.empty:
+            dates.append(pd.Timestamp(buffett_est["as_of"].iloc[0]))
+            main.append(None)
+            trend.append(None)
+            est_series = [None] * (len(main) - 2) + [buffett["buffett_pct"].iloc[-1], buffett_est["buffett_pct"].iloc[0]]
+        fair_lo = config.BUFFETT_BANDS[1][0]
+        fair_hi = next(u for u, lbl, _ in config.BUFFETT_BANDS if lbl == "Fair value")
+        series = [{"label": "Buffett Indicator", "color": BLUE, "values": main},
+                  {"label": "Long-run trend", "color": PURPLE, "dashed": True, "annotate": False, "values": trend}]
+        if any(v is not None for v in est_series):
+            series.append({"label": "Estimate", "color": GOLD, "dashed": True, "values": est_series})
+        d3.line_chart(dates, series, y_label="Percent of GDP", fmt=".0f", suffix="%", height=380,
+                      band={"label": f"Fair value ({fair_lo:.0f}\u2013{fair_hi:.0f}%)", "color": "#8D8D8D",
+                            "lower": [fair_lo] * len(dates), "upper": [fair_hi] * len(dates)},
+                      date_format="Q%q %Y", tip_date_format="Q%q %Y")
 
     with st.expander("How we decide"):
         st.markdown(f"""
@@ -302,6 +329,15 @@ published inflation are left out rather than estimated.
 
 **Yield curve.** The curve is inverted when the 10-year Treasury yield is below the 2-year yield.
 The card also counts the trading days the curve was inverted during the period.
+
+**Stock market valuation (Buffett Indicator).** The market value of U.S. corporate equities (Federal
+Reserve Financial Accounts, Z.1) divided by nominal GDP. The verdict uses the classic rule-of-thumb
+bands: up to 50% significantly undervalued, 50 to 75% modestly undervalued, 75 to 90% fair value,
+90 to 115% modestly overvalued, and above 115% significantly overvalued. Because those bands date from
+a time when the ratio was far lower, the card also reports how far the ratio sits from its own
+long-run exponential trend and where it ranks against every quarter since 1950. The Fed publishes the
+equity value about ten weeks after each quarter ends, so today's figure is an estimate: the latest
+official value moved by the S&P 500's change since that quarter ended.
 
 The thresholds live in `config.py`, so they can be changed in one place.
 """)
@@ -624,6 +660,7 @@ st.divider()
 st.caption(
     "Sources: [BLS Public Data API](https://www.bls.gov/developers/), "
     "[BEA Data API](https://apps.bea.gov/api/), the Department of Labor's weekly claims report, "
-    "and Federal Reserve and Treasury rates via [FRED](https://fred.stlouisfed.org/). This product uses the BEA Data API "
+    "Federal Reserve and Treasury rates, Fed Financial Accounts (Z.1) equity values, and the S&P 500 "
+    "via [FRED](https://fred.stlouisfed.org/). This product uses the BEA Data API "
     "but is not endorsed or certified by BEA. Charts use the IBM colorblind-safe palette."
 )

@@ -12,6 +12,7 @@ import collect_bea
 import collect_bls
 import collect_claims
 import collect_rates
+import collect_valuation
 import config
 import process
 from tests import fake_api
@@ -41,6 +42,12 @@ def run_rates(monkeypatch):
     monkeypatch.setattr(collect_rates, "fetch_series", lambda sid, start: fake_api.fred_rates_csv(sid))
     monkeypatch.setattr(collect_rates.time, "sleep", lambda s: None)
     assert collect_rates.main() == 0
+
+
+def run_valuation(monkeypatch):
+    monkeypatch.setattr(collect_valuation, "fetch_series", lambda sid, start: fake_api.fred_valuation_csv(sid))
+    monkeypatch.setattr(collect_valuation.time, "sleep", lambda s: None)
+    assert collect_valuation.main() == 0
 
 
 def run_bea(monkeypatch, gdp, industry):
@@ -188,6 +195,40 @@ def test_rates_survive_one_failed_series(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# Buffett Indicator
+# ---------------------------------------------------------------------------
+def test_buffett_indicator_and_estimate(monkeypatch):
+    run_valuation(monkeypatch)
+    run_bls(monkeypatch, fake_api.bls_response())
+    process.main()
+    q = pd.read_csv(config.VALUATION_FILE)
+    assert q["buffett_pct"].iloc[0] == pytest.approx(50.0, abs=0.01)
+    assert q["buffett_pct"].iloc[-1] == pytest.approx(250.0, abs=0.01)
+    assert q["quarter"].iloc[-1] == "2026Q2"
+    last = q.iloc[-1]
+    assert last["buffett_pct"] == pytest.approx(100 * last["equities_t"] / last["gdp_t"], rel=1e-4)
+    est = pd.read_csv(config.VALUATION_ESTIMATE_FILE).iloc[0]
+    assert est["based_on_quarter"] == "2026Q2" and est["gdp_quarter"] == "2026Q3"
+    assert est["index_change_pct"] == pytest.approx(10.0, abs=1e-3)
+    # Q2 equities moved up 10%, divided by Q3 GDP (1.5% larger than Q2 GDP).
+    assert est["buffett_pct"] == pytest.approx(250.0 * 1.10 / 1.015, rel=1e-3)
+    assert est["percentile"] == pytest.approx(100.0)
+
+
+def test_buffett_estimate_skipped_without_index(monkeypatch):
+    def no_index(sid, start):
+        if sid == "SP500":
+            return "<html>error</html>"
+        return fake_api.fred_valuation_csv(sid)
+    monkeypatch.setattr(collect_valuation, "fetch_series", no_index)
+    monkeypatch.setattr(collect_valuation.time, "sleep", lambda s: None)
+    assert collect_valuation.main() == 0
+    run_bls(monkeypatch, fake_api.bls_response())
+    process.main()
+    assert config.VALUATION_FILE.exists() and not config.VALUATION_ESTIMATE_FILE.exists()
+
+
+# ---------------------------------------------------------------------------
 # BEA collection and GDP measures
 # ---------------------------------------------------------------------------
 def industry_values(n_positive: int, big: tuple = (1.0, 0.6, 0.4)) -> dict:
@@ -269,6 +310,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     run_bls(monkeypatch, fake_api.bls_response(missing={"cpi": "2025-10", "unemployment": "2025-10"}))
     run_claims(monkeypatch)
     run_rates(monkeypatch)
+    run_valuation(monkeypatch)
     run_bea(
         monkeypatch,
         fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0}),
@@ -288,6 +330,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     md = " ".join(m.value for m in insights_tab.markdown)
     assert "GDP growth: broad or narrow?" in md and "Yield curve" in md
     assert md.count("Job growth") >= 2        # one card per period
+    assert md.count("Buffett Indicator") >= 2
     assert len(at.metric) >= 9
     assert at.metric[0].value.endswith("K")
     assert at.metric[2].label.startswith("Jobless claims") and at.metric[2].value.endswith("K")

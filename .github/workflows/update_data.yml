@@ -46,6 +46,9 @@ jobs:
       - name: Collect interest rates
         run: python collect_rates.py
 
+      - name: Collect Buffett Indicator inputs
+        run: python collect_valuation.py
+
       - name: Collect BEA data
         env:
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}

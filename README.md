@@ -30,6 +30,7 @@ BEA API ──────────────┘          commits only when
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
 | `process.py` | Cleans the raw data and computes the dashboard measures |
 | `app.py` | The Streamlit dashboard (five tabs) |
+| `collect_valuation.py` | Pulls corporate equity market value (Fed Z.1), nominal GDP, and the S&P 500 from FRED for the Buffett Indicator |
 | `insights.py` | Rules that turn the data into the Insights tab's verdicts (broad or narrow GDP growth, hiring, layoffs, real wages, yield curve) |
 | `d3charts.py` | D3.js line, bar, and heat map charts: dark theme, IBM colorblind-safe palette, peak and low labels |
 | `.github/workflows/update_data.yml` | The scheduled workflow |
@@ -43,6 +44,7 @@ BEA API ──────────────┘          commits only when
 | --- | --- | --- |
 | Jobs | Total nonfarm employment (CES0000000001), unemployment rate U-3 (LNS14000000), underemployment rate U-6 (LNS13327709), labor force participation (LNS11300000) | BLS |
 | Wages | Average hourly earnings, total private (CES0500000003) | BLS |
+| Stock market valuation | Market value of nonfinancial corporate equities (NCBEILQ027S), nominal GDP (GDP), S&P 500 (SP500) | Federal Reserve Z.1, BEA, S&P Dow Jones Indices, via FRED |
 | Interest rates | Federal funds target range (DFEDTARU, DFEDTARL), effective federal funds rate (EFFR), Treasury constant-maturity yields (DGS1MO, DGS3MO, DGS6MO, DGS1, DGS2, DGS5, DGS10, DGS30) | Federal Reserve Board, New York Fed, and H.15, via FRED |
 | Unemployment claims | Weekly initial claims (ICSA) and continuing claims (CCSA), seasonally adjusted | U.S. Department of Labor, via FRED |
 | Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
@@ -83,6 +85,14 @@ same months a year earlier). The code is in `insights.py`; the thresholds are in
 | Jobless claims | Rising / falling / steady | Average weekly initial claims vs the same span of weeks in the comparison period, with a 5% band for "steady" |
 | Wages vs. inflation | Pay beating inflation / inflation outpacing pay | Average wage growth minus average CPI inflation over months with both; flags when recent months point the other way |
 | Yield curve | Inverted / not inverted | 10-year Treasury yield below the 2-year; also counts inverted trading days in the period |
+| Stock market valuation (Buffett Indicator) | Significantly undervalued / modestly undervalued / fair value / modestly overvalued / significantly overvalued | Market value of corporate equities as a percent of GDP, against the classic bands: up to 50%, 50 to 75%, 75 to 90% (fair value), 90 to 115%, above 115%. The card also reports the gap from the ratio's long-run exponential trend and its rank since 1950 |
+
+**Buffett Indicator data.** The Fed's quarterly market value of nonfinancial corporate equities
+(NCBEILQ027S, Financial Accounts Z.1) divided by nominal GDP (BEA), back to 1950. The Fed publishes
+each quarter's value about ten weeks after the quarter ends, so the dashboard also shows a current
+estimate: the latest official equity value moved by the S&P 500's change since that quarter ended,
+divided by the latest nominal GDP. The classic bands date from a time when the ratio was far lower,
+which is why the trend comparison sits alongside the verdict.
 
 When the current quarter's data is not out yet (BEA's industry detail, or CPI for recent months),
 the card uses the latest available quarter and says so.
@@ -170,6 +180,7 @@ export BLS_API_KEY=your-key BEA_API_KEY=your-key       # Windows: set BLS_API_KE
 python collect_bls.py
 python collect_claims.py
 python collect_rates.py
+python collect_valuation.py
 python collect_bea.py
 python process.py
 streamlit run app.py

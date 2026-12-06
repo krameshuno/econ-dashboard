@@ -111,3 +111,27 @@ def fred_rates_csv(series_id: str, start: str = "2021-01-01", end: str = "2026-1
             v += 0.01 * (i % 5)
         lines.append(f"{day},{'.' if (day == '2026-11-26' and not daily) else f'{v:.2f}'}")
     return "\n".join(lines) + "\n"
+
+
+def fred_valuation_csv(series_id: str, start: str = "1950-01-01") -> str:
+    """Fake Buffett Indicator inputs. Equities ($ millions) grow faster than GDP ($ billions),
+    so the ratio climbs from 50% to 250% across 1950-Q2 2026. GDP runs one quarter ahead
+    (Q3 2026), and the S&P 500 is 10% higher on 2026-12-04 than on 2026-06-30."""
+    import numpy as np
+    import pandas as pd
+    lines = [f"observation_date,{series_id}"]
+    if series_id == "SP500":
+        days = pd.bdate_range("2025-01-01", "2026-12-04")
+        for d in days:
+            v = 5000.0 if d <= pd.Timestamp("2026-06-30") else 5500.0
+            lines.append(f"{d:%Y-%m-%d},{v:.2f}")
+        return "\n".join(lines) + "\n"
+    end = "2026-04-01" if series_id == "NCBEILQ027S" else "2026-07-01"
+    quarters = pd.date_range(start, end, freq="QS")
+    n = len(pd.date_range(start, "2026-04-01", freq="QS"))
+    for i, d in enumerate(quarters):
+        gdp_b = 300.0 * (1.015 ** i)                     # $ billions
+        ratio = 0.5 + 2.0 * min(i, n - 1) / (n - 1)      # 0.5 -> 2.5
+        value = gdp_b if series_id == "GDP" else gdp_b * ratio * 1000   # equities in $ millions
+        lines.append(f"{d:%Y-%m-%d},{value:.1f}")
+    return "\n".join(lines) + "\n"

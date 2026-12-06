@@ -96,3 +96,31 @@ def test_gdp_insight_uses_latest_industry_quarter():
     assert gi.status == "Broad growth"
     yi = I.gdp_insight(gdp_q, contrib, ytd)
     assert "Q1 2026" in yi.headline and "Q2 2026" in yi.headline
+
+
+@pytest.mark.parametrize("ratio, expected", [
+    (45, "Significantly undervalued"), (50, "Significantly undervalued"), (60, "Modestly undervalued"),
+    (80, "Fair value"), (90, "Fair value"), (100, "Modestly overvalued"), (240, "Significantly overvalued"),
+])
+def test_buffett_bands(ratio, expected):
+    assert I.buffett_band(ratio)[0] == expected
+
+
+def test_valuation_insight_reports_trend_and_estimate():
+    quarters = pd.date_range("1950-01-01", "2026-04-01", freq="QS")
+    val_q = pd.DataFrame({
+        "date": quarters, "quarter": pd.PeriodIndex(quarters, freq="Q").astype(str),
+        "equities_t": 1.0, "gdp_t": 1.0,
+        "buffett_pct": np.linspace(60, 230, len(quarters)),
+        "trend_pct": np.linspace(60, 150, len(quarters)),
+        "vs_trend_pct": 10.0, "trend_sd": 1.0,
+    })
+    est = pd.DataFrame([{"as_of": "2026-12-04", "based_on_quarter": "2026Q2", "index_change_pct": 8.0,
+                         "equities_t": 84.0, "gdp_quarter": "2026Q3", "gdp_t": 32.8, "buffett_pct": 256.0,
+                         "vs_trend_pct": 66.0, "trend_sd": 2.1, "percentile": 100.0}])
+    q, ytd = I.make_periods(monthly_frame())
+    ins = I.valuation_insight(val_q, est, ytd)
+    assert ins.status == "Significantly overvalued" and ins.tone == "orange"
+    assert "256% of GDP" in ins.headline and "66% above its long-run trend" in ins.headline
+    assert ("End of Q4 2025", ins.facts[2][1]) == ins.facts[2]           # compared with the end of last year
+    assert "S&P 500's +8.0% change" in ins.note
