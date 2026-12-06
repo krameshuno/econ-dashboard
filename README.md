@@ -15,9 +15,9 @@ It answers four questions:
 ## How it works
 
 ```
-BLS API ───────┐
-FRED (DOL claims) ├─> GitHub Action (weekdays) ─> collect_*.py ─> process.py ─> data/*.csv ─> Streamlit app
-BEA API ───────┘          commits only when a new or revised period appears
+BLS API ──────────────┐
+FRED (DOL claims, rates) ├─> GitHub Action (twice each weekday) ─> collect_*.py ─> process.py ─> data/*.csv ─> Streamlit app
+BEA API ──────────────┘          commits only when a new or revised period appears
 ```
 
 | File | What it does |
@@ -25,6 +25,8 @@ BEA API ───────┘          commits only when a new or revised per
 | `config.py` | Every series ID, file path, industry group, and chart color, in one place |
 | `collect_bls.py` | Pulls 15 monthly BLS series. First run backfills 5 years; later runs re-pull the last year so revisions replace old values |
 | `collect_claims.py` | Pulls weekly initial and continuing unemployment claims (Department of Labor, seasonally adjusted) from FRED's keyless CSV download |
+| `collect_rates.py` | Pulls the federal funds target range, the effective federal funds rate, and Treasury yields (1-month to 30-year) from FRED |
+| `fred.py` | Shared download and parsing for FRED's keyless CSV endpoint |
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
 | `process.py` | Cleans the raw data and computes the dashboard measures |
 | `app.py` | The Streamlit dashboard (five tabs) |
@@ -40,6 +42,7 @@ BEA API ───────┘          commits only when a new or revised per
 | --- | --- | --- |
 | Jobs | Total nonfarm employment (CES0000000001), unemployment rate U-3 (LNS14000000), underemployment rate U-6 (LNS13327709), labor force participation (LNS11300000) | BLS |
 | Wages | Average hourly earnings, total private (CES0500000003) | BLS |
+| Interest rates | Federal funds target range (DFEDTARU, DFEDTARL), effective federal funds rate (EFFR), Treasury constant-maturity yields (DGS1MO, DGS3MO, DGS6MO, DGS1, DGS2, DGS5, DGS10, DGS30) | Federal Reserve Board, New York Fed, and H.15, via FRED |
 | Unemployment claims | Weekly initial claims (ICSA) and continuing claims (CCSA), seasonally adjusted | U.S. Department of Labor, via FRED |
 | Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
 | Sector hiring | Manufacturing, construction, retail trade, financial activities, education and health, leisure and hospitality | BLS |
@@ -71,6 +74,7 @@ D3 loads from the jsDelivr CDN (with unpkg as a fallback). To run offline, downl
 | Monthly payroll change (jobs created) | Nonfarm employment this month minus last month (thousands) |
 | Jobs created by year | Sum of monthly payroll changes in each calendar year (partial years labeled) |
 | Initial claims, 4-week average | Mean of the latest four weekly initial claims |
+| Yield curve spreads | 10-year minus 2-year and 10-year minus 3-month Treasury yields (below zero = inverted curve) |
 | Three-month average change | Mean of the last three payroll changes |
 | Year-over-year growth | Percent change from the same month a year earlier |
 | Inflation rate | Year-over-year change in each CPI index |
@@ -108,7 +112,28 @@ Add `BLS_API_KEY` and `BEA_API_KEY`.
 ### 4. Run the workflow once to load the history
 
 **Actions > Update economic data > Run workflow.** The first run backfills five years and
-commits the CSV files. After that it runs on its own every weekday at 14:00 UTC.
+commits the CSV files. After that it runs on its own twice each weekday.
+
+## Update schedule
+
+The workflow runs every weekday at **14:00 UTC** (9:00 a.m. Eastern in winter, 10:00 a.m.
+in summer) and again at **22:30 UTC** (5:30 or 6:30 p.m. Eastern). Each run checks every
+source and commits only when a new or revised period appears; Streamlit then redeploys
+the dashboard from that commit within a few minutes.
+
+| Data | Released | Picked up by |
+| --- | --- | --- |
+| Jobs report (payrolls, unemployment, wages, sectors) | Monthly, usually the first Friday, 8:30 a.m. Eastern | Morning run |
+| CPI inflation | Monthly, mid-month, 8:30 a.m. Eastern | Morning run |
+| Initial and continuing jobless claims | Weekly, Thursdays, 8:30 a.m. Eastern | Thursday morning run |
+| Fed funds target range and effective rate | Daily (the target changes only at FOMC meetings) | Morning run |
+| Treasury yields | Daily; FRED posts each day's yields the next business afternoon | Evening run |
+| GDP and GDP by industry | Quarterly, with revised estimates in between | Morning run |
+
+GitHub may start scheduled runs up to an hour late when its servers are busy. Any run can
+also be started by hand from the Actions tab. Rates are daily official figures, not
+intraday market quotes: the dashboard reads stored data rather than calling an API on
+each page load.
 
 ### 5. Deploy the dashboard
 
@@ -124,6 +149,7 @@ pip install -r requirements.txt
 export BLS_API_KEY=your-key BEA_API_KEY=your-key       # Windows: set BLS_API_KEY=...
 python collect_bls.py
 python collect_claims.py
+python collect_rates.py
 python collect_bea.py
 python process.py
 streamlit run app.py
@@ -152,6 +178,9 @@ and that every dashboard tab renders.
 ## Data sources
 
 - U.S. Bureau of Labor Statistics, [Public Data API](https://www.bls.gov/developers/)
+- Board of Governors of the Federal Reserve System, [Federal Funds Target Range (DFEDTARU)](https://fred.stlouisfed.org/series/DFEDTARU)
+  and [Treasury constant-maturity yields, H.15 (DGS10)](https://fred.stlouisfed.org/series/DGS10); Federal Reserve
+  Bank of New York, [Effective Federal Funds Rate (EFFR)](https://fred.stlouisfed.org/series/EFFR); retrieved from FRED
 - U.S. Employment and Training Administration, Unemployment Insurance Weekly Claims Report,
   [Initial Claims (ICSA)](https://fred.stlouisfed.org/series/ICSA) and
   [Continued Claims (CCSA)](https://fred.stlouisfed.org/series/CCSA), retrieved from FRED

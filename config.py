@@ -18,6 +18,7 @@ PROCESSED_DIR = DATA_DIR / "processed"
 
 BLS_RAW_FILE = RAW_DIR / "bls_raw.csv"
 CLAIMS_RAW_FILE = RAW_DIR / "claims_raw.csv"
+RATES_RAW_FILE = RAW_DIR / "rates_raw.csv"
 BEA_GDP_RAW_FILE = RAW_DIR / "bea_gdp_raw.csv"
 BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
 METADATA_FILE = DATA_DIR / "metadata.json"
@@ -26,6 +27,7 @@ MONTHLY_FILE = PROCESSED_DIR / "monthly.csv"
 GDP_QUARTERLY_FILE = PROCESSED_DIR / "gdp_quarterly.csv"
 GDP_CONTRIB_FILE = PROCESSED_DIR / "gdp_contributions.csv"
 CLAIMS_FILE = PROCESSED_DIR / "claims_weekly.csv"
+RATES_FILE = PROCESSED_DIR / "rates_daily.csv"
 
 # ---------------------------------------------------------------------------
 # History to keep
@@ -71,6 +73,29 @@ CLAIMS_SERIES = {
     "continued_claims": ("CCSA", "Continuing claims"),
 }
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+
+# ---------------------------------------------------------------------------
+# Interest rates (daily, from FRED). key -> (FRED series id, label)
+#   Federal funds target range: FOMC press releases (Federal Reserve Board)
+#   Effective federal funds rate: Federal Reserve Bank of New York
+#   Treasury constant-maturity yields: H.15 Selected Interest Rates
+# ---------------------------------------------------------------------------
+FED_SERIES = {
+    "fed_upper": ("DFEDTARU", "Target range, upper limit"),
+    "fed_lower": ("DFEDTARL", "Target range, lower limit"),
+    "effr": ("EFFR", "Effective federal funds rate"),
+}
+TREASURY_SERIES = {
+    "y1m": ("DGS1MO", "1-month"),
+    "y3m": ("DGS3MO", "3-month"),
+    "y6m": ("DGS6MO", "6-month"),
+    "y1": ("DGS1", "1-year"),
+    "y2": ("DGS2", "2-year"),
+    "y5": ("DGS5", "5-year"),
+    "y10": ("DGS10", "10-year"),
+    "y30": ("DGS30", "30-year"),
+}
+RATE_SERIES = {**FED_SERIES, **TREASURY_SERIES}
 
 # ---------------------------------------------------------------------------
 # BEA (quarterly)

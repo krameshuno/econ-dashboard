@@ -7,6 +7,9 @@ on:
     # dates shift, so the scripts check daily and only change files when a new or
     # revised period appears.
     - cron: "0 14 * * 1-5"
+    # Every weekday at 22:30 UTC (5:30 or 6:30 p.m. Eastern), after FRED posts the
+    # previous day's Treasury yields (mid-afternoon Central time).
+    - cron: "30 22 * * 1-5"
   workflow_dispatch:        # "Run workflow" button for the first backfill and for testing
 
 permissions:
@@ -39,6 +42,9 @@ jobs:
 
       - name: Collect weekly unemployment claims
         run: python collect_claims.py
+
+      - name: Collect interest rates
+        run: python collect_rates.py
 
       - name: Collect BEA data
         env:

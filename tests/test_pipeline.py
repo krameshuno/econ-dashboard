@@ -11,6 +11,7 @@ import pytest
 import collect_bea
 import collect_bls
 import collect_claims
+import collect_rates
 import config
 import process
 from tests import fake_api
@@ -34,6 +35,12 @@ def run_claims(monkeypatch, **kwargs):
         return fake_api.fred_csv(series_id, base=base, **kwargs)
     monkeypatch.setattr(collect_claims, "fetch_series", fake)
     assert collect_claims.main() == 0
+
+
+def run_rates(monkeypatch):
+    monkeypatch.setattr(collect_rates, "fetch_series", lambda sid, start: fake_api.fred_rates_csv(sid))
+    monkeypatch.setattr(collect_rates.time, "sleep", lambda s: None)
+    assert collect_rates.main() == 0
 
 
 def run_bea(monkeypatch, gdp, industry):
@@ -149,6 +156,38 @@ def test_claims_collect_and_process(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# Interest rates
+# ---------------------------------------------------------------------------
+def test_rates_collect_and_process(monkeypatch):
+    run_rates(monkeypatch)
+    run_bls(monkeypatch, fake_api.bls_response())
+    process.main()
+    r = pd.read_csv(config.RATES_FILE).set_index("date")
+    # Only Treasury trading days: no weekends, no market holiday.
+    assert "2026-11-28" not in r.index and "2026-11-26" not in r.index
+    assert r.index.max() == "2026-12-04"
+    row = r.loc["2026-12-04"]
+    assert (row["fed_lower"], row["fed_upper"]) == (3.75, 4.00)       # after the cut
+    assert r.loc["2026-10-28", "fed_upper"] == 4.25                   # before the cut
+    assert row["spread_10y2y"] == pytest.approx(row["y10"] - row["y2"], abs=1e-6)
+    assert row["spread_10y3m"] == pytest.approx(row["y10"] - row["y3m"], abs=1e-6)
+    meta = json.loads(config.METADATA_FILE.read_text())
+    assert meta["rates"]["latest_period"] == "2026-12-04"
+
+
+def test_rates_survive_one_failed_series(monkeypatch):
+    def flaky(sid, start):
+        if sid == "DGS30":
+            return "<html>temporarily unavailable</html>"
+        return fake_api.fred_rates_csv(sid)
+    monkeypatch.setattr(collect_rates, "fetch_series", flaky)
+    monkeypatch.setattr(collect_rates.time, "sleep", lambda s: None)
+    assert collect_rates.main() == 0
+    raw = pd.read_csv(config.RATES_RAW_FILE)
+    assert "DGS30" not in set(raw["series_id"]) and "DGS10" in set(raw["series_id"])
+
+
+# ---------------------------------------------------------------------------
 # BEA collection and GDP measures
 # ---------------------------------------------------------------------------
 def industry_values(n_positive: int, big: tuple = (1.0, 0.6, 0.4)) -> dict:
@@ -229,6 +268,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
 
     run_bls(monkeypatch, fake_api.bls_response(missing={"cpi": "2025-10", "unemployment": "2025-10"}))
     run_claims(monkeypatch)
+    run_rates(monkeypatch)
     run_bea(
         monkeypatch,
         fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0}),
@@ -241,16 +281,20 @@ def test_dashboard_renders_every_tab(monkeypatch):
 
     at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 6
+    assert len(at.tabs) == 7
     assert len(at.metric) >= 9
     assert at.metric[0].value.endswith("K")
     assert at.metric[2].label.startswith("Jobless claims") and at.metric[2].value.endswith("K")
 
     # Every chart is a D3 component; heat maps are present on four tabs.
     charts = at.get("iframe")
-    assert len(charts) >= 20
+    assert len(charts) >= 25
     html = " ".join(c.proto.srcdoc for c in charts)
-    assert html.count('const KIND = "heatmap"') == 6
+    assert html.count('const KIND = "heatmap"') == 7
+    assert '"band": {' in html and '"xType": "point"' in html   # Fed range band and yield curve
+    labels = [m.label for m in at.metric]
+    assert "Fed funds target range" in labels
+    assert [m.value for m in at.metric if m.label == "Fed funds target range"] == ["3.75\u20134.00%"]
     assert "Not published" in html            # missing CPI month is hatched, not filled
 
     # Changing the quarter and the date range reruns cleanly.

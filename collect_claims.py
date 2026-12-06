@@ -11,45 +11,24 @@ Run:  python collect_claims.py
 
 from __future__ import annotations
 
-import io
 import sys
 
 import pandas as pd
 
 import config
+import fred
 from pipeline_utils import (
     read_csv_or_none,
-    request_with_retry,
     update_metadata,
     upsert,
     write_csv_if_changed,
     year_window,
 )
 
-COLUMNS = ["series_id", "key", "date", "value"]
-HEADERS = {"User-Agent": "econ-dashboard data pipeline (GitHub Actions)"}
-
-
-def fetch_series(series_id: str, start: str) -> str:
-    response = request_with_retry(
-        "GET", config.FRED_CSV_URL, params={"id": series_id, "cosd": start}, headers=HEADERS,
-    )
-    return response.text
-
-
-def parse_fred_csv(text: str, series_id: str, key: str) -> pd.DataFrame:
-    """FRED CSV: a date column (observation_date or DATE) and one value column; '.' = missing."""
-    df = pd.read_csv(io.StringIO(text), na_values=["."])
-    if df.shape[1] < 2 or series_id not in df.columns:
-        raise RuntimeError(f"Unexpected FRED response for {series_id}: {text[:200]!r}")
-    date_col = df.columns[0]
-    out = pd.DataFrame({
-        "series_id": series_id,
-        "key": key,
-        "date": pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d"),
-        "value": pd.to_numeric(df[series_id], errors="coerce"),
-    })
-    return out.dropna(subset=["date"])[COLUMNS]
+COLUMNS = fred.COLUMNS
+# Kept as module attributes so tests can swap in fake downloads.
+fetch_series = fred.fetch_series
+parse_fred_csv = fred.parse_fred_csv
 
 
 def main() -> int:

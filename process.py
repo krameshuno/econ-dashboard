@@ -1,8 +1,9 @@
 """Clean the raw API data and compute the measures the dashboard shows.
 
-Inputs  (data/raw):       bls_raw.csv, claims_raw.csv, bea_gdp_raw.csv, bea_industry_raw.csv
-Outputs (data/processed): monthly.csv, claims_weekly.csv, gdp_quarterly.csv,
-                          gdp_contributions.csv
+Inputs  (data/raw):       bls_raw.csv, claims_raw.csv, rates_raw.csv,
+                          bea_gdp_raw.csv, bea_industry_raw.csv
+Outputs (data/processed): monthly.csv, claims_weekly.csv, rates_daily.csv,
+                          gdp_quarterly.csv, gdp_contributions.csv
 
 Run:  python process.py
 """
@@ -81,6 +82,27 @@ def build_claims(raw: pd.DataFrame) -> pd.DataFrame:
     out = out.round(1).reset_index()
     out.columns.name = None
     out["date"] = out["date"].dt.strftime("%Y-%m-%d")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Daily interest rates
+# ---------------------------------------------------------------------------
+def build_rates(raw: pd.DataFrame) -> pd.DataFrame:
+    """One row per Treasury trading day with the Fed's rates, yields, and curve spreads."""
+    wide = raw.pivot_table(index="date", columns="key", values="value", aggfunc="last").sort_index()
+    for key in config.RATE_SERIES:
+        if key not in wide:
+            wide[key] = np.nan
+    out = wide[list(config.RATE_SERIES)].copy()
+    # The target range is published for every calendar day; Treasury yields only for
+    # trading days. Keep the trading days so weekends and bond-market holidays do not
+    # break the yield lines.
+    out = out[out[list(config.TREASURY_SERIES)].notna().any(axis=1)]
+    out["spread_10y2y"] = out["y10"] - out["y2"]       # below zero = inverted curve
+    out["spread_10y3m"] = out["y10"] - out["y3m"]
+    out = out.round(3).reset_index()
+    out.columns.name = None
     return out
 
 
@@ -181,6 +203,12 @@ def main() -> int:
         claims = build_claims(claims_raw)
         changed = write_csv_if_changed(claims, config.CLAIMS_FILE)
         print(f"claims_weekly.csv: {'updated' if changed else 'unchanged'} (through {claims['date'].max()})")
+
+    rates_raw = read_csv_or_none(config.RATES_RAW_FILE)
+    if rates_raw is not None and not rates_raw.empty:
+        rates = build_rates(rates_raw)
+        changed = write_csv_if_changed(rates, config.RATES_FILE)
+        print(f"rates_daily.csv: {'updated' if changed else 'unchanged'} (through {rates['date'].max()})")
 
     gdp_raw = read_csv_or_none(config.BEA_GDP_RAW_FILE)
     industry_raw = read_csv_or_none(config.BEA_INDUSTRY_RAW_FILE, dtype={"industry_code": str})

@@ -102,13 +102,15 @@ def table_view(df: pd.DataFrame, columns: dict[str, str], key: str) -> None:
 # ---------------------------------------------------------------------------
 monthly = load(config.MONTHLY_FILE)
 claims = load(config.CLAIMS_FILE)
+rates = load(config.RATES_FILE)
 gdp_q = load(config.GDP_QUARTERLY_FILE)
 contrib = load(config.GDP_CONTRIB_FILE)
 meta = load_metadata()
 
 st.title("U.S. Jobs, Inflation, and GDP")
 st.caption(
-    "Data from the Bureau of Labor Statistics, the Department of Labor, and the Bureau of Economic Analysis, "
+    "Data from the Bureau of Labor Statistics, the Department of Labor, the Federal Reserve, "
+    "and the Bureau of Economic Analysis, "
     "updated automatically when new data is released. Blue marks growth or improvement, "
     "orange marks decline or pressure. Hover any chart for exact values."
 )
@@ -131,11 +133,13 @@ with st.sidebar:
     )
     st.divider()
     st.subheader("Data status")
-    for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("bea_gdp", "BEA GDP"),
+    for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("rates", "Interest rates"),
+                          ("bea_gdp", "BEA GDP"),
                           ("bea_industry", "BEA GDP by industry")):
         if source in meta:
             period = meta[source]["latest_period"]
-            period = f"week ending {period}" if source == "claims" else period[:7]
+            period = (f"week ending {period}" if source == "claims"
+                      else period if source == "rates" else period[:7])
             st.caption(f"{label}: through {period}, updated {meta[source]['updated_at']}")
     st.download_button(
         "Download monthly data (CSV)", monthly.to_csv(index=False), "monthly.csv", "text/csv",
@@ -149,9 +153,13 @@ if claims is not None:
     # on file; otherwise keep the weeks through the end of the chosen month.
     claims_end = claims["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
     c = claims[(claims["date"] >= pd.Timestamp(start)) & (claims["date"] <= claims_end)].reset_index(drop=True)
+r = None
+if rates is not None:
+    rates_end = rates["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
+    r = rates[(rates["date"] >= pd.Timestamp(start)) & (rates["date"] <= rates_end)].reset_index(drop=True)
 
-tab_overview, tab_jobs, tab_sectors, tab_inflation, tab_gdp, tab_wages = st.tabs(
-    ["Overview", "Jobs and claims", "Sectors", "Inflation", "GDP growth", "Wages and slack"]
+tab_overview, tab_jobs, tab_sectors, tab_inflation, tab_rates, tab_gdp, tab_wages = st.tabs(
+    ["Overview", "Jobs and claims", "Sectors", "Inflation", "Interest rates", "GDP growth", "Wages and slack"]
 )
 
 # ---------------------------------------------------------------------------
@@ -342,6 +350,120 @@ with tab_inflation:
                    "cpi_food_yoy": "Food (%)", "cpi_energy_yoy": "Energy (%)"}, "t_infl")
 
 # ---------------------------------------------------------------------------
+# Interest rates
+# ---------------------------------------------------------------------------
+MATURITIES = [(k, config.TREASURY_SERIES[k][1]) for k in config.TREASURY_SERIES]
+
+
+def rate_delta(val, prev):
+    if val is None or prev is None:
+        return None
+    return "unchanged" if abs(val - prev) < 0.005 else f"{val - prev:+.2f} pts"
+
+
+def last_change(df: pd.DataFrame, col: str):
+    """Date and size of the most recent change in a step series such as the Fed's target."""
+    sv = df[["date", col]].dropna()
+    moved = sv[sv[col].diff().fillna(0) != 0]
+    if moved.empty:
+        return None, None
+    row = moved.iloc[-1]
+    prev = sv.loc[sv["date"] < row["date"], col].iloc[-1]
+    return row["date"], row[col] - prev
+
+
+with tab_rates:
+    if rates is None or rates.empty:
+        st.info("Interest-rate data is not loaded yet. Run the workflow to collect it.")
+    else:
+        st.caption("Daily data from the Federal Reserve and the Treasury market, refreshed twice each weekday. "
+                   "Treasury yields post the next business day, so the newest yield is usually one day old.")
+        t1 = st.columns(3) + st.columns(3)
+        lo_v, _, when = latest(rates, "fed_lower")
+        hi_v, _, _ = latest(rates, "fed_upper")
+        moved_on, moved_by = last_change(rates, "fed_upper")
+        t1[0].metric(
+            "Fed funds target range", f"{lo_v:.2f}–{hi_v:.2f}%" if lo_v is not None else "n/a",
+            delta=(f"{'Cut' if moved_by < 0 else 'Raised'} {abs(moved_by):.2f} pts on {moved_on:%b} {moved_on.day}, {moved_on.year}"
+                   if moved_on is not None else None),
+            delta_color="gray", delta_arrow="off",
+            help="Set by the Federal Open Market Committee, which meets eight times a year.",
+        )
+        val, prev, when = latest(rates, "effr")
+        t1[1].metric(f"Effective fed funds rate, {when:%b} {when.day}" if when is not None else "Effective fed funds rate",
+                     f"{val:.2f}%" if val is not None else "n/a",
+                     delta=rate_delta(val, prev), delta_color="gray",
+                     help="The rate banks actually charge each other overnight, published by the New York Fed.")
+        val, prev, when = latest(rates, "spread_10y2y")
+        t1[2].metric(f"10-year minus 2-year, {when:%b} {when.day}" if when is not None else "10-year minus 2-year",
+                     f"{val:+.2f} pts" if val is not None else "n/a",
+                     delta="Inverted curve" if val is not None and val < 0 else "Normal curve",
+                     delta_color="orange" if val is not None and val < 0 else "blue", delta_arrow="off",
+                     help="Below zero, short-term yields exceed long-term yields (an inverted yield curve), "
+                          "which has often come before recessions.")
+        for col, key, name in ((t1[3], "y2", "2-year"), (t1[4], "y10", "10-year"), (t1[5], "y30", "30-year")):
+            val, prev, when = latest(rates, key)
+            col.metric(f"{name} Treasury yield, {when:%b} {when.day}" if when is not None else f"{name} Treasury yield",
+                       f"{val:.2f}%" if val is not None else "n/a",
+                       delta=rate_delta(val, prev), delta_color="gray",
+                       help="Change from the previous trading day.")
+
+        st.subheader("Federal funds rate")
+        st.caption("The shaded band is the target range the Fed sets; the line is the rate banks actually pay.")
+        d3.line_chart(r["date"], [{"label": "Effective rate", "color": BLUE, "values": r["effr"]}],
+                      band={"label": "Target range", "color": PURPLE, "lower": r["fed_lower"], "upper": r["fed_upper"]},
+                      y_label="Percent", fmt=".2f", suffix="%", step=True,
+                      date_format="%b %-d, %Y", tip_date_format="%a %b %-d, %Y")
+
+        st.subheader("Treasury yields")
+        st.caption("Market yields on Treasury securities at constant maturity.")
+        d3.line_chart(r["date"], [
+            {"label": "3-month", "color": MAGENTA, "values": r["y3m"]},
+            {"label": "2-year", "color": PURPLE, "values": r["y2"]},
+            {"label": "10-year", "color": BLUE, "values": r["y10"]},
+            {"label": "30-year", "color": GOLD, "values": r["y30"], "annotate": False},
+        ], y_label="Percent", fmt=".2f", suffix="%", height=380,
+            date_format="%b %-d, %Y", tip_date_format="%a %b %-d, %Y")
+
+        st.subheader("Yield curve")
+        latest_row = rates.dropna(subset=["y10"]).iloc[-1]
+        year_ago = rates[(rates["date"] <= latest_row["date"] - pd.Timedelta(days=365))].dropna(subset=["y10"])
+        curve_series = [{"label": f"{latest_row['date']:%b} {latest_row['date'].day}, {latest_row['date'].year}",
+                         "color": BLUE, "values": [latest_row[k] for k, _ in MATURITIES]}]
+        if not year_ago.empty:
+            ya = year_ago.iloc[-1]
+            curve_series.append({"label": f"{ya['date']:%b} {ya['date'].day}, {ya['date'].year}", "color": GOLD,
+                                 "dashed": True, "values": [ya[k] for k, _ in MATURITIES]})
+        st.caption("Yields across maturities today and one year earlier. A curve that slopes down "
+                   "(short rates above long rates) is inverted.")
+        d3.line_chart([name for _, name in MATURITIES], curve_series, categories=True,
+                      y_label="Percent", fmt=".2f", suffix="%", height=320)
+
+        st.subheader("Yield curve spreads")
+        st.caption("Long-term minus short-term yields. Below zero means the curve is inverted.")
+        d3.line_chart(r["date"], [
+            {"label": "10-year minus 2-year", "color": BLUE, "values": r["spread_10y2y"]},
+            {"label": "10-year minus 3-month", "color": ORANGE, "values": r["spread_10y3m"]},
+        ], y_label="Percentage points", fmt=".2f", suffix=" pts",
+            date_format="%b %-d, %Y", tip_date_format="%a %b %-d, %Y")
+
+        st.subheader("Yields by maturity and month")
+        st.caption("Average yield in each month. Orange is above the period's typical level, blue below.")
+        monthly_avg = r.set_index("date")[[k for k, _ in MATURITIES]].resample("MS").mean()
+        if not monthly_avg.empty:
+            d3.heatmap([name for _, name in MATURITIES], monthly_avg.index,
+                       [monthly_avg[k].tolist() for k, _ in MATURITIES], cols_are_dates=True,
+                       fmt=".2f", suffix="%", center=float(pd.Series(monthly_avg.values.ravel()).median()),
+                       low_color=BLUE, high_color=ORANGE, row_height=28,
+                       legend_label="Monthly average yield")
+        with st.expander("View the daily rates data"):
+            labels = {k: f"{v[1]} (%)" for k, v in config.RATE_SERIES.items()}
+            labels.update({"spread_10y2y": "10y minus 2y (pts)", "spread_10y3m": "10y minus 3m (pts)"})
+            view = r.rename(columns=labels)
+            view["date"] = view["date"].dt.strftime("%Y-%m-%d")
+            st.dataframe(view.iloc[::-1], hide_index=True, key="t_rates")
+
+# ---------------------------------------------------------------------------
 # GDP growth
 # ---------------------------------------------------------------------------
 with tab_gdp:
@@ -433,7 +555,7 @@ with tab_wages:
 st.divider()
 st.caption(
     "Sources: [BLS Public Data API](https://www.bls.gov/developers/), "
-    "[BEA Data API](https://apps.bea.gov/api/), and the Department of Labor's weekly claims "
-    "report via [FRED](https://fred.stlouisfed.org/series/ICSA). This product uses the BEA Data API "
+    "[BEA Data API](https://apps.bea.gov/api/), the Department of Labor's weekly claims report, "
+    "and Federal Reserve and Treasury rates via [FRED](https://fred.stlouisfed.org/). This product uses the BEA Data API "
     "but is not endorsed or certified by BEA. Charts use the IBM colorblind-safe palette."
 )

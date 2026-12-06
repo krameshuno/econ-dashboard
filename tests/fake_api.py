@@ -92,3 +92,22 @@ def fred_csv(series_id: str, start: str = "2021-01-02", end: str = "2026-11-28",
         value = "." if day in missing else f"{base + 1000 * (i % 7):.0f}"
         lines.append(f"{day},{value}")
     return "\n".join(lines) + "\n"
+
+
+def fred_rates_csv(series_id: str, start: str = "2021-01-01", end: str = "2026-12-04") -> str:
+    """Fake daily rate series. Target-range series cover every calendar day; the rest only
+    weekdays, with 2026-11-26 (a market holiday) reported as '.'. The Fed cuts 0.25 on
+    2026-10-29."""
+    import pandas as pd
+    daily = series_id in ("DFEDTARU", "DFEDTARL")
+    days = pd.date_range(start, end, freq="D" if daily else "B")
+    base = {"DFEDTARU": 4.25, "DFEDTARL": 4.00, "EFFR": 4.08, "DGS1MO": 4.3, "DGS3MO": 4.25,
+            "DGS6MO": 4.1, "DGS1": 3.9, "DGS2": 3.7, "DGS5": 3.8, "DGS10": 4.2, "DGS30": 4.6}[series_id]
+    lines = [f"observation_date,{series_id}"]
+    for i, d in enumerate(days):
+        day = d.strftime("%Y-%m-%d")
+        v = base - (0.25 if day >= "2026-10-29" and series_id in ("DFEDTARU", "DFEDTARL", "EFFR") else 0)
+        if not daily and series_id != "EFFR":
+            v += 0.01 * (i % 5)
+        lines.append(f"{day},{'.' if (day == '2026-11-26' and not daily) else f'{v:.2f}'}")
+    return "\n".join(lines) + "\n"

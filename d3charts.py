@@ -90,15 +90,24 @@ def _render(kind: str, spec: dict, height: int) -> None:
 # ---------------------------------------------------------------------------
 def line_chart(dates, series: Sequence[dict], *, y_label: str = "", fmt: str = ".1f",
                suffix: str = "", height: int = 320, ref_line: dict | None = None,
-               date_format: str = "%b %Y", tip_date_format: str | None = None) -> None:
-    """series: [{"label": str, "color": hex, "values": iterable}]
+               date_format: str = "%b %Y", tip_date_format: str | None = None,
+               band: dict | None = None, categories: bool = False, step: bool = False) -> None:
+    """series: [{"label", "color", "values", optional "dashed": bool, "annotate": bool}]
 
     date_format labels dates in annotations (D3 time format, e.g. "%b %-d, %Y" for weekly
     data); tip_date_format does the same in the hover tooltip and defaults to date_format.
+    band: {"label", "color", "lower", "upper"} drawn as a shaded range under the lines.
+    categories: treat `dates` as plain category labels (e.g. bond maturities).
+    step: draw lines as steps (for rates that change on set dates).
     """
     _render("line", {
-        "x": _dates(dates),
-        "series": [{"label": s["label"], "color": s["color"], "values": _nums(s["values"])}
+        "x": [str(d) for d in dates] if categories else _dates(dates),
+        "xType": "point" if categories else "time",
+        "step": step,
+        "band": None if band is None else {**band, "lower": _nums(band["lower"]),
+                                           "upper": _nums(band["upper"])},
+        "series": [{"label": s["label"], "color": s["color"], "values": _nums(s["values"]),
+                    "dashed": bool(s.get("dashed")), "annotate": s.get("annotate", True)}
                    for s in series],
         "yLabel": y_label, "fmt": fmt, "suffix": suffix, "refLine": ref_line,
         "dateFmt": date_format, "tipDateFmt": tip_date_format or date_format,
@@ -279,7 +288,8 @@ function legend(svg, items, x, y) {
   let cx = x;
   items.forEach(it => {
     const g = svg.append("g").attr("transform", `translate(${cx},${y})`);
-    g.append("rect").attr("width", 14).attr("height", 3).attr("y", -4).attr("rx", 1.5).attr("fill", it.color);
+    if (it.area) g.append("rect").attr("width", 14).attr("height", 9).attr("y", -7).attr("rx", 2).attr("fill", it.color).attr("fill-opacity", 0.45);
+    else g.append("rect").attr("width", 14).attr("height", 3).attr("y", -4).attr("rx", 1.5).attr("fill", it.color);
     const t = g.append("text").attr("x", 19).attr("y", 0).attr("fill", THEME.muted)
       .attr("font-size", 12).attr("dominant-baseline", "middle").text(it.label);
     cx += 19 + t.node().getComputedTextLength() + 18;
@@ -289,24 +299,33 @@ function legend(svg, items, x, y) {
 // ---------- line chart ----------
 function drawLine(spec, W, H) {
   const fmt = makeFmt(spec);
+  const isPoint = spec.xType === "point";          // categories (e.g. maturities) instead of dates
   const dFmt = d3.utcFormat(spec.dateFmt || "%b %Y"), tFmt = d3.utcFormat(spec.tipDateFmt || spec.dateFmt || "%b %Y");
-  const multi = spec.series.length > 1;
+  const band = spec.band;
+  const legendItems = (band ? [{label: band.label, color: band.color, area: true}] : []).concat(spec.series);
+  const multi = legendItems.length > 1;
   const m = {top: multi ? 48 : 28, right: 18, bottom: 30, left: 48};
   const w = W - m.left - m.right, h = H - m.top - m.bottom;
   const svg = d3.select("#chart").append("svg").attr("width", W).attr("height", H);
   const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
-  const xs = spec.x.map(parseDate);
-  const all = spec.series.flatMap(s => s.values).filter(v => v != null);
+  const xs = isPoint ? spec.x : spec.x.map(parseDate);
+  const label = i => (isPoint ? spec.x[i] : dFmt(xs[i]));
+  const tipLabel = i => (isPoint ? spec.x[i] : tFmt(xs[i]));
+  const all = spec.series.flatMap(s => s.values)
+    .concat(band ? band.lower.concat(band.upper) : []).filter(v => v != null);
   if (!all.length) { g.append("text").attr("fill", THEME.muted).text("No data in this range"); return; }
   let [lo, hi] = d3.extent(all);
   if (spec.refLine) { lo = Math.min(lo, spec.refLine.value); hi = Math.max(hi, spec.refLine.value); }
   const pad = (hi - lo) * 0.22 || Math.abs(hi) * 0.1 || 1;
-  const x = d3.scaleUtc().domain(d3.extent(xs)).range([0, w]);
+  const x = isPoint ? d3.scalePoint().domain(spec.x).range([0, w]).padding(0.35)
+                    : d3.scaleUtc().domain(d3.extent(xs)).range([0, w]);
+  const X = i => (isPoint ? x(spec.x[i]) : x(xs[i]));
   const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice().range([h, 0]);
 
   yAxis(g, y, w, spec.yLabel, tickFmt(spec));
   const xa = g.append("g").attr("transform", `translate(0,${h})`)
-    .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(w / 95))).tickSizeOuter(0));
+    .call(isPoint ? d3.axisBottom(x).tickSizeOuter(0)
+                  : d3.axisBottom(x).ticks(Math.max(2, Math.floor(w / 95))).tickSizeOuter(0));
   styleXAxis(xa);
   if (y.domain()[0] < 0 && y.domain()[1] > 0)
     g.append("line").attr("x1", 0).attr("x2", w).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", THEME.axis);
@@ -316,39 +335,52 @@ function drawLine(spec, W, H) {
     g.append("text").attr("x", 4).attr("y", y(spec.refLine.value) - 5).attr("fill", THEME.muted)
       .attr("font-size", 11).text(spec.refLine.label);
   }
-  if (multi) legend(svg, spec.series, m.left, 12);
+  if (multi) legend(svg, legendItems, m.left, 12);
 
+  // Shaded band (e.g. the Fed's target range) drawn under the lines.
+  if (band) {
+    const area = d3.area().defined((d, i) => band.lower[i] != null && band.upper[i] != null)
+      .x((d, i) => X(i)).y0((d, i) => y(band.lower[i])).y1((d, i) => y(band.upper[i])).curve(d3.curveStepAfter);
+    g.append("path").datum(spec.x).attr("fill", band.color).attr("fill-opacity", 0.28).attr("d", area);
+  }
+
+  const idxs = d3.range(spec.x.length);
   spec.series.forEach(s => {
-    const line = d3.line().defined(v => v[1] != null).x(v => x(v[0])).y(v => y(v[1])).curve(d3.curveMonotoneX);
-    g.append("path").datum(xs.map((d, i) => [d, s.values[i]])).attr("fill", "none")
-      .attr("stroke", s.color).attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("d", line);
+    const line = d3.line().defined(i => s.values[i] != null).x(i => X(i)).y(i => y(s.values[i]))
+      .curve(isPoint ? d3.curveMonotoneX : (spec.step ? d3.curveStepAfter : d3.curveMonotoneX));
+    g.append("path").datum(idxs).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", 2)
+      .attr("stroke-dasharray", s.dashed ? "6 4" : null).attr("stroke-linejoin", "round").attr("d", line);
+    if (isPoint) idxs.filter(i => s.values[i] != null).forEach(i =>
+      g.append("circle").attr("cx", X(i)).attr("cy", y(s.values[i])).attr("r", 3).attr("fill", s.color));
   });
 
   // Annotations: latest value first (always kept), then peak and low.
   const placer = new Placer({x0: -m.left + 4, x1: w + m.right - 2, y0: -m.top + (multi ? 24 : 2), y1: h - 2});
   const ann = g.append("g");
   spec.series.forEach(s => {
+    if (s.annotate === false) return;
     const idx = s.values.map((v, i) => [v, i]).filter(p => p[0] != null);
     if (!idx.length) return;
     const last = idx[idx.length - 1];
-    const lx = x(xs[last[1]]), ly = y(last[0]);
+    const lx = X(last[1]), ly = y(last[0]);
     dot(ann, lx, ly, s.color);
     const t = halo(ann.append("text").attr("x", lx - 6).attr("y", ly - 9).attr("text-anchor", "end")
       .attr("font-size", 11.5).attr("fill", THEME.muted));
-    t.append("tspan").text((multi ? s.label + " " : "Latest ") );
+    t.append("tspan").text(multi ? s.label + " " : (isPoint ? label(last[1]) + " " : "Latest "));
     t.append("tspan").attr("fill", THEME.text).attr("font-weight", 600).text(fmt(last[0]));
     placer.place(t, [0, -13, 22, 35, -26]);
   });
   spec.series.forEach(s => {
+    if (s.annotate === false) return;
     const idx = s.values.map((v, i) => [v, i]).filter(p => p[0] != null);
     if (idx.length < 3) return;
     const last = idx[idx.length - 1][1];
     const peak = idx.reduce((a, b) => (b[0] > a[0] ? b : a));
     const low = idx.reduce((a, b) => (b[0] < a[0] ? b : a));
     [[peak, "Peak", -1], [low, "Low", 1]].forEach(([p, name, dir]) => {
-      if (p[1] === last) return;
-      const px = x(xs[p[1]]), py = y(p[0]);
-      const title = multi ? `${s.label} ${name.toLowerCase()} ${dFmt(xs[p[1]])}` : `${name} ${dFmt(xs[p[1]])}`;
+      if (p[1] === last || (name === "Low" && p[1] === peak[1])) return;
+      const px = X(p[1]), py = y(p[0]);
+      const title = multi ? `${s.label} ${name.toLowerCase()} ${label(p[1])}` : `${name} ${label(p[1])}`;
       if (annotate(ann, placer, px, py, title, fmt(p[0]), dir))
         dot(ann, px, py, s.color);
     });
@@ -360,12 +392,15 @@ function drawLine(spec, W, H) {
   const hov = spec.series.map(s => g.append("circle").attr("r", 4).attr("fill", s.color)
     .attr("stroke", THEME.bg).attr("stroke-width", 2).style("display", "none"));
   const bis = d3.bisector(d => d).center;
+  const nearest = px => (isPoint ? d3.minIndex(idxs, i => Math.abs(X(i) - px)) : bis(xs, x.invert(px)));
   g.append("rect").attr("width", w).attr("height", h).attr("fill", "transparent")
     .on("mousemove", ev => {
-      const i = bis(xs, x.invert(d3.pointer(ev)[0]));
-      const cx = x(xs[i]);
+      const i = nearest(d3.pointer(ev)[0]);
+      const cx = X(i);
       cross.attr("x1", cx).attr("x2", cx).style("display", null);
-      let html = `<b>${tFmt(xs[i])}</b>`;
+      let html = `<b>${tipLabel(i)}</b>`;
+      if (band && band.lower[i] != null)
+        html += `<br><span class="sw" style="background:${band.color};opacity:.6"></span>${band.label}: <b>${fmt(band.lower[i]).replace(spec.suffix || "", "")}–${fmt(band.upper[i])}</b>`;
       spec.series.forEach((s, k) => {
         const v = s.values[i];
         hov[k].style("display", v == null ? "none" : null).attr("cx", cx).attr("cy", v == null ? 0 : y(v));
