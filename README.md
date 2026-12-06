@@ -184,7 +184,23 @@ The workflow can send two emails:
 `notify.py` builds both emails. It saves the latest values before the collectors run, compares
 them afterwards, and describes each new period or revision in plain language.
 
-### Set up email (Gmail example)
+### Set up email with a web service (used by this project)
+
+`notify.py` can send through an email web service (for example, an AWS API Gateway endpoint
+backed by Amazon SES) that takes `name`, `email`, `subject`, `body`, `from`, and `source` as
+query parameters. It sends one request per recipient. In **Settings > Secrets and variables >
+Actions > New repository secret**, add:
+
+| Secret | Value |
+| --- | --- |
+| `EMAIL_API_URL` | The service URL. Keep it a secret: it sends email without a login, so anyone with the URL could use it. |
+| `EMAIL_SOURCE` | The sender address the service sends from |
+| `EMAIL_TO` | Recipients, separated by commas |
+
+Optional: a repository variable `EMAIL_SENDER_NAME` (default "Econ dashboard"). When
+`EMAIL_API_URL` is set, it is used instead of SMTP.
+
+### Set up email with Gmail instead
 
 1. Turn on 2-Step Verification for the Google account that will send the emails.
 2. Create an app password at <https://myaccount.google.com/apppasswords> (name it "econ-dashboard").
@@ -208,7 +224,7 @@ them afterwards, and describes each new period or revision in plain language.
    sender address.
 4. Run the workflow once from the Actions tab to get a test email.
 
-Until the three required secrets exist, nothing is emailed: both messages appear on the run's
+Until one of the two setups is complete, nothing is emailed: both messages appear on the run's
 summary page instead, so you can see what the emails will say.
 
 To get only the "dashboard updated" email, add a repository **variable** (Settings > Secrets

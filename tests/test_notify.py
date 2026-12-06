@@ -19,6 +19,7 @@ def clean(monkeypatch, tmp_path):
     config.DATA_DIR.mkdir(parents=True)
     monkeypatch.setattr(notify, "STATE_FILE", tmp_path / "before.json")
     for k in ("SMTP_USERNAME", "SMTP_PASSWORD", "EMAIL_TO", "EMAIL_REPLY_TO", "EMAIL_FROM",
+              "EMAIL_API_URL", "EMAIL_SOURCE", "EMAIL_SENDER_NAME",
               "GITHUB_STEP_SUMMARY", "NOTIFY_RUN_REPORT"):
         monkeypatch.delenv(k, raising=False)
 
@@ -162,3 +163,45 @@ def test_routine_raw_change_sends_no_update(monkeypatch, capsys):
     monkeypatch.setenv("SKIP_SITE_CHECK", "true")
     notify.main(["notify.py", "update"])
     assert "no update email" in capsys.readouterr().out
+
+
+def test_send_email_via_web_service(monkeypatch):
+    calls = []
+
+    class R:
+        status_code, text = 200, '{"status": "sent"}'
+
+    def fake_get(url, params, timeout):
+        calls.append((url, params))
+        return R()
+
+    monkeypatch.setattr(notify.requests, "get", fake_get)
+    monkeypatch.setenv("EMAIL_API_URL", "https://example.execute-api.us-east-2.amazonaws.com/default/Mailer")
+    monkeypatch.setenv("EMAIL_SOURCE", "sender@example.com")
+    monkeypatch.setenv("EMAIL_TO", "one@example.edu, two@example.edu")
+    assert notify.send_email("Econ dashboard check: no new data", "Body text") == "sent"
+    assert [p["email"] for _, p in calls] == ["one@example.edu", "two@example.edu"]
+    first = calls[0][1]
+    assert first["subject"] == "Econ dashboard check: no new data" and first["body"] == "Body text"
+    assert first["source"] == "sender@example.com" and first["from"] == "Econ dashboard"
+
+
+def test_web_service_error_is_raised(monkeypatch):
+    class R:
+        status_code, text = 500, "boom"
+    monkeypatch.setattr(notify.requests, "get", lambda url, params, timeout: R())
+    monkeypatch.setenv("EMAIL_API_URL", "https://example.com/mail")
+    monkeypatch.setenv("EMAIL_SOURCE", "sender@example.com")
+    monkeypatch.setenv("EMAIL_TO", "one@example.edu")
+    with pytest.raises(RuntimeError):
+        notify.send_email("Subject", "Body")
+
+
+def test_web_service_takes_priority_over_smtp(monkeypatch):
+    monkeypatch.setenv("EMAIL_TO", "one@example.edu")
+    monkeypatch.setenv("SMTP_USERNAME", "me@example.com")
+    monkeypatch.setenv("SMTP_PASSWORD", "x")
+    assert notify.email_method() == "smtp"
+    monkeypatch.setenv("EMAIL_API_URL", "https://example.com/mail")
+    monkeypatch.setenv("EMAIL_SOURCE", "sender@example.com")
+    assert notify.email_method() == "api"

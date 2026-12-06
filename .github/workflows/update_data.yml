@@ -25,6 +25,9 @@ jobs:
     env:
       # Email settings (repository secrets). Without them the emails are written to the
       # run's summary page instead. See "Email notifications" in the README.
+      EMAIL_API_URL: ${{ secrets.EMAIL_API_URL }}
+      EMAIL_SOURCE: ${{ secrets.EMAIL_SOURCE }}
+      EMAIL_SENDER_NAME: ${{ vars.EMAIL_SENDER_NAME }}
       SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
       SMTP_PORT: ${{ secrets.SMTP_PORT }}
       SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}

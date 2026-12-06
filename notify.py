@@ -7,16 +7,25 @@ The workflow calls this script three times:
     python notify.py update     only when new data was committed: wait for the dashboard to
                                 redeploy, then email a summary of the new numbers
 
-Email settings come from environment variables (GitHub repository secrets):
-    SMTP_USERNAME, SMTP_PASSWORD   login for the sending account (required to send)
+Email settings come from environment variables (GitHub repository secrets).
+
+Option 1, an email web service (used when EMAIL_API_URL is set): one GET request per
+recipient with name, email, subject, body, from, and source parameters.
+    EMAIL_API_URL                  the service's URL (keep it secret: it sends without a login)
+    EMAIL_SOURCE                   sender address the service sends from
+    EMAIL_SENDER_NAME              sender name (default "Econ dashboard")
     EMAIL_TO                       recipient address(es), comma-separated (required)
+
+Option 2, SMTP (for example Gmail with an app password):
+    SMTP_USERNAME, SMTP_PASSWORD   login for the sending account
+    EMAIL_TO                       recipient address(es), comma-separated
     SMTP_SERVER, SMTP_PORT         default smtp.gmail.com and 465 (use 587 for STARTTLS)
     EMAIL_FROM                     default "Econ dashboard <SMTP_USERNAME>"
     EMAIL_REPLY_TO                 optional Reply-To address
     NOTIFY_RUN_REPORT              "false" turns off the after-every-run email
 
-Without SMTP_USERNAME, SMTP_PASSWORD, and EMAIL_TO, nothing is emailed: the message is
-printed and added to the run's summary page instead.
+Without either option configured, nothing is emailed: the message is printed and added
+to the run's summary page instead.
 """
 
 from __future__ import annotations
@@ -192,8 +201,41 @@ def describe_changes(before: dict, after: dict) -> list[str]:
 # ---------------------------------------------------------------------------
 # Email
 # ---------------------------------------------------------------------------
+def _recipients() -> list[str]:
+    return [a.strip() for a in os.environ.get("EMAIL_TO", "").split(",") if a.strip()]
+
+
+def email_method() -> str | None:
+    if not _recipients():
+        return None
+    if os.environ.get("EMAIL_API_URL") and os.environ.get("EMAIL_SOURCE"):
+        return "api"
+    if os.environ.get("SMTP_USERNAME") and os.environ.get("SMTP_PASSWORD"):
+        return "smtp"
+    return None
+
+
 def email_configured() -> bool:
-    return all(os.environ.get(k) for k in ("SMTP_USERNAME", "SMTP_PASSWORD", "EMAIL_TO"))
+    return email_method() is not None
+
+
+def send_via_api(subject: str, body: str) -> None:
+    """Send through the email web service: one request per recipient."""
+    sender = os.environ.get("EMAIL_SENDER_NAME") or "Econ dashboard"
+    for address in _recipients():
+        params = {
+            "name": sender,
+            "email": address,
+            "subject": subject,
+            "body": body,
+            "from": sender,
+            "source": os.environ["EMAIL_SOURCE"],
+        }
+        response = requests.get(os.environ["EMAIL_API_URL"], params=params, timeout=30)
+        if response.status_code >= 400:
+            raise RuntimeError(f"Email service returned HTTP {response.status_code} for {address}: "
+                               f"{response.text[:200]}")
+        print(f"Email service accepted the message for {address}.")
 
 
 def send_email(subject: str, body: str) -> str:
@@ -202,9 +244,13 @@ def send_email(subject: str, body: str) -> str:
     if summary:
         with open(summary, "a") as fh:
             fh.write(f"### {subject}\n\n```\n{body}\n```\n\n")
-    if not email_configured():
-        print(f"Email not configured (add SMTP_USERNAME, SMTP_PASSWORD, EMAIL_TO secrets).\n\n{subject}\n\n{body}")
+    method = email_method()
+    if method is None:
+        print(f"Email not configured (add EMAIL_API_URL, EMAIL_SOURCE, and EMAIL_TO secrets).\n\n{subject}\n\n{body}")
         return "printed"
+    if method == "api":
+        send_via_api(subject, body)
+        return "sent"
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = os.environ.get("EMAIL_FROM") or f"Econ dashboard <{os.environ['SMTP_USERNAME']}>"
