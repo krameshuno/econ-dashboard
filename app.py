@@ -19,6 +19,7 @@ import streamlit as st
 
 import config
 import d3charts as d3
+import insights
 from d3charts import BLUE, GOLD, MAGENTA, ORANGE, PURPLE
 
 st.set_page_config(page_title="U.S. Jobs, Inflation, and GDP", layout="wide")
@@ -158,8 +159,9 @@ if rates is not None:
     rates_end = rates["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
     r = rates[(rates["date"] >= pd.Timestamp(start)) & (rates["date"] <= rates_end)].reset_index(drop=True)
 
-tab_overview, tab_jobs, tab_sectors, tab_inflation, tab_rates, tab_gdp, tab_wages = st.tabs(
-    ["Overview", "Jobs and claims", "Sectors", "Inflation", "Interest rates", "GDP growth", "Wages and slack"]
+tab_overview, tab_insights, tab_jobs, tab_sectors, tab_inflation, tab_rates, tab_gdp, tab_wages = st.tabs(
+    ["Overview", "Insights", "Jobs and claims", "Sectors", "Inflation", "Interest rates", "GDP growth",
+     "Wages and slack"]
 )
 
 # ---------------------------------------------------------------------------
@@ -237,6 +239,72 @@ with tab_overview:
                       y_label="Percent", suffix="%")
     table_view(m, {"nonfarm": "Nonfarm employment (K)", "payroll_change": "Payroll change (K)",
                    "unemployment": "Unemployment rate (%)"}, "t_overview")
+
+# ---------------------------------------------------------------------------
+# Insights
+# ---------------------------------------------------------------------------
+def insight_card(ins) -> None:
+    with st.container(border=True):
+        st.markdown(f"**{ins.title}**")
+        st.badge(ins.status, color=ins.tone)
+        st.markdown(ins.headline)
+        st.markdown("  \n".join(f"{label}: **{value}**" for label, value in ins.facts))
+        if ins.note:
+            st.caption(ins.note)
+
+
+with tab_insights:
+    st.caption("Plain-language readings of the latest data, for the current quarter and for the year so far. "
+               "Each verdict follows a fixed rule, listed under \"How we decide\" at the bottom. "
+               "This tab always uses the latest data; the date range filter does not apply.")
+    q_period, ytd_period = insights.make_periods(monthly)
+    q_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, q_period)
+    y_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, ytd_period)
+    head_l, head_r = st.columns(2)
+    head_l.subheader(f"This quarter: {q_period.label}")
+    head_l.caption(f"Compared with {q_period.compare_label}")
+    head_r.subheader(f"Year to date: {ytd_period.label}")
+    head_r.caption(f"Compared with {ytd_period.compare_label}")
+    for q_ins, y_ins in zip(q_cards, y_cards):
+        left, right = st.columns(2)
+        with left:
+            insight_card(q_ins)
+        with right:
+            insight_card(y_ins)
+
+    with st.expander("How we decide"):
+        st.markdown(f"""
+**GDP growth: broad, mixed, or narrow.** For each quarter, BEA reports how much each of 22 industry
+groups added to real GDP growth. We count the industries that added to growth (breadth) and the
+share of total growth supplied by the three biggest contributors (concentration).
+
+| Verdict | Rule |
+| --- | --- |
+| Broad | At least {config.BROAD_MIN_BREADTH}% of industries grew (14 or more of 22) **and** the top three supplied no more than {config.BROAD_MAX_TOP3}% of growth |
+| Narrow | Fewer than {config.NARROW_MAX_BREADTH}% of industries grew (10 or fewer of 22) **or** the top three supplied more than {config.NARROW_MIN_TOP3}% of growth |
+| Mixed | Anything in between |
+| Shrinking | The industry contributions add up to zero or less |
+
+When total growth is under 0.5 points, the top-three share is not meaningful (it divides by a number
+near zero), so only breadth decides. Year to date averages each industry's contribution over the
+quarters published so far.
+
+**Job growth.** Compares the average monthly payroll gain with the comparison period: higher is
+"picking up", lower is "slowing", and a negative average is "losing jobs".
+
+**Unemployment claims.** Compares average weekly initial claims with the same span of weeks in the
+comparison period. A change of more than {config.CLAIMS_CHANGE_PCT}% either way counts as rising
+or falling; anything smaller is steady.
+
+**Wages vs. inflation.** Averages year-over-year wage growth and CPI inflation over the months that
+have both, and reports the gap. A positive gap means pay is beating inflation. Months without
+published inflation are left out rather than estimated.
+
+**Yield curve.** The curve is inverted when the 10-year Treasury yield is below the 2-year yield.
+The card also counts the trading days the curve was inverted during the period.
+
+The thresholds live in `config.py`, so they can be changed in one place.
+""")
 
 # ---------------------------------------------------------------------------
 # Jobs and claims

@@ -30,6 +30,7 @@ BEA API ──────────────┘          commits only when
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
 | `process.py` | Cleans the raw data and computes the dashboard measures |
 | `app.py` | The Streamlit dashboard (five tabs) |
+| `insights.py` | Rules that turn the data into the Insights tab's verdicts (broad or narrow GDP growth, hiring, layoffs, real wages, yield curve) |
 | `d3charts.py` | D3.js line, bar, and heat map charts: dark theme, IBM colorblind-safe palette, peak and low labels |
 | `.github/workflows/update_data.yml` | The scheduled workflow |
 | `tests/` | Tests that use fake API responses, so they run without network access |
@@ -66,6 +67,25 @@ pressure, so no chart depends on red versus green.
 
 D3 loads from the jsDelivr CDN (with unpkg as a fallback). To run offline, download
 `d3.min.js` (version 7.9.0) and set `D3_JS_PATH=/path/to/d3.min.js` before `streamlit run app.py`.
+
+## Insights tab
+
+The Insights tab turns the latest numbers into plain-language verdicts, shown side by side for
+**this quarter** (compared with the quarter before) and **year to date** (compared with the
+same months a year earlier). The code is in `insights.py`; the thresholds are in `config.py`.
+
+| Topic | Verdict | Rule |
+| --- | --- | --- |
+| GDP growth | Broad | At least 60% of the 22 industry groups added to growth **and** the top three supplied no more than 60% of it |
+| | Narrow | Fewer than 50% of industries added to growth **or** the top three supplied more than 80% |
+| | Mixed | Anything in between (only breadth counts when total growth is under 0.5 points) |
+| Job growth | Picking up / slowing / losing jobs | Average monthly payroll gain vs the comparison period; a negative average is "losing jobs" |
+| Jobless claims | Rising / falling / steady | Average weekly initial claims vs the same span of weeks in the comparison period, with a 5% band for "steady" |
+| Wages vs. inflation | Pay beating inflation / inflation outpacing pay | Average wage growth minus average CPI inflation over months with both; flags when recent months point the other way |
+| Yield curve | Inverted / not inverted | 10-year Treasury yield below the 2-year; also counts inverted trading days in the period |
+
+When the current quarter's data is not out yet (BEA's industry detail, or CPI for recent months),
+the card uses the latest available quarter and says so.
 
 ## Measures
 

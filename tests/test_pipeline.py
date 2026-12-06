@@ -281,7 +281,13 @@ def test_dashboard_renders_every_tab(monkeypatch):
 
     at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 7
+    assert len(at.tabs) == 8
+    insights_tab = at.tabs[1]
+    assert insights_tab.label == "Insights"
+    badges = [b.proto.body for b in insights_tab.get("badge")] if insights_tab.get("badge") else []
+    md = " ".join(m.value for m in insights_tab.markdown)
+    assert "GDP growth: broad or narrow?" in md and "Yield curve" in md
+    assert md.count("Job growth") >= 2        # one card per period
     assert len(at.metric) >= 9
     assert at.metric[0].value.endswith("K")
     assert at.metric[2].label.startswith("Jobless claims") and at.metric[2].value.endswith("K")

@@ -136,3 +136,18 @@ GDP_TOTAL_CODE = "GDP"
 # ---------------------------------------------------------------------------
 # Chart colors live in d3charts.py (IBM colorblind-safe palette, dark theme).
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Insights: rules that turn the numbers into plain-language verdicts.
+# Change a threshold here and the Insights tab and its "How we decide" notes follow.
+# ---------------------------------------------------------------------------
+# GDP growth is BROAD when at least BROAD_MIN_BREADTH percent of the 22 industry groups
+# add to growth AND the three biggest contributors supply at most BROAD_MAX_TOP3 percent
+# of it. It is NARROW when fewer than NARROW_MAX_BREADTH percent add to growth OR the top
+# three supply more than NARROW_MIN_TOP3 percent. Anything in between is MIXED.
+BROAD_MIN_BREADTH = 60      # 14 or more of 22 industries
+BROAD_MAX_TOP3 = 60
+NARROW_MAX_BREADTH = 50     # 10 or fewer of 22 industries
+NARROW_MIN_TOP3 = 80
+# Claims are "rising" or "falling" when the average moves by more than this percent.
+CLAIMS_CHANGE_PCT = 5
