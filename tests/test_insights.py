@@ -133,3 +133,56 @@ def test_rank_text():
     assert I.rank_text(val_q, 260) == "highest of all 5 quarters since 1950"
     assert I.rank_text(val_q, 248) == "above all but 1 of 5 quarters since 1950 (Q1 1951)"
     assert I.rank_text(val_q, 55) == "higher than 1 of 5 quarters since 1950"
+
+
+# ---------------------------------------------------------------------------
+# Federal debt
+# ---------------------------------------------------------------------------
+def debt_series(rates: dict[str, float], start="2024-12-02", end="2026-12-03", freeze=None):
+    """Daily debt ($ billions) on business days; `rates` maps a start date to $ billions added
+    per business day from then on. freeze=(a, b) holds debt flat between two dates."""
+    days = pd.bdate_range(start, end)
+    level, out, rate = 36000.0, [], 0.0
+    for d in days:
+        for when, r in rates.items():
+            if d >= pd.Timestamp(when):
+                rate = r
+        frozen = freeze and pd.Timestamp(freeze[0]) <= d <= pd.Timestamp(freeze[1])
+        level += 0 if frozen else rate
+        out.append(level)
+    return pd.DataFrame({"date": days, "total_b": out})
+
+
+def periods_through_nov_2026():
+    return I.make_periods(pd.DataFrame({"date": pd.date_range("2024-01-01", "2026-11-01", freq="MS"),
+                                        "nonfarm": 1.0}))
+
+
+def test_debt_faster_slower_and_similar():
+    q, ytd = periods_through_nov_2026()
+    faster = I.debt_insight(debt_series({"2024-12-01": 5.0, "2026-10-01": 8.0}), q)
+    assert faster.status == "Borrowing faster" and faster.tone == "orange"
+    assert "60% more than" in faster.headline and "same span of Q3 2026" in faster.headline
+    slower = I.debt_insight(debt_series({"2024-12-01": 5.0, "2026-10-01": 3.0}), q)
+    assert slower.status == "Borrowing slower" and slower.tone == "blue"
+    steady = I.debt_insight(debt_series({"2024-12-01": 5.0}), ytd)
+    assert steady.status == "Borrowing at a similar pace"
+    # Year to date counts from Dec 31 of the prior year and compares the same span of the prior year.
+    assert steady.facts[0][0] == "Debt added" and steady.headline.startswith("Federal debt rose $1.21T in 2026 so far")  # 242 business days x $5B
+    assert any(label == "Same span, 2025" for label, _ in steady.facts)
+
+
+def test_debt_limit_freeze_is_flagged():
+    q, ytd = periods_through_nov_2026()
+    # Frozen through the end of the period.
+    held = I.debt_insight(debt_series({"2024-12-01": 5.0}, freeze=("2026-09-01", "2026-12-31")), q)
+    assert held.status == "Held by the debt limit" and held.tone == "gray"
+    # A freeze earlier in the comparison year, lifted inside the same span: totals are comparable.
+    lifted = I.debt_insight(debt_series({"2024-12-01": 5.0, "2025-07-01": 9.0, "2025-09-01": 5.0},
+                                        freeze=("2025-02-01", "2025-06-30")), ytd)
+    assert "froze borrowing during part of 2025" in lifted.note and "comparable" in lifted.note
+
+
+def test_debt_card_without_data():
+    q, _ = periods_through_nov_2026()
+    assert I.debt_insight(None, q).status == "No data"

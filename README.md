@@ -91,6 +91,7 @@ same months a year earlier). The code is in `insights.py`; the thresholds are in
 | Wages vs. inflation | Pay beating inflation / inflation outpacing pay | Average wage growth minus average CPI inflation over months with both; flags when recent months point the other way |
 | Yield curve | Inverted / not inverted | 10-year Treasury yield below the 2-year; also counts inverted trading days in the period |
 | Stock market valuation (Buffett Indicator) | Significantly undervalued / modestly undervalued / fair value / modestly overvalued / significantly overvalued | Market value of corporate equities as a percent of GDP, against the classic bands: up to 50%, 50 to 75%, 75 to 90% (fair value), 90 to 115%, above 115%. The card also reports the gap from the ratio's long-run exponential trend and its rank since 1950 |
+| Federal debt added | Borrowing faster / at a similar pace / slower / debt paid down / held by the debt limit | Debt added from the start of the period to the latest business day, against the same number of days from the start of the previous quarter (or previous year, for year to date). More than 10% either way counts as faster or slower. A stretch of 30 business days in which debt moves less than $40 billion is treated as a debt-limit freeze and flagged |
 
 **Buffett Indicator data.** The Fed's quarterly market value of nonfinancial corporate equities
 (NCBEILQ027S, Financial Accounts Z.1) divided by nominal GDP (BEA), back to 1950. The Fed publishes

@@ -418,8 +418,129 @@ def valuation_insight(val_q: pd.DataFrame | None, est: pd.DataFrame | None, p: P
     return Insight(title, status, tone, headline, facts, " ".join(notes) or None)
 
 
+# ---------------------------------------------------------------------------
+# Federal debt
+# ---------------------------------------------------------------------------
+def _money(b: float, signed: bool = True) -> str:
+    sign = ("+" if b >= 0 else "-") if signed else ("-" if b < 0 else "")
+    a = abs(b)
+    return f"{sign}${a / 1000:,.2f}T" if a >= 1000 else f"{sign}${a:,.0f}B" if a >= 10 else f"{sign}${a:,.1f}B"
+
+
+def _day(ts) -> str:
+    ts = pd.Timestamp(ts)
+    return f"{ts:%b} {ts.day}, {ts.year}"
+
+
+def debt_limit_days(daily: pd.DataFrame) -> pd.Series:
+    """True on business days inside a debt-limit freeze (see DEBT_LIMIT_* in config.py)."""
+    total = daily.set_index("date")["total_b"]
+    n = config.DEBT_LIMIT_DAYS
+    spread = total.rolling(n).max() - total.rolling(n).min()
+    flat = np.zeros(len(total), dtype=bool)
+    for i in np.flatnonzero((spread < config.DEBT_LIMIT_RANGE_B).to_numpy()):
+        flat[i - n + 1:i + 1] = True
+    return pd.Series(flat, index=total.index)
+
+
+def _level(daily: pd.DataFrame, when) -> tuple[float, pd.Timestamp] | None:
+    """Debt at the close of `when` (or the business day before)."""
+    rows = daily[daily["date"] <= when]
+    return None if rows.empty else (float(rows["total_b"].iloc[-1]), rows["date"].iloc[-1])
+
+
+def debt_insight(daily: pd.DataFrame | None, p: Period, summary: pd.DataFrame | None = None) -> Insight:
+    title = "Federal debt added"
+    if daily is None or daily.empty:
+        return Insight(title, "No data", "gray", "Debt data is not loaded yet.")
+    daily = daily.dropna(subset=["total_b"]).sort_values("date")
+    last_day = daily["date"].max()
+    end = min(p.end, last_day)
+    base, now = _level(daily, p.start - pd.Timedelta(days=1)), _level(daily, end)
+    if base is None or now is None or now[1] <= base[1]:
+        return Insight(title, "No data", "gray", "No debt data for this period yet.")
+    added = now[0] - base[0]
+    days = (now[1] - base[1]).days
+    # Like with like: the same number of calendar days from the start of the comparison period.
+    c_base = _level(daily, p.compare_start - pd.Timedelta(days=1))
+    c_end_day = p.compare_start - pd.Timedelta(days=1) + pd.Timedelta(days=days)
+    c_now = _level(daily, c_end_day)
+    prev = c_now[0] - c_base[0] if c_base and c_now else np.nan
+    span = "the same span of " + (p.compare_label if p.kind == "quarter" else str(p.compare_start.year))
+    chg = (added / prev - 1) * 100 if not np.isnan(prev) and prev > 0 else np.nan
+
+    frozen = debt_limit_days(daily)
+    cur_days = frozen[(frozen.index > base[1]) & (frozen.index <= now[1])]
+    th = config.DEBT_CHANGE_PCT
+    if len(cur_days) >= 5 and cur_days.iloc[-5:].all():      # still frozen at the end of the period
+        status, tone = "Held by the debt limit", "gray"
+    elif added < 0:
+        status, tone = "Debt paid down", "blue"
+    elif np.isnan(prev):
+        status, tone = "Debt rising", "orange"
+    elif prev <= 0 or chg > th:
+        status, tone = "Borrowing faster", "orange"
+    elif chg < -th:
+        status, tone = "Borrowing slower", "blue"
+    else:
+        status, tone = "Borrowing at a similar pace", "gray"
+
+    where = f"in {p.label}" if p.kind == "quarter" else f"in {p.start.year}"
+    so_far = " so far" if now[1] < p.end - pd.Timedelta(days=3) else ""
+    if np.isnan(prev):
+        comp = ""
+    elif prev <= 0:
+        comp = f", while debt fell {_money(-prev, signed=False)} over {span}"
+    elif added < 0:
+        comp = f", after {_money(prev, signed=False)} was added over {span}"
+    elif chg > 200:
+        comp = f", far more than the {_money(prev, signed=False)} added over {span}"
+    elif abs(chg) <= th:
+        comp = f", about the same as the {_money(prev, signed=False)} added over {span}"
+    else:
+        comp = (f", {abs(chg):.0f}% {'more' if chg > 0 else 'less'} than the {_money(prev, signed=False)} "
+                f"added over {span}")
+    verb = "rose" if added >= 0 else "fell"
+    rate = f", or {_money(added / days, signed=False)} a day" if added > 0 else ""
+    headline = (f"Federal debt {verb} {_money(abs(added), signed=False)} {where}{so_far} "
+                f"({p.start:%b} {p.start.day} to {now[1]:%b} {now[1].day}){rate}{comp}.")
+
+    facts = [("Debt added", _money(added) + (f" ({_money(added / days, signed=False)} a day)" if added > 0 else ""))]
+    if not np.isnan(prev):
+        facts.append((f"Same span, {p.compare_label if p.kind == 'quarter' else p.compare_start.year}",
+                      f"{_money(prev)}" + (f" ({chg:+.0f}%)" if not np.isnan(chg) and added >= 0 and abs(chg) <= 200 else "")))
+    # The whole comparison period, for scale.
+    full_end = p.compare_end if p.kind == "quarter" else pd.Timestamp(year=p.compare_start.year, month=12, day=31)
+    full = _level(daily, full_end)
+    if c_base and full and full[1] > c_end_day:
+        name = f"All of {p.compare_label}" if p.kind == "quarter" else f"All of {p.compare_start.year}"
+        facts.append((name, _money(full[0] - c_base[0])))
+    debt_line = f"{_money(now[0], signed=False)} on {_day(now[1])}"
+    if summary is not None and not summary.empty and pd.notna(summary.iloc[0].get("debt_gdp_est_pct")):
+        debt_line += f" (about {summary.iloc[0]['debt_gdp_est_pct']:.0f}% of GDP)"
+    facts.append(("Total debt", debt_line))
+
+    notes = []
+
+    def frozen_in(a, b):
+        return bool(frozen[(frozen.index > a) & (frozen.index <= b)].any())
+    if c_base and c_now and frozen_in(c_base[1], c_now[1]):
+        cmp_name = span.replace("the same span of ", "")
+        in_span = frozen[(frozen.index > c_base[1]) & (frozen.index <= c_now[1])]
+        if in_span.iloc[-5:].all():
+            notes.append(f"The debt limit froze borrowing during part of {cmp_name}, which holds that "
+                         "comparison down; borrowing jumps once a limit is lifted.")
+        else:
+            notes.append(f"The debt limit froze borrowing during part of {cmp_name}, but the catch-up "
+                         "after it was lifted falls in the same span, so the totals are comparable.")
+    if frozen_in(base[1], now[1]):
+        notes.append("The debt limit froze borrowing for part of this period.")
+    notes.append(f"Treasury's Debt to the Penny through {_day(last_day)}.")
+    return Insight(title, status, tone, headline, facts, " ".join(notes))
+
+
 def all_insights(monthly, claims, rates, gdp_q, contrib, p: Period,
-                 val_q=None, val_est=None) -> list[Insight]:
+                 val_q=None, val_est=None, debt_daily=None, debt_sum=None) -> list[Insight]:
     return [
         gdp_insight(gdp_q, contrib, p),
         jobs_insight(monthly, p),
@@ -427,4 +548,5 @@ def all_insights(monthly, claims, rates, gdp_q, contrib, p: Period,
         wages_insight(monthly, p),
         yield_insight(rates, p),
         valuation_insight(val_q, val_est, p),
+        debt_insight(debt_daily, p, debt_sum),
     ]

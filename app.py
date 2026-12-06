@@ -272,8 +272,10 @@ with tab_insights:
                "Each verdict follows a fixed rule, listed under \"How we decide\" at the bottom. "
                "This tab always uses the latest data; the date range filter does not apply.")
     q_period, ytd_period = insights.make_periods(monthly)
-    q_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, q_period, buffett, buffett_est)
-    y_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, ytd_period, buffett, buffett_est)
+    q_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, q_period, buffett, buffett_est,
+                                    debt_daily, debt_sum)
+    y_cards = insights.all_insights(monthly, claims, rates, gdp_q, contrib, ytd_period, buffett, buffett_est,
+                                    debt_daily, debt_sum)
     head_l, head_r = st.columns(2)
     head_l.subheader(f"This quarter: {q_period.label}")
     head_l.caption(f"Compared with {q_period.compare_label}")
@@ -350,6 +352,16 @@ a time when the ratio was far lower, the card also reports how far the ratio sit
 long-run exponential trend and where it ranks against every quarter since 1950. The Fed publishes the
 equity value about ten weeks after each quarter ends, so today's figure is an estimate: the latest
 official value moved by the S&P 500's change since that quarter ended.
+
+**Federal debt added.** The change in total public debt (Treasury's Debt to the Penny) from the day
+before the period began to the latest business day. To compare like with like, the card measures the
+same number of days from the start of the comparison period: the same stretch of the previous quarter,
+or of the previous year for year to date. A difference of more than {config.DEBT_CHANGE_PCT}% either
+way is "borrowing faster" or "borrowing slower"; anything smaller is "a similar pace". When total debt
+moves less than ${config.DEBT_LIMIT_RANGE_B} billion over {config.DEBT_LIMIT_DAYS} business days, the
+card treats it as a debt-limit freeze: borrowing is held down by law and jumps once the limit is
+lifted. If a freeze is still on at the end of the period, the verdict is "held by the debt limit", and
+the card notes any freeze that affects the comparison.
 
 The thresholds live in `config.py`, so they can be changed in one place.
 """)

@@ -346,6 +346,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     assert "GDP growth: broad or narrow?" in md and "Yield curve" in md
     assert md.count("Job growth") >= 2        # one card per period
     assert md.count("Buffett Indicator") >= 2
+    assert md.count("Federal debt added") >= 2   # one debt card per period
     assert len(at.metric) >= 9
     assert at.metric[0].value.endswith("K")
     assert at.metric[2].label.startswith("Jobless claims") and at.metric[2].value.endswith("K")

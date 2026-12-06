@@ -209,3 +209,11 @@ DEBT_GDP_SERIES = {
     "debt_gdp_public": ("FYGFGDQ188S", "Debt held by the public, percent of GDP"),
 }
 DEBT_GDP_HISTORY_START = "1966-01-01"
+# Insights: debt added in a period is "faster" or "slower" than the comparison period when
+# it differs by more than DEBT_CHANGE_PCT percent; anything smaller is "about the same".
+DEBT_CHANGE_PCT = 10
+# A stretch of DEBT_LIMIT_DAYS business days in which total debt moves less than
+# DEBT_LIMIT_RANGE_B billion dollars is treated as a debt-limit freeze (borrowing held down
+# by law), so the card can flag comparisons that a freeze distorts.
+DEBT_LIMIT_DAYS = 30
+DEBT_LIMIT_RANGE_B = 40
