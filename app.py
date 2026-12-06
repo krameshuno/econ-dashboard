@@ -17,10 +17,17 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+import importlib
+
 import config
 import d3charts as d3
 import insights
-from d3charts import BLUE, GOLD, MAGENTA, ORANGE, PURPLE
+
+# Streamlit Cloud reruns app.py after each push but can keep older copies of the project's
+# own modules in memory; reloading them keeps settings, charts, and rules in step with app.py.
+for _module in (config, d3, insights):
+    importlib.reload(_module)
+from d3charts import BLUE, GOLD, MAGENTA, ORANGE, PURPLE  # noqa: E402
 
 st.set_page_config(page_title="U.S. Jobs, Inflation, and GDP", layout="wide")
 
