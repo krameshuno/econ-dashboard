@@ -714,19 +714,26 @@ with tab_debt:
         )
 
         st.subheader("Total federal debt since 1993")
-        st.caption("Weekly snapshot of total public debt in trillions of dollars, split into debt held by the "
-                   "public and intragovernmental holdings from September 1997, when Treasury began reporting the split. "
-                   "Flat stretches are periods when borrowing hit the legal debt limit.")
-        weekly = debt_daily.set_index("date").resample("W-FRI").last().dropna(subset=["total_b"])
-        if weekly.index[-1] != debt_daily["date"].iloc[-1]:
-            weekly.index = weekly.index[:-1].append(pd.DatetimeIndex([debt_daily["date"].iloc[-1]]))
-        d3.line_chart(weekly.index, [
-            {"label": "Total debt", "color": BLUE, "values": weekly["total_b"] / 1000},
-            {"label": "Held by the public", "color": MAGENTA, "values": weekly["public_b"] / 1000},
-            {"label": "Intragovernmental", "color": GOLD, "values": weekly["intragov_b"] / 1000,
+        # Month-end snapshots; the newest point is the latest business day.
+        me = debt_daily.set_index("date").resample("MS").last().dropna(subset=["total_b"])
+        me.index = list(me.index[:-1]) + [debt_daily["date"].iloc[-1]]
+        # Treasury reported the public/intragovernmental split only once a year at first, then
+        # monthly, then daily. Draw it from the point where every month has it, without filling gaps.
+        has_split = me["public_b"].notna()
+        gaps = [i for i, ok in enumerate(has_split) if not ok]
+        split_from = me.index[gaps[-1] + 1] if gaps and gaps[-1] + 1 < len(me) else me.index[0]
+        me.loc[me.index < split_from, ["public_b", "intragov_b"]] = None
+        st.caption("Total public debt at the end of each month, in trillions of dollars, split into debt held "
+                   f"by the public and intragovernmental holdings from {split_from:%B %Y}, when Treasury began "
+                   "reporting the split every month. Flat stretches are periods when borrowing hit the legal "
+                   "debt limit.")
+        d3.line_chart(me.index, [
+            {"label": "Total debt", "color": BLUE, "values": me["total_b"] / 1000},
+            {"label": "Held by the public", "color": MAGENTA, "values": me["public_b"] / 1000},
+            {"label": "Intragovernmental", "color": GOLD, "values": me["intragov_b"] / 1000,
              "annotate": False},
         ], y_label="Trillions of dollars", fmt=",.2f", suffix="T", height=380,
-            date_format="%b %Y", tip_date_format="Week ending %b %-d, %Y")
+            date_format="%b %Y", tip_date_format="%b %Y")
 
         if debt_gdp is not None and not debt_gdp.empty:
             st.subheader("Debt as a share of the economy")
