@@ -1,0 +1,16 @@
+name: Test Scheduler
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test automatic trigger
+        run: |
+          echo "Scheduler is working"
+          echo "Event: ${{ github.event_name }}"
+          date -u
