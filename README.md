@@ -168,10 +168,10 @@ commits the CSV files. After that it runs on its own twice each weekday.
 
 ## Update schedule
 
-The workflow runs every weekday at **14:00 UTC** (9:00 a.m. Eastern in winter, 10:00 a.m.
-in summer) and again at **22:30 UTC** (5:30 or 6:30 p.m. Eastern). Each run checks every
-source and commits only when a new or revised period appears; Streamlit then redeploys
-the dashboard from that commit within a few minutes.
+The workflow runs every weekday at **9:15 a.m.** and **6:05 p.m.** New York time (GitHub
+adjusts for daylight saving). Each run checks every source and commits only when a new or
+revised period appears; Streamlit then redeploys the dashboard from that commit within a
+few minutes.
 
 | Data | Released | Picked up by |
 | --- | --- | --- |
@@ -184,10 +184,35 @@ the dashboard from that commit within a few minutes.
 | Federal debt (Debt to the Penny) | Every business day, for the previous business day | Both runs |
 | Official debt-to-GDP | Quarterly, after GDP is published | Morning run |
 
-GitHub may start scheduled runs up to an hour late when its servers are busy. Any run can
-also be started by hand from the Actions tab. Rates are daily official figures, not
-intraday market quotes: the dashboard reads stored data rather than calling an API on
-each page load.
+Any run can also be started by hand from the Actions tab. Rates are daily official
+figures, not intraday market quotes: the dashboard reads stored data rather than calling an
+API on each page load.
+
+### Outside timer and keeping the app awake
+
+GitHub only promises to run scheduled workflows on a best-effort basis: when its servers
+are busy it starts them late, sometimes by hours, or skips them. So a free outside timer,
+[cron-job.org](https://cron-job.org), starts the workflows on time through GitHub's
+"run workflow" API, and the GitHub schedule above stays as a backup. A backup run checks
+whether the outside timer has started the workflow in the last 26 hours and stands down if
+so; if the timer stops, the GitHub schedule takes over by itself. Runs from the outside
+timer show as "(outside timer)" in the Actions tab.
+
+Streamlit Community Cloud puts an app to sleep after 12 hours without a visitor, and the
+data commits do not count. The **Keep the dashboard awake** workflow (`keep_awake.py`)
+opens the dashboard in a headless browser every 4 hours, which counts as a visit, and
+presses the wake-up button if the app is asleep.
+
+Each cron-job.org job sends:
+
+- `POST https://api.github.com/repos/OWNER/REPO/actions/workflows/WORKFLOW.yml/dispatches`, where WORKFLOW is `update_data` or `keep_awake`
+- Headers: `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`,
+  `Content-Type: application/json`, and `Authorization: Bearer <token>`
+- Body: `{"ref": "main", "inputs": {"trigger": "outside-timer"}}`
+
+The token is a fine-grained GitHub personal access token limited to this repository with
+the "Actions: Read and write" permission; it lives only in cron-job.org. GitHub answers a
+successful request with status 204.
 
 ### 5. Deploy the dashboard
 

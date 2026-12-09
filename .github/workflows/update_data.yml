@@ -2,25 +2,64 @@ name: Update economic data
 
 on:
   schedule:
-    # Every weekday at 14:00 UTC (9:00 or 10:00 a.m. Eastern), after the 8:30 a.m.
-    # release time BLS, BEA, and the weekly claims report (Thursdays) use. Release
-    # dates shift, so the scripts check daily and only change files when a new or
+    # Every weekday on New York time (GitHub adjusts for daylight saving): 9:15 a.m.,
+    # after the 8:30 a.m. release time BLS, BEA, and the weekly claims report
+    # (Thursdays) use, and 6:05 p.m. for the day's Treasury and market data. Release
+    # dates shift, so the scripts check every run and only change files when a new or
     # revised period appears.
-    - cron: "15 14 * * 1-5"
-    # 6:05 PM EST (23:05 UTC) weekdays
-    - cron: "5 23 * * 1-5"
-  workflow_dispatch:        # "Run workflow" button for the first backfill and for testing
+    - cron: "15 9 * * 1-5"
+      timezone: "America/New_York"
+    - cron: "5 18 * * 1-5"
+      timezone: "America/New_York"
+  workflow_dispatch:
+    inputs:
+      trigger:
+        description: "Who started the run (the outside timer sends outside-timer)"
+        type: string
+        default: manual
+
+run-name: ${{ inputs.trigger == 'outside-timer' && 'Update (outside timer)' || github.workflow }}
 
 permissions:
-  contents: write
-  actions: write           # lets the run re-enable its own schedule (see the last steps)           # lets the workflow commit updated data
+  contents: write          # lets the workflow commit updated data
+  actions: write           # lets the run re-enable its own schedule and check recent runs
 
 concurrency:
   group: update-data
   cancel-in-progress: false
 
 jobs:
+  gate:
+    # GitHub starts scheduled runs late, sometimes by hours, or skips them when it is
+    # busy, so an outside timer (cron-job.org) starts this workflow on time. The GitHub
+    # schedule above stays as a backup: it stands down while the outside timer has run
+    # in the last 26 hours, and takes over if the outside timer stops.
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - name: Skip this backup run if the outside timer is working
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          since=$(date -u -d '26 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/update_data.yml/runs?event=workflow_dispatch&created=%3E$since&per_page=100" \
+                -q '[.workflow_runs[] | select(.display_title | endswith("(outside timer)"))] | length' || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "The outside timer started this workflow $n time(s) in the last 26 hours, so this backup run stands down." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "No outside-timer run in the last 26 hours; the GitHub schedule runs the update." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
   update:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     env:
       # Email settings (repository secrets). Without them the emails are written to the
