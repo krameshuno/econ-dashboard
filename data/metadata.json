@@ -16,16 +16,16 @@
     "updated_at": "2026-12-10 14:15 UTC"
   },
   "debt": {
-    "latest_period": "2026-12-10",
-    "updated_at": "2026-12-11 23:08 UTC"
+    "latest_period": "2026-12-11",
+    "updated_at": "2026-12-14 23:08 UTC"
   },
   "debt_gdp": {
     "latest_period": "2026-04-01",
     "updated_at": "2026-12-06 15:58 UTC"
   },
   "rates": {
-    "latest_period": "2026-12-10",
-    "updated_at": "2026-12-14 16:33 UTC"
+    "latest_period": "2026-12-11",
+    "updated_at": "2026-12-14 23:08 UTC"
   },
   "valuation": {
     "latest_period": "2026-07-01",
