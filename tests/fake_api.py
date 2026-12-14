@@ -102,7 +102,7 @@ def fred_rates_csv(series_id: str, start: str = "2021-01-01", end: str = "2026-1
     daily = series_id in ("DFEDTARU", "DFEDTARL")
     days = pd.date_range(start, end, freq="D" if daily else "B")
     base = {"DFEDTARU": 4.25, "DFEDTARL": 4.00, "EFFR": 4.08, "DGS1MO": 4.3, "DGS3MO": 4.25,
-            "DGS6MO": 4.1, "DGS1": 3.9, "DGS2": 3.7, "DGS5": 3.8, "DGS10": 4.2, "DGS30": 4.6}[series_id]
+            "DGS6MO": 4.1, "DGS1": 3.9, "DGS2": 3.7, "DGS5": 3.8, "DGS10": 4.2, "DGS20": 4.65, "DGS30": 4.6}[series_id]
     lines = [f"observation_date,{series_id}"]
     for i, d in enumerate(days):
         day = d.strftime("%Y-%m-%d")

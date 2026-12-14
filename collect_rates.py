@@ -3,7 +3,7 @@
 Series (daily, from FRED's keyless CSV download):
     DFEDTARU, DFEDTARL  federal funds target range set by the FOMC (updated each morning)
     EFFR                effective federal funds rate (Federal Reserve Bank of New York)
-    DGS1MO ... DGS30    Treasury constant-maturity yields (H.15; each day's values
+    DGS1MO ... DGS30    Treasury constant-maturity yields (1-month to 30-year, including 20-year) (H.15; each day's values
                         post the next business day, mid-afternoon Central time)
 
 Run:  python collect_rates.py
@@ -29,12 +29,18 @@ def main() -> int:
     existing = read_csv_or_none(config.RATES_RAW_FILE)
     start_year, _ = year_window(existing)
     start = f"{start_year}-01-01"
+    backfill = f"{year_window(None)[0]}-01-01"
+    on_file = set() if existing is None else set(existing["series_id"])
     print(f"Requesting {len(config.RATE_SERIES)} interest-rate series since {start}")
 
     frames, failed = [], []
     for key, (series_id, _) in config.RATE_SERIES.items():
+        # A series added to config.py later (such as the 20-year yield) gets the full history.
+        since = start if series_id in on_file else backfill
+        if since != start:
+            print(f"  {series_id} is new: backfilling since {since}")
         try:
-            frames.append(parse_fred_csv(fetch_series(series_id, start), series_id, key))
+            frames.append(parse_fred_csv(fetch_series(series_id, since), series_id, key))
         except RuntimeError as err:
             failed.append(series_id)
             print(f"Warning: {err}")

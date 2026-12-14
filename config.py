@@ -103,6 +103,7 @@ TREASURY_SERIES = {
     "y2": ("DGS2", "2-year"),
     "y5": ("DGS5", "5-year"),
     "y10": ("DGS10", "10-year"),
+    "y20": ("DGS20", "20-year"),
     "y30": ("DGS30", "30-year"),
 }
 RATE_SERIES = {**FED_SERIES, **TREASURY_SERIES}

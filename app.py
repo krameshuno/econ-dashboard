@@ -111,6 +111,10 @@ def table_view(df: pd.DataFrame, columns: dict[str, str], key: str) -> None:
 monthly = load(config.MONTHLY_FILE)
 claims = load(config.CLAIMS_FILE)
 rates = load(config.RATES_FILE)
+if rates is not None:
+    for _key in config.RATE_SERIES:        # a newly added maturity is blank until the next data run
+        if _key not in rates:
+            rates[_key] = np.nan
 buffett = load(config.VALUATION_FILE)
 buffett_est = load(config.VALUATION_ESTIMATE_FILE)
 gdp_q = load(config.GDP_QUARTERLY_FILE)
@@ -506,7 +510,7 @@ with tab_rates:
     else:
         st.caption("Daily data from the Federal Reserve and the Treasury market, refreshed twice each weekday. "
                    "Treasury yields post the next business day, so the newest yield is usually one day old.")
-        t1 = st.columns(3) + st.columns(3)
+        t1 = st.columns(3) + st.columns(4)
         lo_v, _, when = latest(rates, "fed_lower")
         hi_v, _, _ = latest(rates, "fed_upper")
         moved_on, moved_by = last_change(rates, "fed_upper")
@@ -529,12 +533,33 @@ with tab_rates:
                      delta_color="orange" if val is not None and val < 0 else "blue", delta_arrow="off",
                      help="Below zero, short-term yields exceed long-term yields (an inverted yield curve), "
                           "which has often come before recessions.")
-        for col, key, name in ((t1[3], "y2", "2-year"), (t1[4], "y10", "10-year"), (t1[5], "y30", "30-year")):
+        for col, key, name in ((t1[3], "y2", "2-year"), (t1[4], "y10", "10-year"), (t1[5], "y20", "20-year"),
+                               (t1[6], "y30", "30-year")):
             val, prev, when = latest(rates, key)
             col.metric(f"{name} Treasury yield, {when:%b} {when.day}" if when is not None else f"{name} Treasury yield",
                        f"{val:.2f}%" if val is not None else "n/a",
                        delta=rate_delta(val, prev), delta_color="gray",
                        help="Change from the previous trading day.")
+
+        # Which maturity pays the most right now?
+        curve_now = rates.dropna(subset=["y10"]).iloc[-1]
+        yields_now = {name: curve_now[k] for k, name in MATURITIES if pd.notna(curve_now[k])}
+        if yields_now:
+            top_name = max(yields_now, key=yields_now.get)
+            low_name = min(yields_now, key=yields_now.get)
+            others = sorted(((v, n) for n, v in yields_now.items() if n != top_name), reverse=True)
+            runner_v, runner_n = others[0] if others else (None, None)
+            msg = (f"**Highest Treasury yield on {curve_now['date']:%b} {curve_now['date'].day}, {curve_now['date'].year}: "
+                   f"the {top_name} at {yields_now[top_name]:.2f}%**")
+            if runner_n:
+                msg += f", {yields_now[top_name] - runner_v:.2f} pts above the next highest ({runner_n}, {runner_v:.2f}%)"
+            if low_name != top_name:
+                msg += (f" and {yields_now[top_name] - yields_now[low_name]:.2f} pts above the lowest "
+                        f"({low_name}, {yields_now[low_name]:.2f}%).")
+            if top_name not in ("30-year",):
+                msg += (" Investors are paid more for this maturity than for the longest one, a sign the long end of "
+                        "the curve is humped rather than rising steadily.")
+            st.info(msg)
 
         st.subheader("Federal funds rate")
         st.caption("The shaded band is the target range the Fed sets; the line is the rate banks actually pay.")
@@ -549,6 +574,7 @@ with tab_rates:
             {"label": "3-month", "color": MAGENTA, "values": r["y3m"]},
             {"label": "2-year", "color": PURPLE, "values": r["y2"]},
             {"label": "10-year", "color": BLUE, "values": r["y10"]},
+            {"label": "20-year", "color": ORANGE, "values": r["y20"], "annotate": False},
             {"label": "30-year", "color": GOLD, "values": r["y30"], "annotate": False},
         ], y_label="Percent", fmt=".2f", suffix="%", height=380,
             date_format="%b %-d, %Y", tip_date_format="%a %b %-d, %Y")

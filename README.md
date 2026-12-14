@@ -26,7 +26,7 @@ Treasury Fiscal Data ─┘          commits only when a new or revised period a
 | `config.py` | Every series ID, file path, industry group, and chart color, in one place |
 | `collect_bls.py` | Pulls 15 monthly BLS series. First run backfills 5 years; later runs re-pull the last year so revisions replace old values |
 | `collect_claims.py` | Pulls weekly initial and continuing unemployment claims (Department of Labor, seasonally adjusted) from FRED's keyless CSV download |
-| `collect_rates.py` | Pulls the federal funds target range, the effective federal funds rate, and Treasury yields (1-month to 30-year) from FRED |
+| `collect_rates.py` | Pulls the federal funds target range, the effective federal funds rate, and Treasury yields (1-month to 30-year, including the 20-year) from FRED |
 | `fred.py` | Shared download and parsing for FRED's keyless CSV endpoint |
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
 | `process.py` | Cleans the raw data and computes the dashboard measures |
