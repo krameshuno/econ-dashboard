@@ -16,23 +16,23 @@
     "updated_at": "2026-12-10 14:15 UTC"
   },
   "debt": {
-    "latest_period": "2026-12-11",
-    "updated_at": "2026-12-14 23:08 UTC"
+    "latest_period": "2026-12-14",
+    "updated_at": "2026-12-15 23:08 UTC"
   },
   "debt_gdp": {
     "latest_period": "2026-04-01",
     "updated_at": "2026-12-06 15:58 UTC"
   },
   "rates": {
-    "latest_period": "2026-12-11",
-    "updated_at": "2026-12-15 14:18 UTC"
+    "latest_period": "2026-12-14",
+    "updated_at": "2026-12-15 23:07 UTC"
   },
   "treasury_curve": {
-    "latest_period": "2026-12-14",
-    "updated_at": "2026-12-15 07:22 UTC"
+    "latest_period": "2026-12-15",
+    "updated_at": "2026-12-15 23:08 UTC"
   },
   "valuation": {
     "latest_period": "2026-07-01",
-    "updated_at": "2026-12-14 14:18 UTC"
+    "updated_at": "2026-12-15 23:08 UTC"
   }
 }
