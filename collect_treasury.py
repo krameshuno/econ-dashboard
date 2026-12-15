@@ -87,7 +87,10 @@ def collect_auctions(today: date) -> bool:
     try:
         announced = fetch_announced()
         frames.append(treasury.parse_auctions(announced, skipped))
-        print(f"Announced auctions from TreasuryDirect: {len(announced['data'])}")
+        dates = sorted(r["auction_date"] for r in announced["data"] if r.get("auction_date"))
+        print(f"Announced auctions from TreasuryDirect: {len(announced['data'])}, "
+              f"auction dates {dates[0] if dates else '-'} to {dates[-1] if dates else '-'}")
+        print(f"  sample: {announced['data'][:2]}")
     except Exception as err:
         print(f"Warning: TreasuryDirect announced auctions unavailable: {err}")
     try:
