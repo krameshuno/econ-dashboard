@@ -92,7 +92,7 @@ def from_treasurydirect(records: list) -> dict:
         return ""
     out = []
     for r in records or []:
-        out.append({"auction_date": str(get(r, "auctionDate", "auction_date"))[:10] or None,
+        out.append({"auction_date": str(get(r, "auctionDate", "auction_date", "competitiveAuctionCloseDate"))[:10] or None,
                     "security_type": get(r, "securityType"), "type": get(r, "type"),
                     "security_term": get(r, "securityTerm"), "cusip": get(r, "cusip"),
                     "inflation_index_security": get(r, "tips", "inflationIndexSecurity"),
