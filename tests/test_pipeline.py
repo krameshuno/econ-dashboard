@@ -378,7 +378,8 @@ def test_dashboard_renders_every_tab(monkeypatch):
     tables = [d.value for d in rates_tab.dataframe]
     ttable = next(t for t in tables if "Next auction" in t.columns)
     assert len(ttable) == 14
-    assert ttable.loc[ttable["Highest"] == "Highest yield", "Maturity"].tolist() == ["20-year"]
+    assert "Highest" not in ttable.columns
+    assert {"Last auction", "Next auction (announced)", "Predicted next auction"} <= set(ttable.columns)
 
     # Changing the quarter and the date range reruns cleanly.
     at.selectbox[0].set_value("2026Q1").run()

@@ -185,12 +185,13 @@ def build_table(curve: pd.DataFrame | None, auctions: pd.DataFrame | None, today
             ahead = mine[mine >= today]
             last_auction = past.max() if len(past) else None
             next_auction = ahead.min() if len(ahead) else None
+        predicted = estimate_next(last_auction, config.TREASURY_CADENCE[key], today) if last_auction else None
         unit, n = config.TREASURY_CADENCE[key]
         schedule = ("Weekly" if (unit, n) == ("weeks", 1) else f"Every {n} weeks" if unit == "weeks" else "Monthly")
         rows.append({"maturity": key, "sold_as": sold_as, "yield": y,
                      "change": (y - p) if pd.notna(y) and pd.notna(p) else float("nan"),
                      "schedule": schedule, "last_auction": last_auction, "next_auction": next_auction,
-                     "next_estimated": estimated})
+                     "next_estimated": estimated, "predicted_next": predicted})
     table = pd.DataFrame(rows)
     table["highest"] = False
     if table["yield"].notna().any():

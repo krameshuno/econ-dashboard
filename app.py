@@ -576,19 +576,23 @@ with tab_rates:
                 when_txt = f" on {as_of:%b} {as_of.day}, {as_of.year}" if as_of is not None else ""
                 st.caption(f"Every maturity the Treasury publishes, from 1 month to 30 years. The highlighted row, "
                            f"the {treasury.maturity_label(best['maturity'])} ({best['sold_as']}) at "
-                           f"{best['yield']:.2f}%, pays the highest yield{when_txt}. Bills are sold by their length "
-                           "in weeks. Next auction shows only dates the Treasury has officially announced "
-                           "(TreasuryDirect), usually a few days to a week ahead; a maturity with no announced "
-                           "auction yet shows \"Not yet announced\".")
+                           f"{best['yield']:.2f}%, pays the highest yield{when_txt}; the highlighted row is always "
+                           "the highest. Bills are sold by their length in weeks. \"Next auction (announced)\" shows "
+                           "only dates the Treasury has officially announced (TreasuryDirect). \"Predicted next "
+                           "auction\" is an estimate from each security's past auctions and regular schedule "
+                           "(weekly, every 4 weeks, or monthly on the same weekday); holidays can move it a few days.")
             view = pd.DataFrame({
                 "Maturity": [treasury.maturity_label(k) for k in ttable["maturity"]],
                 "Sold as": ttable["sold_as"],
                 "Yield (%)": ttable["yield"],
                 "Change from prior day (pts)": ttable["change"],
-                "Highest": ["Highest yield" if h else "" for h in ttable["highest"]],
                 "Auctioned": ttable["schedule"],
-                "Next auction": [f"{d:%a, %b} {d.day}, {d.year}" if d is not None else "Not yet announced"
-                                 for d, est in zip(ttable["next_auction"], ttable["next_estimated"])],
+                "Last auction": [f"{d:%a, %b} {d.day}, {d.year}" if d is not None else "Not on file"
+                                 for d in ttable["last_auction"]],
+                "Next auction (announced)": [f"{d:%a, %b} {d.day}, {d.year}" if d is not None else "Not yet announced"
+                                             for d in ttable["next_auction"]],
+                "Predicted next auction": [f"{d:%a, %b} {d.day}, {d.year}" if d is not None else ""
+                                           for d in ttable["predicted_next"]],
             })
             highest_rows = set(ttable.index[ttable["highest"]])
 

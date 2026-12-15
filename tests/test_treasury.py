@@ -44,7 +44,9 @@ def test_table_marks_the_highest_yield_and_next_auctions():
     assert table.loc["2 Yr", "next_auction"] == date(2026, 12, 17)
     assert not table.loc["2 Yr", "next_estimated"]
     assert table.loc["20 Yr", "next_auction"] is None                 # not announced: no guess
-    assert table.loc["7 Yr", "next_auction"] is None                  # no auction on file at all
+    assert table.loc["7 Yr", "next_auction"] is None
+    assert table.loc["20 Yr", "predicted_next"] == date(2026, 12, 17)   # Nov 19 + 1 month, same weekday
+    assert table.loc["7 Yr", "predicted_next"] is None                  # no auction on file at all
     assert table.loc["1 Yr", "schedule"] == "Every 4 weeks" and table.loc["3 Mo", "schedule"] == "Weekly"
 
 
