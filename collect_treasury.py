@@ -34,8 +34,25 @@ def fetch_curve_csv(year: int) -> str:
 
 
 def fetch_auctions(since: str) -> dict:
-    params = {"filter": f"auction_date:gte:{since}", "sort": "auction_date", "page[size]": 1000}
-    return request_with_retry("GET", config.TREASURY_AUCTIONS_URL, params=params, headers=HEADERS).json()
+    """Every auction on or after `since`, all pages merged into one payload."""
+    data, page, pages = [], 1, 1
+    while page <= pages:
+        params = {"filter": f"auction_date:gte:{since}", "sort": "auction_date",
+                  "page[size]": 1000, "page[number]": page}
+        payload = request_with_retry("GET", config.TREASURY_AUCTIONS_URL, params=params, headers=HEADERS).json()
+        if "data" not in payload:
+            return payload
+        data += payload["data"]
+        pages = int(payload.get("meta", {}).get("total-pages", 1) or 1)
+        page += 1
+        time.sleep(0.3)
+    return {"data": data}
+
+
+def fetch_upcoming() -> dict:
+    """Auctions the Treasury has announced but not yet held."""
+    params = {"page[size]": 1000}
+    return request_with_retry("GET", config.TREASURY_UPCOMING_URL, params=params, headers=HEADERS).json()
 
 
 def collect_curve(today: date) -> bool:
@@ -59,15 +76,26 @@ def collect_curve(today: date) -> bool:
 
 def collect_auctions(today: date) -> bool:
     since = (today - timedelta(days=config.TREASURY_AUCTION_LOOKBACK_DAYS)).isoformat()
-    payload = fetch_auctions(since)
-    if payload.get("data"):
-        print(f"Auction record fields: {sorted(payload['data'][0])}")
-    auctions = treasury.parse_auctions(payload)
+    skipped: dict = {}
+    frames = [treasury.parse_auctions(fetch_auctions(since), skipped)]
+    try:
+        upcoming = fetch_upcoming()
+        frames.append(treasury.parse_auctions(upcoming, skipped))
+        print(f"Upcoming auctions listed by the Treasury: {len(upcoming.get('data', []))}")
+    except Exception as err:             # the history alone still gives the last auction dates
+        print(f"Warning: upcoming auctions unavailable: {err}")
+    auctions = (pd.concat(frames, ignore_index=True)
+                .drop_duplicates(subset=["auction_date", "maturity"])
+                .sort_values(["auction_date", "maturity"]).reset_index(drop=True))
+    for reason, n in sorted(skipped.items()):
+        print(f"  left out {n} auction record(s): {reason}")
     if auctions.empty:
         raise RuntimeError("The Treasury auctions response had no bill, note, or bond auctions.")
     ahead = auctions[auctions["auction_date"] >= today.isoformat()]
     if write_csv_if_changed(auctions, config.TREASURY_AUCTIONS_RAW_FILE):
         print(f"Treasury auctions updated: {len(auctions)} on file, {len(ahead)} announced ahead.")
+        print("  latest per maturity: " + ", ".join(
+            f"{k} {d}" for k, d in auctions.groupby("maturity")["auction_date"].max().items()))
         return True
     print("No change in the Treasury auction calendar.")
     return False

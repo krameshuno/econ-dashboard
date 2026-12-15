@@ -73,30 +73,45 @@ def match_maturity(term: str) -> str | None:
 
 def _is_plain(rec: dict) -> bool:
     """Skip TIPS, floating rate notes, and cash management bills: the curve has none of them."""
-    for flag in ("inflation_index_security", "floating_rate", "cash_management_bill_ind"):
+    for flag in ("inflation_index_security", "floating_rate", "cash_management_bill_ind", "cash_management_bill_cmb"):
         if str(rec.get(flag, "")).strip().lower() == "yes":
             return False
     kind = f"{rec.get('security_type', '')} {rec.get('type', '')}".upper()
     return not any(tag in kind for tag in ("TIPS", "FRN", "CMB", "CASH MANAGEMENT"))
 
 
-def parse_auctions(payload: dict) -> pd.DataFrame:
-    """Fiscal Data auctions_query response -> one row per plain bill, note, or bond auction."""
+def _term(rec: dict) -> str:
+    """A reopened note keeps its original term ('10-Year'), while security_term shows what is
+    left ('9-Year 11-Month'); either maps to the same maturity."""
+    for field in ("original_security_term", "security_term", "security_term_week_year"):
+        value = str(rec.get(field) or "").strip()
+        if value and value.lower() != "null":
+            return value
+    return ""
+
+
+def parse_auctions(payload: dict, skipped: dict | None = None) -> pd.DataFrame:
+    """Fiscal Data auctions_query or upcoming_auctions response -> one row per plain bill,
+    note, or bond auction. `skipped`, when given, counts what was left out and why."""
     if "data" not in payload:
         raise RuntimeError(f"Unexpected Treasury auctions response: {str(payload)[:200]}")
     rows = []
     for rec in payload["data"]:
+        term = _term(rec)
         if not _is_plain(rec):
+            reason = "TIPS, FRN, or cash management bill"
+        elif rec.get("auction_date") in (None, "", "null"):
+            reason = "no auction date"
+        elif match_maturity(term) is None:
+            reason = f"term '{term}' matches no maturity"
+        else:
+            reason = None
+        if reason:
+            if skipped is not None:
+                skipped[reason] = skipped.get(reason, 0) + 1
             continue
-        when = rec.get("auction_date")
-        if when in (None, "", "null"):
-            continue
-        term = rec.get("original_security_term") or rec.get("security_term") or ""
-        if term in ("", "null"):
-            term = rec.get("security_term") or ""
+        when = rec["auction_date"]
         key = match_maturity(term)
-        if key is None:
-            continue
         rows.append({"auction_date": when, "maturity": key, "security_type": rec.get("security_type", ""),
                      "security_term": term, "cusip": rec.get("cusip", "")})
     df = pd.DataFrame(rows, columns=AUCTION_COLUMNS)

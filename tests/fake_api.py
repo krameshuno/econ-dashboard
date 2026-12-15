@@ -201,6 +201,6 @@ def treasury_auctions_response() -> dict:
         rec("2026-12-10", "Bond", "29-Year 11-Month", original="30-Year"),
         rec("2026-12-17", "Note", "2-Year"),
         rec("2026-12-18", "Note", "5-Year", tips="Yes"),          # TIPS: left out
-        rec("2026-12-16", "Bill", "42-Day", cmb="Yes"),            # cash management bill: left out
+        rec("2026-12-16", "Bill", "42-Day", cmb="Yes") | {"cash_management_bill_cmb": "Yes"},            # cash management bill: left out
         rec("2026-11-19", "Bond", "20-Year"),
     ], "meta": {"total-pages": 1}}

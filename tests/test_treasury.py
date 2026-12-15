@@ -49,11 +49,16 @@ def test_table_marks_the_highest_yield_and_next_auctions():
 def test_collector_writes_both_files(monkeypatch):
     monkeypatch.setattr(collect_treasury, "fetch_curve_csv", fake_api.treasury_curve_csv)
     monkeypatch.setattr(collect_treasury, "fetch_auctions", lambda since: fake_api.treasury_auctions_response())
+    monkeypatch.setattr(collect_treasury, "fetch_upcoming", lambda: {"data": [
+        {"auction_date": "2026-12-21", "security_type": "Bill", "security_term": "4-Week"},
+        {"auction_date": "2026-12-17", "security_type": "Note", "security_term": "2-Year"}]})
     monkeypatch.setattr(collect_treasury.time, "sleep", lambda s: None)
     assert collect_treasury.main(TODAY) == 0
     curve = pd.read_csv(config.TREASURY_CURVE_RAW_FILE)
     assert curve["date"].tolist() == ["2025-12-31", "2026-12-10", "2026-12-11"]
-    assert len(pd.read_csv(config.TREASURY_AUCTIONS_RAW_FILE)) == 8
+    auctions = pd.read_csv(config.TREASURY_AUCTIONS_RAW_FILE)
+    assert len(auctions) == 9                                          # the 2-year appears once
+    assert "2026-12-21" in auctions.loc[auctions["maturity"] == "1 Mo", "auction_date"].tolist()
 
 
 def test_collector_keeps_going_when_one_source_fails(monkeypatch):
@@ -61,5 +66,6 @@ def test_collector_keeps_going_when_one_source_fails(monkeypatch):
         raise RuntimeError("Treasury site down")
     monkeypatch.setattr(collect_treasury, "fetch_curve_csv", broken)
     monkeypatch.setattr(collect_treasury, "fetch_auctions", lambda since: fake_api.treasury_auctions_response())
+    monkeypatch.setattr(collect_treasury, "fetch_upcoming", lambda: {"data": []})
     assert collect_treasury.main(TODAY) == 1
     assert config.TREASURY_AUCTIONS_RAW_FILE.exists()

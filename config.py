@@ -230,6 +230,8 @@ TREASURY_CURVE_URL = ("https://home.treasury.gov/resource-center/data-chart-cent
                       "daily-treasury-rates.csv/{year}/all")
 TREASURY_AUCTIONS_URL = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
                          "v1/accounting/od/auctions_query")
+TREASURY_UPCOMING_URL = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
+                         "v1/accounting/od/upcoming_auctions")
 TREASURY_CURVE_RAW_FILE = RAW_DIR / "treasury_curve_raw.csv"
 TREASURY_AUCTIONS_RAW_FILE = RAW_DIR / "treasury_auctions_raw.csv"
 TREASURY_AUCTION_LOOKBACK_DAYS = 120

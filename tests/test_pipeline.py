@@ -57,6 +57,7 @@ def run_rates(monkeypatch):
 def run_treasury(monkeypatch):
     monkeypatch.setattr(collect_treasury, "fetch_curve_csv", fake_api.treasury_curve_csv)
     monkeypatch.setattr(collect_treasury, "fetch_auctions", lambda since: fake_api.treasury_auctions_response())
+    monkeypatch.setattr(collect_treasury, "fetch_upcoming", lambda: {"data": []})
     monkeypatch.setattr(collect_treasury.time, "sleep", lambda s: None)
     assert collect_treasury.main() == 0
 
