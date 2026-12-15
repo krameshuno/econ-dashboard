@@ -81,9 +81,10 @@ def _is_plain(rec: dict) -> bool:
 
 
 def _term(rec: dict) -> str:
-    """A reopened note keeps its original term ('10-Year'), while security_term shows what is
-    left ('9-Year 11-Month'); either maps to the same maturity."""
-    for field in ("original_security_term", "security_term", "security_term_week_year"):
+    """The term actually sold. Reopened bills are often sold as shorter bills (a 26-week bill
+    reopened as a 13-week bill), so security_term wins; a reopened note's remaining term
+    ('9-Year 11-Month') still maps to its standard maturity."""
+    for field in ("security_term", "security_term_week_year", "original_security_term"):
         value = str(rec.get(field) or "").strip()
         if value and value.lower() != "null":
             return value
