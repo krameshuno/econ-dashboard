@@ -57,6 +57,7 @@ SOURCES = {          # metadata key -> (step id in the workflow, plain name)
     "bea_industry": ("bea", "BEA GDP by industry"),
     "debt": ("debt", "Federal debt (Treasury, daily)"),
     "debt_gdp": ("debt", "Debt-to-GDP (quarterly)"),
+    "treasury_curve": ("treasury", "Treasury yield curve and auctions"),
 }
 
 
@@ -383,7 +384,7 @@ def build_update(before: dict, after: dict, site_status: str) -> tuple[str, str]
     la, lb = after.get("latest", {}), before.get("latest", {})
     labels = {"bls": "jobs report", "claims": "jobless claims", "rates": "interest rates",
               "bea_gdp": "GDP", "bea_industry": "GDP by industry", "valuation": "Buffett Indicator",
-              "debt": "federal debt", "debt_gdp": "debt-to-GDP"}
+              "debt": "federal debt", "debt_gdp": "debt-to-GDP", "treasury_curve": "Treasury yield table"}
     for key, label in labels.items():
         if la.get(key) and la.get(key) != lb.get(key):
             names.append(label)

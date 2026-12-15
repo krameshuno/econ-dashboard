@@ -12,6 +12,7 @@ import collect_bea
 import collect_bls
 import collect_claims
 import collect_debt
+import collect_treasury
 import collect_rates
 import collect_valuation
 import config
@@ -51,6 +52,13 @@ def run_rates(monkeypatch):
     monkeypatch.setattr(collect_rates, "fetch_series", lambda sid, start: fake_api.fred_rates_csv(sid))
     monkeypatch.setattr(collect_rates.time, "sleep", lambda s: None)
     assert collect_rates.main() == 0
+
+
+def run_treasury(monkeypatch):
+    monkeypatch.setattr(collect_treasury, "fetch_curve_csv", fake_api.treasury_curve_csv)
+    monkeypatch.setattr(collect_treasury, "fetch_auctions", lambda since: fake_api.treasury_auctions_response())
+    monkeypatch.setattr(collect_treasury.time, "sleep", lambda s: None)
+    assert collect_treasury.main() == 0
 
 
 def run_valuation(monkeypatch):
@@ -321,6 +329,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     run_rates(monkeypatch)
     run_valuation(monkeypatch)
     run_debt(monkeypatch)
+    run_treasury(monkeypatch)
     run_bea(
         monkeypatch,
         fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0}),
@@ -361,6 +370,13 @@ def test_dashboard_renders_every_tab(monkeypatch):
     assert "Fed funds target range" in labels
     assert [m.value for m in at.metric if m.label == "Fed funds target range"] == ["3.75\u20134.00%"]
     assert "Not published" in html            # missing CPI month is hatched, not filled
+
+    rates_tab = next(t for t in at.tabs if t.label == "Interest rates")
+    assert "All Treasury yields and auction dates" in [h.value for h in rates_tab.subheader]
+    tables = [d.value for d in rates_tab.dataframe]
+    ttable = next(t for t in tables if "Next auction" in t.columns)
+    assert len(ttable) == 14
+    assert ttable.loc[ttable["Highest"] == "Highest yield", "Maturity"].tolist() == ["20-year"]
 
     # Changing the quarter and the date range reruns cleanly.
     at.selectbox[0].set_value("2026Q1").run()

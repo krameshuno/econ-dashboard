@@ -122,6 +122,11 @@ jobs:
         continue-on-error: true
         run: python collect_debt.py
 
+      - name: Collect Treasury yield curve and auction calendar
+        id: treasury
+        continue-on-error: true
+        run: python collect_treasury.py
+
       - name: Collect BEA data
         id: bea
         continue-on-error: true
@@ -159,6 +164,7 @@ jobs:
             bls=${{ steps.bls.outcome }},claims=${{ steps.claims.outcome }},
             rates=${{ steps.rates.outcome }},valuation=${{ steps.valuation.outcome }},
             bea=${{ steps.bea.outcome }},debt=${{ steps.debt.outcome }},
+            treasury=${{ steps.treasury.outcome }},
             process=${{ steps.process.outcome }}
         run: python notify.py report
 
@@ -185,6 +191,7 @@ jobs:
           steps.bls.outcome == 'failure' || steps.claims.outcome == 'failure' ||
           steps.rates.outcome == 'failure' || steps.valuation.outcome == 'failure' ||
           steps.bea.outcome == 'failure' || steps.debt.outcome == 'failure' ||
+          steps.treasury.outcome == 'failure' ||
           steps.process.outcome == 'failure'
         run: |
           echo "One or more collection steps failed; see the steps above."

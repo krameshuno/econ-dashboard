@@ -171,3 +171,36 @@ def fred_debt_gdp_csv(series_id: str, start: str = "1966-01-01") -> str:
         v = total if series_id == "GFDEGDQ188S" else 0.8 * total
         lines.append(f"{d:%Y-%m-%d},{v:.3f}")
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Treasury yield curve CSV and auctions (made-up numbers)
+# ---------------------------------------------------------------------------
+TREASURY_HEADER = ("Date,\"1 Mo\",\"1.5 Month\",\"2 Mo\",\"3 Mo\",\"4 Mo\",\"6 Mo\",\"1 Yr\",\"2 Yr\",\"3 Yr\","
+                   "\"5 Yr\",\"7 Yr\",\"10 Yr\",\"20 Yr\",\"30 Yr\"")
+
+
+def treasury_curve_csv(year: int) -> str:
+    """Two days per year, newest first as the Treasury lists them; the 20-year pays the most."""
+    if year < 2026:
+        return TREASURY_HEADER + "\n12/31/2025,4.30,4.29,4.28,4.25,4.22,4.18,4.05,3.95,3.97,4.05,4.20,4.40,4.90,4.85\n"
+    return (TREASURY_HEADER + "\n"
+            "12/11/2026,4.31,4.32,4.33,4.36,4.40,4.54,4.70,4.78,4.75,4.78,4.85,4.93,5.35,5.30\n"
+            "12/10/2026,4.29,4.30,4.31,4.34,4.39,4.52,4.69,4.78,4.74,4.77,4.83,4.92,5.33,5.31\n")
+
+
+def treasury_auctions_response() -> dict:
+    def rec(when, kind, term, original="", tips="No", frn="No", cmb="No"):
+        return {"auction_date": when, "security_type": kind, "security_term": term,
+                "original_security_term": original or term, "cusip": "912797XX0",
+                "inflation_index_security": tips, "floating_rate": frn, "cash_management_bill_ind": cmb}
+    return {"data": [
+        rec("2026-12-08", "Bill", "13-Week"), rec("2026-12-15", "Bill", "13-Week"),
+        rec("2026-12-08", "Bill", "26-Week"), rec("2026-12-15", "Bill", "26-Week"),
+        rec("2026-12-09", "Note", "9-Year 11-Month", original="10-Year"),
+        rec("2026-12-10", "Bond", "29-Year 11-Month", original="30-Year"),
+        rec("2026-12-17", "Note", "2-Year"),
+        rec("2026-12-18", "Note", "5-Year", tips="Yes"),          # TIPS: left out
+        rec("2026-12-16", "Bill", "42-Day", cmb="Yes"),            # cash management bill: left out
+        rec("2026-11-19", "Bond", "20-Year"),
+    ], "meta": {"total-pages": 1}}

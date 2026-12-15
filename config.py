@@ -218,3 +218,36 @@ DEBT_CHANGE_PCT = 10
 # by law), so the card can flag comparisons that a freeze distorts.
 DEBT_LIMIT_DAYS = 30
 DEBT_LIMIT_RANGE_B = 40
+
+
+# ---------------------------------------------------------------------------
+# Treasury yield table (Interest rates tab): the Treasury's own daily par yield curve,
+# which has every maturity it publishes (14, from 1 month to 30 years, including the
+# 1.5-, 2-, and 4-month bills FRED does not carry), and the auction calendar from the
+# Fiscal Data API. Both are keyless.
+# ---------------------------------------------------------------------------
+TREASURY_CURVE_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                      "daily-treasury-rates.csv/{year}/all")
+TREASURY_AUCTIONS_URL = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
+                         "v1/accounting/od/auctions_query")
+TREASURY_CURVE_RAW_FILE = RAW_DIR / "treasury_curve_raw.csv"
+TREASURY_AUCTIONS_RAW_FILE = RAW_DIR / "treasury_auctions_raw.csv"
+TREASURY_AUCTION_LOOKBACK_DAYS = 120
+# Column in the Treasury CSV -> (maturity in years, how the Treasury sells it).
+# Bills are auctioned by weeks; the yield curve labels them by months.
+TREASURY_MATURITIES = {
+    "1 Mo": (4 / 52, "4-week bill"),
+    "1.5 Mo": (6 / 52, "6-week bill"),
+    "2 Mo": (8 / 52, "8-week bill"),
+    "3 Mo": (13 / 52, "13-week bill"),
+    "4 Mo": (17 / 52, "17-week bill"),
+    "6 Mo": (26 / 52, "26-week bill"),
+    "1 Yr": (52 / 52, "52-week bill"),
+    "2 Yr": (2, "2-year note"),
+    "3 Yr": (3, "3-year note"),
+    "5 Yr": (5, "5-year note"),
+    "7 Yr": (7, "7-year note"),
+    "10 Yr": (10, "10-year note"),
+    "20 Yr": (20, "20-year bond"),
+    "30 Yr": (30, "30-year bond"),
+}

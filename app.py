@@ -22,10 +22,11 @@ import importlib
 import config
 import d3charts as d3
 import insights
+import treasury
 
 # Streamlit Cloud reruns app.py after each push but can keep older copies of the project's
 # own modules in memory; reloading them keeps settings, charts, and rules in step with app.py.
-for _module in (config, d3, insights):
+for _module in (config, d3, insights, treasury):
     importlib.reload(_module)
 from d3charts import BLUE, GOLD, MAGENTA, ORANGE, PURPLE  # noqa: E402
 
@@ -153,11 +154,12 @@ with st.sidebar:
     st.subheader("Data status")
     for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("rates", "Interest rates"),
                           ("bea_gdp", "BEA GDP"),
-                          ("bea_industry", "BEA GDP by industry"), ("debt", "Federal debt")):
+                          ("bea_industry", "BEA GDP by industry"), ("debt", "Federal debt"),
+                          ("treasury_curve", "Treasury yield curve")):
         if source in meta:
             period = meta[source]["latest_period"]
             period = (f"week ending {period}" if source == "claims"
-                      else period if source in ("rates", "debt") else period[:7])
+                      else period if source in ("rates", "debt", "treasury_curve") else period[:7])
             st.caption(f"{label}: through {period}, updated {meta[source]['updated_at']}")
     st.download_button(
         "Download monthly data (CSV)", monthly.to_csv(index=False), "monthly.csv", "text/csv",
@@ -560,6 +562,45 @@ with tab_rates:
                 msg += (" Investors are paid more for this maturity than for the longest one, a sign the long end of "
                         "the curve is humped rather than rising steadily.")
             st.info(msg)
+
+        # Every Treasury yield, with the highest one marked and each one's next auction.
+        tcurve = load(config.TREASURY_CURVE_RAW_FILE)
+        tauctions = load(config.TREASURY_AUCTIONS_RAW_FILE)
+        if tcurve is not None or tauctions is not None:
+            ttable = treasury.build_table(tcurve, tauctions, date.today())
+            as_of = ttable.attrs.get("as_of")
+            st.subheader("All Treasury yields and auction dates")
+            top = ttable.loc[ttable["highest"]]
+            if len(top):
+                best = top.iloc[0]
+                when_txt = f" on {as_of:%b} {as_of.day}, {as_of.year}" if as_of is not None else ""
+                st.caption(f"Every maturity the Treasury publishes, from 1 month to 30 years. The highlighted row, "
+                           f"the {treasury.maturity_label(best['maturity'])} ({best['sold_as']}) at "
+                           f"{best['yield']:.2f}%, pays the highest yield{when_txt}. Bills are auctioned weekly by "
+                           "their length in weeks; notes and bonds are auctioned monthly or quarterly. \"Next "
+                           "auction\" shows only auctions the Treasury has already announced, usually a few days "
+                           "to a week ahead.")
+            view = pd.DataFrame({
+                "Maturity": [treasury.maturity_label(k) for k in ttable["maturity"]],
+                "Sold as": ttable["sold_as"],
+                "Yield (%)": ttable["yield"],
+                "Change from prior day (pts)": ttable["change"],
+                "Highest": ["Highest yield" if h else "" for h in ttable["highest"]],
+                "Last auction": [f"{d:%b} {d.day}, {d.year}" if d is not None else "" for d in ttable["last_auction"]],
+                "Next auction": [f"{d:%a, %b} {d.day}, {d.year}" if d is not None else "Not yet announced"
+                                 for d in ttable["next_auction"]],
+            })
+            highest_rows = set(ttable.index[ttable["highest"]])
+
+            def _mark(row):
+                on = row.name in highest_rows
+                return [f"background-color: {GOLD}; color: #14161C; font-weight: 600" if on else ""] * len(row)
+
+            styled = (view.style.apply(_mark, axis=1)
+                      .format({"Yield (%)": "{:.2f}", "Change from prior day (pts)": "{:+.2f}"}, na_rep="n/a"))
+            st.dataframe(styled, hide_index=True, width="stretch", key="t_treasury_table")
+            st.caption("Sources: U.S. Treasury, Daily Treasury Par Yield Curve Rates and the Fiscal Data API's "
+                       "Treasury Securities Auctions data. Yields are percent per year.")
 
         st.subheader("Federal funds rate")
         st.caption("The shaded band is the target range the Fed sets; the line is the rate banks actually pay.")

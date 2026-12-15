@@ -32,6 +32,7 @@ Treasury Fiscal Data ─┘          commits only when a new or revised period a
 | `process.py` | Cleans the raw data and computes the dashboard measures |
 | `app.py` | The Streamlit dashboard (nine tabs) |
 | `collect_valuation.py` | Pulls corporate equity market value (Fed Z.1), nominal GDP, and the S&P 500 from FRED for the Buffett Indicator |
+| `collect_treasury.py` | Pulls the Treasury's daily par yield curve (all 14 maturities, 1 month to 30 years, keyless CSV) and the bill, note, and bond auction calendar from the Fiscal Data API (keyless), for the yield table on the Interest rates tab |
 | `collect_debt.py` | Pulls total federal debt for every business day since 1993 from the Treasury's Debt to the Penny (keyless), and the official debt-to-GDP ratios from FRED |
 | `notify.py` | Compares the data before and after each run and sends the run-report and dashboard-updated emails |
 | `insights.py` | Rules that turn the data into the Insights tab's verdicts (broad or narrow GDP growth, hiring, layoffs, real wages, yield curve) |
@@ -53,6 +54,7 @@ Treasury Fiscal Data ─┘          commits only when a new or revised period a
 | Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
 | Sector hiring | Manufacturing, construction, retail trade, financial activities, education and health, leisure and hospitality | BLS |
 | GDP | Real GDP growth, and the contribution of each of 22 industry groups | BEA |
+| Treasury yield table | Daily par yield curve rates for 1, 1.5, 2, 3, 4, and 6 months and 1, 2, 3, 5, 7, 10, 20, and 30 years; last and next announced auction for each maturity (TIPS, floating rate notes, and cash management bills left out) | U.S. Treasury, Daily Treasury Par Yield Curve Rates and Fiscal Data API (auctions_query) |
 | Federal debt | Total public debt outstanding, debt held by the public, and intragovernmental holdings (daily); total debt as a percent of GDP (GFDEGDQ188S) and debt held by the public as a percent of GDP (FYGFGDQ188S), quarterly | U.S. Treasury, Fiscal Data API; Office of Management and Budget and Federal Reserve Bank of St. Louis, via FRED |
 
 ## Charts
