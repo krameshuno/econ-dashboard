@@ -43,9 +43,7 @@ def test_table_marks_the_highest_yield_and_next_auctions():
     assert table.loc["3 Mo", "last_auction"] == date(2026, 12, 8)
     assert table.loc["2 Yr", "next_auction"] == date(2026, 12, 17)
     assert not table.loc["2 Yr", "next_estimated"]
-    # Not announced: estimated from the regular schedule (monthly, same weekday as last time).
-    assert table.loc["20 Yr", "next_auction"] == date(2026, 12, 17) and table.loc["20 Yr", "next_estimated"]
-    assert table.loc["10 Yr", "next_auction"] == date(2027, 1, 6)     # Dec 9 + 1 month -> Wed Jan 6
+    assert table.loc["20 Yr", "next_auction"] is None                 # not announced: no guess
     assert table.loc["7 Yr", "next_auction"] is None                  # no auction on file at all
     assert table.loc["1 Yr", "schedule"] == "Every 4 weeks" and table.loc["3 Mo", "schedule"] == "Weekly"
 
@@ -57,6 +55,9 @@ def test_weekly_bill_estimate_steps_past_today():
 def test_collector_writes_both_files(monkeypatch):
     monkeypatch.setattr(collect_treasury, "fetch_curve_csv", fake_api.treasury_curve_csv)
     monkeypatch.setattr(collect_treasury, "fetch_auctions", lambda since: fake_api.treasury_auctions_response())
+    monkeypatch.setattr(collect_treasury, "fetch_announced", lambda: treasury.from_treasurydirect([
+        {"auctionDate": "2026-12-22T00:00:00", "securityType": "Note", "securityTerm": "7-Year", "tips": "No"},
+        {"auctionDate": "2026-12-18T00:00:00", "securityType": "TIPS", "securityTerm": "5-Year", "tips": "Yes"}]))
     monkeypatch.setattr(collect_treasury, "fetch_upcoming", lambda: {"data": [
         {"auction_date": "2026-12-21", "security_type": "Bill", "security_term": "4-Week"},
         {"auction_date": "2026-12-17", "security_type": "Note", "security_term": "2-Year"}]})
@@ -65,7 +66,8 @@ def test_collector_writes_both_files(monkeypatch):
     curve = pd.read_csv(config.TREASURY_CURVE_RAW_FILE)
     assert curve["date"].tolist() == ["2025-12-31", "2026-12-10", "2026-12-11"]
     auctions = pd.read_csv(config.TREASURY_AUCTIONS_RAW_FILE)
-    assert len(auctions) == 9                                          # the 2-year appears once
+    assert len(auctions) == 10                                         # the 2-year appears once; TIPS left out
+    assert "2026-12-22" in auctions.loc[auctions["maturity"] == "7 Yr", "auction_date"].tolist()
     assert "2026-12-21" in auctions.loc[auctions["maturity"] == "1 Mo", "auction_date"].tolist()
 
 
@@ -75,5 +77,6 @@ def test_collector_keeps_going_when_one_source_fails(monkeypatch):
     monkeypatch.setattr(collect_treasury, "fetch_curve_csv", broken)
     monkeypatch.setattr(collect_treasury, "fetch_auctions", lambda since: fake_api.treasury_auctions_response())
     monkeypatch.setattr(collect_treasury, "fetch_upcoming", lambda: {"data": []})
+    monkeypatch.setattr(collect_treasury, "fetch_announced", lambda: {"data": []})
     assert collect_treasury.main(TODAY) == 1
     assert config.TREASURY_AUCTIONS_RAW_FILE.exists()

@@ -80,6 +80,18 @@ def _is_plain(rec: dict) -> bool:
     return not any(tag in kind for tag in ("TIPS", "FRN", "CMB", "CASH MANAGEMENT"))
 
 
+def from_treasurydirect(records: list) -> dict:
+    """TreasuryDirect's camelCase records -> the Fiscal Data field names parse_auctions reads."""
+    out = []
+    for r in records or []:
+        out.append({"auction_date": str(r.get("auctionDate") or "")[:10] or None,
+                    "security_type": r.get("securityType", ""), "type": r.get("type", ""),
+                    "security_term": r.get("securityTerm", ""), "cusip": r.get("cusip", ""),
+                    "inflation_index_security": r.get("tips", ""), "floating_rate": r.get("floatingRate", ""),
+                    "cash_management_bill_cmb": r.get("cashManagementBillCMB", "")})
+    return {"data": out}
+
+
 def _term(rec: dict) -> str:
     """The term actually sold. Reopened bills are often sold as shorter bills (a 26-week bill
     reopened as a 13-week bill), so security_term wins; a reopened note's remaining term
@@ -164,9 +176,6 @@ def build_table(curve: pd.DataFrame | None, auctions: pd.DataFrame | None, today
             ahead = mine[mine >= today]
             last_auction = past.max() if len(past) else None
             next_auction = ahead.min() if len(ahead) else None
-        if next_auction is None and last_auction is not None:
-            next_auction = estimate_next(last_auction, config.TREASURY_CADENCE[key], today)
-            estimated = True
         unit, n = config.TREASURY_CADENCE[key]
         schedule = ("Weekly" if (unit, n) == ("weeks", 1) else f"Every {n} weeks" if unit == "weeks" else "Monthly")
         rows.append({"maturity": key, "sold_as": sold_as, "yield": y,

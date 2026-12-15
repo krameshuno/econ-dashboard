@@ -32,7 +32,7 @@ Treasury Fiscal Data ─┘          commits only when a new or revised period a
 | `process.py` | Cleans the raw data and computes the dashboard measures |
 | `app.py` | The Streamlit dashboard (nine tabs) |
 | `collect_valuation.py` | Pulls corporate equity market value (Fed Z.1), nominal GDP, and the S&P 500 from FRED for the Buffett Indicator |
-| `collect_treasury.py` | Pulls the Treasury's daily par yield curve (all 14 maturities, 1 month to 30 years, keyless CSV) and the bill, note, and bond auction calendar from the Fiscal Data API (keyless), for the yield table on the Interest rates tab |
+| `collect_treasury.py` | Pulls the Treasury's daily par yield curve (all 14 maturities, 1 month to 30 years, keyless CSV) and the bill, note, and bond auction calendar from the Fiscal Data API and TreasuryDirect's announced auctions (both keyless), for the yield table on the Interest rates tab |
 | `collect_debt.py` | Pulls total federal debt for every business day since 1993 from the Treasury's Debt to the Penny (keyless), and the official debt-to-GDP ratios from FRED |
 | `notify.py` | Compares the data before and after each run and sends the run-report and dashboard-updated emails |
 | `insights.py` | Rules that turn the data into the Insights tab's verdicts (broad or narrow GDP growth, hiring, layoffs, real wages, yield curve) |

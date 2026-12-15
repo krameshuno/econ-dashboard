@@ -49,6 +49,12 @@ def fetch_auctions(since: str) -> dict:
     return {"data": data}
 
 
+def fetch_announced() -> dict:
+    """Auctions TreasuryDirect has announced and not yet held (exact dates)."""
+    resp = request_with_retry("GET", config.TREASURY_ANNOUNCED_URL, params={"format": "json"}, headers=HEADERS)
+    return treasury.from_treasurydirect(resp.json())
+
+
 def fetch_upcoming() -> dict:
     """Auctions the Treasury has announced but not yet held."""
     params = {"page[size]": 1000}
@@ -78,6 +84,12 @@ def collect_auctions(today: date) -> bool:
     since = (today - timedelta(days=config.TREASURY_AUCTION_LOOKBACK_DAYS)).isoformat()
     skipped: dict = {}
     frames = [treasury.parse_auctions(fetch_auctions(since), skipped)]
+    try:
+        announced = fetch_announced()
+        frames.append(treasury.parse_auctions(announced, skipped))
+        print(f"Announced auctions from TreasuryDirect: {len(announced['data'])}")
+    except Exception as err:
+        print(f"Warning: TreasuryDirect announced auctions unavailable: {err}")
     try:
         upcoming = fetch_upcoming()
         frames.append(treasury.parse_auctions(upcoming, skipped))

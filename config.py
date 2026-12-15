@@ -232,6 +232,7 @@ TREASURY_AUCTIONS_URL = ("https://api.fiscaldata.treasury.gov/services/api/fisca
                          "v1/accounting/od/auctions_query")
 TREASURY_UPCOMING_URL = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
                          "v1/accounting/od/upcoming_auctions")
+TREASURY_ANNOUNCED_URL = "https://www.treasurydirect.gov/TA_WS/securities/announced"
 TREASURY_CURVE_RAW_FILE = RAW_DIR / "treasury_curve_raw.csv"
 TREASURY_AUCTIONS_RAW_FILE = RAW_DIR / "treasury_auctions_raw.csv"
 TREASURY_AUCTION_LOOKBACK_DAYS = 120

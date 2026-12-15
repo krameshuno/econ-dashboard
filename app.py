@@ -577,9 +577,9 @@ with tab_rates:
                 st.caption(f"Every maturity the Treasury publishes, from 1 month to 30 years. The highlighted row, "
                            f"the {treasury.maturity_label(best['maturity'])} ({best['sold_as']}) at "
                            f"{best['yield']:.2f}%, pays the highest yield{when_txt}. Bills are sold by their length "
-                           "in weeks. Next auction dates the Treasury has announced show as dates; the rest are "
-                           "estimated from each security's regular schedule and marked \"estimated\" (holidays "
-                           "can move an auction by a few days).")
+                           "in weeks. Next auction shows only dates the Treasury has officially announced "
+                           "(TreasuryDirect), usually a few days to a week ahead; a maturity with no announced "
+                           "auction yet shows \"Not yet announced\".")
             view = pd.DataFrame({
                 "Maturity": [treasury.maturity_label(k) for k in ttable["maturity"]],
                 "Sold as": ttable["sold_as"],
@@ -587,8 +587,7 @@ with tab_rates:
                 "Change from prior day (pts)": ttable["change"],
                 "Highest": ["Highest yield" if h else "" for h in ttable["highest"]],
                 "Auctioned": ttable["schedule"],
-                "Next auction": [(f"{d:%a, %b} {d.day}, {d.year}" + (" (estimated)" if est else ""))
-                                 if d is not None else "Not on file"
+                "Next auction": [f"{d:%a, %b} {d.day}, {d.year}" if d is not None else "Not yet announced"
                                  for d, est in zip(ttable["next_auction"], ttable["next_estimated"])],
             })
             highest_rows = set(ttable.index[ttable["highest"]])
@@ -601,7 +600,7 @@ with tab_rates:
                       .format({"Yield (%)": "{:.2f}", "Change from prior day (pts)": "{:+.2f}"}, na_rep="n/a"))
             st.dataframe(styled, hide_index=True, width="stretch", key="t_treasury_table")
             st.caption("Sources: U.S. Treasury, Daily Treasury Par Yield Curve Rates and the Fiscal Data API's "
-                       "Treasury Securities Auctions data. Yields are percent per year.")
+                       "Treasury Securities Auctions data, and TreasuryDirect's announced auctions. Yields are percent per year.")
 
         st.subheader("Federal funds rate")
         st.caption("The shaded band is the target range the Fed sets; the line is the rate banks actually pay.")
