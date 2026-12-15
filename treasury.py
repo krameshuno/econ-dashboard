@@ -81,14 +81,23 @@ def _is_plain(rec: dict) -> bool:
 
 
 def from_treasurydirect(records: list) -> dict:
-    """TreasuryDirect's camelCase records -> the Fiscal Data field names parse_auctions reads."""
+    """TreasuryDirect's records -> the Fiscal Data field names parse_auctions reads.
+    Field names are matched without regard to case or underscores."""
+    def get(r, *names):
+        norm = {k.lower().replace("_", ""): v for k, v in r.items()}
+        for n in names:
+            v = norm.get(n.lower().replace("_", ""))
+            if v not in (None, ""):
+                return v
+        return ""
     out = []
     for r in records or []:
-        out.append({"auction_date": str(r.get("auctionDate") or "")[:10] or None,
-                    "security_type": r.get("securityType", ""), "type": r.get("type", ""),
-                    "security_term": r.get("securityTerm", ""), "cusip": r.get("cusip", ""),
-                    "inflation_index_security": r.get("tips", ""), "floating_rate": r.get("floatingRate", ""),
-                    "cash_management_bill_cmb": r.get("cashManagementBillCMB", "")})
+        out.append({"auction_date": str(get(r, "auctionDate", "auction_date"))[:10] or None,
+                    "security_type": get(r, "securityType"), "type": get(r, "type"),
+                    "security_term": get(r, "securityTerm"), "cusip": get(r, "cusip"),
+                    "inflation_index_security": get(r, "tips", "inflationIndexSecurity"),
+                    "floating_rate": get(r, "floatingRate"),
+                    "cash_management_bill_cmb": get(r, "cashManagementBillCMB", "cmb")})
     return {"data": out}
 
 

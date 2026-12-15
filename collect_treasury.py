@@ -52,7 +52,10 @@ def fetch_auctions(since: str) -> dict:
 def fetch_announced() -> dict:
     """Auctions TreasuryDirect has announced and not yet held (exact dates)."""
     resp = request_with_retry("GET", config.TREASURY_ANNOUNCED_URL, params={"format": "json"}, headers=HEADERS)
-    return treasury.from_treasurydirect(resp.json())
+    raw = resp.json()
+    if raw:
+        print(f"  TreasuryDirect date fields: {[k for k in raw[0] if 'date' in k.lower()]}")
+    return treasury.from_treasurydirect(raw)
 
 
 def fetch_upcoming() -> dict:
@@ -90,7 +93,6 @@ def collect_auctions(today: date) -> bool:
         dates = sorted(r["auction_date"] for r in announced["data"] if r.get("auction_date"))
         print(f"Announced auctions from TreasuryDirect: {len(announced['data'])}, "
               f"auction dates {dates[0] if dates else '-'} to {dates[-1] if dates else '-'}")
-        print(f"  sample: {announced['data'][:2]}")
     except Exception as err:
         print(f"Warning: TreasuryDirect announced auctions unavailable: {err}")
     try:
