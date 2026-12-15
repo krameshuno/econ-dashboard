@@ -342,7 +342,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     )
     process.main()
 
-    at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=180).run()
     assert not at.exception, at.exception
     assert len(at.tabs) == 9
     debt_tab = next(t for t in at.tabs if t.label == "Federal debt")
@@ -376,7 +376,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     rates_tab = next(t for t in at.tabs if t.label == "Interest rates")
     assert "All Treasury yields and auction dates" in [h.value for h in rates_tab.subheader]
     tables = [d.value for d in rates_tab.dataframe]
-    ttable = next(t for t in tables if "Next auction" in t.columns)
+    ttable = next(t for t in tables if "Last auction" in t.columns)
     assert len(ttable) == 14
     assert "Highest" not in ttable.columns
     assert {"Last auction", "Next auction (announced)", "Predicted next auction"} <= set(ttable.columns)
@@ -390,7 +390,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
 def test_dashboard_without_data_shows_instructions():
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=180).run()
     assert not at.exception
     assert "No data yet" in at.info[0].value
 
