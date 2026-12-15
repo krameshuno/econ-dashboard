@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import io
 import re
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 
@@ -118,6 +118,27 @@ def parse_auctions(payload: dict, skipped: dict | None = None) -> pd.DataFrame:
     return df.drop_duplicates().sort_values(["auction_date", "maturity"]).reset_index(drop=True)
 
 
+def estimate_next(last: date, cadence: tuple[str, int], today: date) -> date:
+    """The next regular auction on or after today, stepping from the last one on file.
+    Weekly and every-4-weeks bills keep their weekday; monthly notes and bonds land on the
+    same weekday nearest the same day of the month."""
+    unit, n = cadence
+    if unit == "weeks":
+        step = timedelta(weeks=n)
+        nxt = last + step
+        while nxt < today:
+            nxt += step
+        return nxt
+    months = 1
+    while True:
+        target = (pd.Timestamp(last) + pd.DateOffset(months=months * n)).date()
+        shift = (last.weekday() - target.weekday() + 3) % 7 - 3      # nearest same weekday, -3..+3 days
+        nxt = target + timedelta(days=shift)
+        if nxt >= today:
+            return nxt
+        months += 1
+
+
 def build_table(curve: pd.DataFrame | None, auctions: pd.DataFrame | None, today: date) -> pd.DataFrame:
     """One row per maturity: latest yield, change from the day before, last and next auction."""
     rows = []
@@ -135,15 +156,22 @@ def build_table(curve: pd.DataFrame | None, auctions: pd.DataFrame | None, today
         y = latest[key] if latest is not None else float("nan")
         p = prev[key] if prev is not None else float("nan")
         last_auction = next_auction = None
+        estimated = False
         if a is not None:
             mine = a.loc[a["maturity"] == key, "auction_date"]
             past = mine[mine < today]
             ahead = mine[mine >= today]
             last_auction = past.max() if len(past) else None
             next_auction = ahead.min() if len(ahead) else None
+        if next_auction is None and last_auction is not None:
+            next_auction = estimate_next(last_auction, config.TREASURY_CADENCE[key], today)
+            estimated = True
+        unit, n = config.TREASURY_CADENCE[key]
+        schedule = ("Weekly" if (unit, n) == ("weeks", 1) else f"Every {n} weeks" if unit == "weeks" else "Monthly")
         rows.append({"maturity": key, "sold_as": sold_as, "yield": y,
                      "change": (y - p) if pd.notna(y) and pd.notna(p) else float("nan"),
-                     "last_auction": last_auction, "next_auction": next_auction})
+                     "schedule": schedule, "last_auction": last_auction, "next_auction": next_auction,
+                     "next_estimated": estimated})
     table = pd.DataFrame(rows)
     table["highest"] = False
     if table["yield"].notna().any():

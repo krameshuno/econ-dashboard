@@ -253,3 +253,11 @@ TREASURY_MATURITIES = {
     "20 Yr": (20, "20-year bond"),
     "30 Yr": (30, "30-year bond"),
 }
+# How often each maturity is auctioned: ("weeks", n) every n weeks, ("months", 1) monthly.
+# Used to estimate the next auction when the Treasury has not announced it yet.
+TREASURY_CADENCE = {
+    "1 Mo": ("weeks", 1), "1.5 Mo": ("weeks", 1), "2 Mo": ("weeks", 1), "3 Mo": ("weeks", 1),
+    "4 Mo": ("weeks", 1), "6 Mo": ("weeks", 1), "1 Yr": ("weeks", 4),
+    "2 Yr": ("months", 1), "3 Yr": ("months", 1), "5 Yr": ("months", 1), "7 Yr": ("months", 1),
+    "10 Yr": ("months", 1), "20 Yr": ("months", 1), "30 Yr": ("months", 1),
+}

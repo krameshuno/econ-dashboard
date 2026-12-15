@@ -42,8 +42,16 @@ def test_table_marks_the_highest_yield_and_next_auctions():
     assert table.loc["3 Mo", "next_auction"] == date(2026, 12, 15)    # today's auction counts as next
     assert table.loc["3 Mo", "last_auction"] == date(2026, 12, 8)
     assert table.loc["2 Yr", "next_auction"] == date(2026, 12, 17)
-    assert table.loc["20 Yr", "next_auction"] is None                 # not yet announced
-    assert table.loc["7 Yr", "last_auction"] is None
+    assert not table.loc["2 Yr", "next_estimated"]
+    # Not announced: estimated from the regular schedule (monthly, same weekday as last time).
+    assert table.loc["20 Yr", "next_auction"] == date(2026, 12, 17) and table.loc["20 Yr", "next_estimated"]
+    assert table.loc["10 Yr", "next_auction"] == date(2027, 1, 6)     # Dec 9 + 1 month -> Wed Jan 6
+    assert table.loc["7 Yr", "next_auction"] is None                  # no auction on file at all
+    assert table.loc["1 Yr", "schedule"] == "Every 4 weeks" and table.loc["3 Mo", "schedule"] == "Weekly"
+
+
+def test_weekly_bill_estimate_steps_past_today():
+    assert treasury.estimate_next(date(2026, 10, 22), ("weeks", 1), TODAY) == date(2026, 12, 17)
 
 
 def test_collector_writes_both_files(monkeypatch):

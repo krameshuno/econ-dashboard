@@ -576,19 +576,20 @@ with tab_rates:
                 when_txt = f" on {as_of:%b} {as_of.day}, {as_of.year}" if as_of is not None else ""
                 st.caption(f"Every maturity the Treasury publishes, from 1 month to 30 years. The highlighted row, "
                            f"the {treasury.maturity_label(best['maturity'])} ({best['sold_as']}) at "
-                           f"{best['yield']:.2f}%, pays the highest yield{when_txt}. Bills are auctioned weekly by "
-                           "their length in weeks; notes and bonds are auctioned monthly or quarterly. \"Next "
-                           "auction\" shows only auctions the Treasury has already announced, usually a few days "
-                           "to a week ahead.")
+                           f"{best['yield']:.2f}%, pays the highest yield{when_txt}. Bills are sold by their length "
+                           "in weeks. Next auction dates the Treasury has announced show as dates; the rest are "
+                           "estimated from each security's regular schedule and marked \"estimated\" (holidays "
+                           "can move an auction by a few days).")
             view = pd.DataFrame({
                 "Maturity": [treasury.maturity_label(k) for k in ttable["maturity"]],
                 "Sold as": ttable["sold_as"],
                 "Yield (%)": ttable["yield"],
                 "Change from prior day (pts)": ttable["change"],
                 "Highest": ["Highest yield" if h else "" for h in ttable["highest"]],
-                "Last auction": [f"{d:%b} {d.day}, {d.year}" if d is not None else "" for d in ttable["last_auction"]],
-                "Next auction": [f"{d:%a, %b} {d.day}, {d.year}" if d is not None else "Not yet announced"
-                                 for d in ttable["next_auction"]],
+                "Auctioned": ttable["schedule"],
+                "Next auction": [(f"{d:%a, %b} {d.day}, {d.year}" + (" (estimated)" if est else ""))
+                                 if d is not None else "Not on file"
+                                 for d, est in zip(ttable["next_auction"], ttable["next_estimated"])],
             })
             highest_rows = set(ttable.index[ttable["highest"]])
 
