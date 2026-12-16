@@ -25,7 +25,7 @@
   },
   "rates": {
     "latest_period": "2026-12-14",
-    "updated_at": "2026-12-15 23:07 UTC"
+    "updated_at": "2026-12-16 14:17 UTC"
   },
   "treasury_curve": {
     "latest_period": "2026-12-15",
@@ -33,6 +33,6 @@
   },
   "valuation": {
     "latest_period": "2026-07-01",
-    "updated_at": "2026-12-15 23:08 UTC"
+    "updated_at": "2026-12-16 14:18 UTC"
   }
 }
