@@ -139,6 +139,15 @@ jobs:
         continue-on-error: true
         run: python process.py
 
+      # A history of every run, each newly released value, and every later revision.
+      - name: Save the history to Firebase
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install -q firebase-admin
+          python store.py
+
       - name: Commit and push if data changed
         id: commit
         run: |
@@ -155,6 +164,14 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Rebuild and publish the fast page
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run build_site.yml && echo "Fast page rebuild started."
 
       - name: Email the run report
         if: always()

@@ -1,0 +1,54 @@
+name: Build and publish the fast page
+
+# Rebuilds docs/index.html from the data and publishes it on Firebase Hosting. The update
+# workflow starts this after every run that commits new data; pushes that change the
+# dashboard code start it too.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app.py", "build_site.py", "d3charts.py", "insights.py", "config.py", "treasury.py", "firebase.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt markdown
+
+      - name: Build the page
+        run: python build_site.py
+
+      - name: Commit the page if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --staged --quiet; then echo "Page unchanged."; exit 0; fi
+          git commit -m "Rebuild fast page"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+      - name: Publish on Firebase Hosting
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "No Firebase key yet; skipping."; exit 0; fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@13 deploy --only hosting --project "${{ vars.FIREBASE_PROJECT || 'econ-dashboard-8320' }}" --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
