@@ -12,8 +12,8 @@
     "updated_at": "2026-12-10 14:15 UTC"
   },
   "claims": {
-    "latest_period": "2026-12-05",
-    "updated_at": "2026-12-10 14:15 UTC"
+    "latest_period": "2026-12-12",
+    "updated_at": "2026-12-17 14:15 UTC"
   },
   "debt": {
     "latest_period": "2026-12-15",
@@ -25,7 +25,7 @@
   },
   "rates": {
     "latest_period": "2026-12-15",
-    "updated_at": "2026-12-16 23:07 UTC"
+    "updated_at": "2026-12-17 14:17 UTC"
   },
   "treasury_curve": {
     "latest_period": "2026-12-16",
@@ -33,6 +33,6 @@
   },
   "valuation": {
     "latest_period": "2026-07-01",
-    "updated_at": "2026-12-16 14:18 UTC"
+    "updated_at": "2026-12-17 14:18 UTC"
   }
 }
