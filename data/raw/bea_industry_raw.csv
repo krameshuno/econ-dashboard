@@ -2177,3 +2177,102 @@ quarter,industry_code,industry_description,contribution
 2026Q2,PROF,Professional and business services,0.25
 2026Q2,PSERV,Private services-producing industries<sup>2</sup>,1.85
 2026Q2,PVT,Private industries,2.22
+2026Q3,11,"Agriculture, forestry, fishing, and hunting",-0.02
+2026Q3,111CA,Farms,0
+2026Q3,113FF,"Forestry, fishing, and related activities",-0.01
+2026Q3,21,Mining,0.32
+2026Q3,211,Oil and gas extraction,0.3
+2026Q3,212,"Mining, except oil and gas",0.01
+2026Q3,213,Support activities for mining,0
+2026Q3,22,Utilities,0.2
+2026Q3,23,Construction,0.26
+2026Q3,311FT,Food and beverage and tobacco products,0.38
+2026Q3,313TT,Textile mills and textile product mills,0
+2026Q3,315AL,Apparel and leather and allied products,0
+2026Q3,31G,Manufacturing,0.95
+2026Q3,31ND,Nondurable goods,0.3
+2026Q3,321,Wood products,0.02
+2026Q3,322,Paper products,-0.02
+2026Q3,323,Printing and related support activities,0.01
+2026Q3,324,Petroleum and coal products,-0.25
+2026Q3,325,Chemical products,0.17
+2026Q3,326,Plastics and rubber products,0.01
+2026Q3,327,Nonmetallic mineral products,0.01
+2026Q3,331,Primary metals,0.05
+2026Q3,332,Fabricated metal products,0.07
+2026Q3,333,Machinery,0.09
+2026Q3,334,Computer and electronic products,0.05
+2026Q3,335,"Electrical equipment, appliances, and components",0.02
+2026Q3,3361MV,"Motor vehicles, bodies and trailers, and parts",0.19
+2026Q3,3364OT,Other transportation equipment,0.1
+2026Q3,337,Furniture and related products,0.01
+2026Q3,339,Miscellaneous manufacturing,0.06
+2026Q3,33DG,Durable goods,0.65
+2026Q3,42,Wholesale trade,-0.33
+2026Q3,441,Motor vehicle and parts dealers,-0.1
+2026Q3,445,Food and beverage stores,0.06
+2026Q3,44RT,Retail trade,0.04
+2026Q3,452,General merchandise stores,0.01
+2026Q3,481,Air transportation,0.08
+2026Q3,482,Rail transportation,0.02
+2026Q3,483,Water transportation,-0.02
+2026Q3,484,Truck transportation,0.04
+2026Q3,485,Transit and ground passenger transportation,0.04
+2026Q3,486,Pipeline transportation,0.03
+2026Q3,487OS,Other transportation and support activities,-0.04
+2026Q3,48TW,Transportation and warehousing,0.22
+2026Q3,493,Warehousing and storage,0.08
+2026Q3,4A0,Other retail,0.08
+2026Q3,51,Information,0.75
+2026Q3,511,"Publishing industries, except internet (includes software)",0.33
+2026Q3,512,Motion picture and sound recording industries,0.05
+2026Q3,513,Broadcasting and telecommunications,-0.03
+2026Q3,514,"Data processing, internet publishing, and other information services",0.39
+2026Q3,52,Finance and insurance,0.15
+2026Q3,521CI,"Federal Reserve banks, credit intermediation, and related activities",0.04
+2026Q3,523,"Securities, commodity contracts, and investments",0.1
+2026Q3,524,Insurance carriers and related activities,-0.07
+2026Q3,525,"Funds, trusts, and other financial vehicles",0.07
+2026Q3,53,Real estate and rental and leasing,0.35
+2026Q3,531,Real estate,0.25
+2026Q3,532RL,Rental and leasing services and lessors of intangible assets,0.1
+2026Q3,54,"Professional, scientific, and technical services",0.46
+2026Q3,5411,Legal services,0.05
+2026Q3,5412OP,"Miscellaneous professional, scientific, and technical services",0.23
+2026Q3,5415,Computer systems design and related services,0.17
+2026Q3,55,Management of companies and enterprises,0.11
+2026Q3,56,Administrative and waste management services,0.14
+2026Q3,561,Administrative and support services,0.14
+2026Q3,562,Waste management and remediation services,0.01
+2026Q3,6,"Educational services, health care, and social assistance",0.33
+2026Q3,61,Educational services,0
+2026Q3,62,Health care and social assistance,0.33
+2026Q3,621,Ambulatory health care services,0.18
+2026Q3,622,Hospitals,0.11
+2026Q3,623,Nursing and residential care facilities,0.03
+2026Q3,624,Social assistance,0.01
+2026Q3,7,"Arts, entertainment, recreation, accommodation, and food services",0.28
+2026Q3,71,"Arts, entertainment, and recreation",0.15
+2026Q3,711AS,"Performing arts, spectator sports, museums, and related activities",0.13
+2026Q3,713,"Amusements, gambling, and recreation industries",0.02
+2026Q3,72,Accommodation and food services,0.13
+2026Q3,721,Accommodation,0.03
+2026Q3,722,Food services and drinking places,0.1
+2026Q3,81,"Other services, except government",0.01
+2026Q3,FIRE,"Finance, insurance, real estate, rental, and leasing",0.5
+2026Q3,G,Government,0.09
+2026Q3,GDP,Gross domestic product,4.3
+2026Q3,GF,Federal,0.02
+2026Q3,GFE,Government enterprises,-0.03
+2026Q3,GFG,General government,0.05
+2026Q3,GFGD,National defense,0.02
+2026Q3,GFGN,Nondefense,0.03
+2026Q3,GSL,State and local,0.07
+2026Q3,GSLE,Government enterprises,0.05
+2026Q3,GSLG,General government,0.02
+2026Q3,HS,Housing,0.21
+2026Q3,ORE,Other real estate,0.04
+2026Q3,PGOOD,Private goods-producing industries<sup>1</sup>,1.52
+2026Q3,PROF,Professional and business services,0.71
+2026Q3,PSERV,Private services-producing industries<sup>2</sup>,2.7
+2026Q3,PVT,Private industries,4.22

@@ -483,3 +483,25 @@ quarter,industry_code,industry,contribution
 2026Q2,31ND,Nondurable goods mfg.,-0.18
 2026Q2,44RT,Retail trade,-0.27
 2026Q2,48TW,Transportation,-0.37
+2026Q3,51,Information,0.75
+2026Q3,33DG,Durable goods mfg.,0.65
+2026Q3,54,Professional services,0.46
+2026Q3,53,Real estate,0.35
+2026Q3,62,Health care,0.33
+2026Q3,21,Mining,0.32
+2026Q3,31ND,Nondurable goods mfg.,0.3
+2026Q3,23,Construction,0.26
+2026Q3,48TW,Transportation,0.22
+2026Q3,22,Utilities,0.2
+2026Q3,52,Finance and insurance,0.15
+2026Q3,71,Arts and recreation,0.15
+2026Q3,56,Administrative services,0.14
+2026Q3,72,Accommodation and food,0.13
+2026Q3,55,Management of companies,0.11
+2026Q3,GSL,State and local government,0.07
+2026Q3,44RT,Retail trade,0.04
+2026Q3,GF,Federal government,0.02
+2026Q3,81,Other services,0.01
+2026Q3,61,Educational services,0
+2026Q3,11,Agriculture,-0.02
+2026Q3,42,Wholesale trade,-0.33

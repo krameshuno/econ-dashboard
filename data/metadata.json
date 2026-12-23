@@ -4,8 +4,8 @@
     "updated_at": "2026-12-05 22:18 UTC"
   },
   "bea_industry": {
-    "latest_period": "2026Q2",
-    "updated_at": "2026-12-05 22:18 UTC"
+    "latest_period": "2026Q3",
+    "updated_at": "2026-12-23 14:16 UTC"
   },
   "bls": {
     "latest_period": "2026-11-01",
@@ -21,11 +21,11 @@
   },
   "debt_gdp": {
     "latest_period": "2026-07-01",
-    "updated_at": "2026-12-17 21:18 UTC"
+    "updated_at": "2026-12-23 14:16 UTC"
   },
   "rates": {
     "latest_period": "2026-12-21",
-    "updated_at": "2026-12-23 13:15 UTC"
+    "updated_at": "2026-12-23 14:15 UTC"
   },
   "treasury_curve": {
     "latest_period": "2026-12-22",
@@ -33,6 +33,6 @@
   },
   "valuation": {
     "latest_period": "2026-07-01",
-    "updated_at": "2026-12-23 04:16 UTC"
+    "updated_at": "2026-12-23 14:16 UTC"
   }
 }
