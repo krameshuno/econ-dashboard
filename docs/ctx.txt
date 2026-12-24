@@ -362,3 +362,29 @@ date,quarter,equities_t,gdp_t,buffett_pct,trend_pct,vs_trend_pct,trend_sd
 2026-01-01,2026Q1,70.269,31.906,220.236,148.367,48.44,1.204
 2026-04-01,2026Q2,84.322,32.563,258.95,149.026,73.761,1.684
 2026-07-01,2026Q3,84.182,33.068,254.572,149.688,70.068,1.618
+
+
+GDP growth and inflation by presidential term (each four-year term is its own row; precomputed: overall_growth_pct is real GDP growth over the whole term, annualized_growth_pct per year; inflation_* is CPI inflation; growth_type is broad, mixed or narrow, not available before 1998). Describe these neutrally: presidents do not control the economy alone:
+president,term,first_quarter,last_quarter,overall_growth_pct,annualized_growth_pct,growth_type,industries_growing,type_basis,inflation_overall_pct,inflation_annualized_pct
+Harry S. Truman,2nd term,1949Q1,1952Q4,24.06,5.54,Not available,,none,10.95,2.63
+Dwight D. Eisenhower,1st term,1953Q1,1956Q4,12.26,2.93,Not available,,none,3.87,0.95
+Dwight D. Eisenhower,2nd term,1957Q1,1960Q4,8.7,2.11,Not available,,none,7.84,1.91
+John F. Kennedy,Term (to Nov 1963),1961Q1,1963Q4,16.71,5.29,Not available,,none,3.15,1.1
+Lyndon B. Johnson,Rest of Kennedy term,1964Q1,1964Q4,5.16,5.16,Not available,,none,1.62,1.39
+Lyndon B. Johnson,Full term,1965Q1,1968Q4,22.15,5.13,Not available,,none,14.13,3.36
+Richard Nixon,1st term,1969Q1,1972Q4,13.65,3.25,Not available,,none,19.61,4.58
+Richard Nixon,2nd term (to Aug 1974),1973Q1,1974Q2,3.37,2.24,Not available,,none,15.46,10.06
+Gerald Ford,Rest of Nixon term,1974Q3,1976Q4,5.55,2.19,Not available,,none,19.07,7.23
+Jimmy Carter,Term,1977Q1,1980Q4,13.4,3.19,Not available,,none,48.55,10.4
+Ronald Reagan,1st term,1981Q1,1984Q4,13.73,3.27,Not available,,none,21.22,4.93
+Ronald Reagan,2nd term,1985Q1,1988Q4,16.26,3.84,Not available,,none,14.66,3.48
+George H. W. Bush,Term,1989Q1,1992Q4,9.15,2.21,Not available,,none,17.82,4.19
+Bill Clinton,1st term,1993Q1,1996Q4,14.01,3.33,Not available,,none,11.62,2.79
+Bill Clinton,2nd term,1997Q1,2000Q4,18.21,4.27,Broad,21.0,annual industry data for 3 of 4 years (1998-2000),10.16,2.45
+George W. Bush,1st term,2001Q1,2004Q4,10.13,2.44,Broad,20.0,annual industry data,9.11,2.2
+George W. Bush,2nd term,2005Q1,2008Q4,5.2,1.27,Broad,14.0,annual industry data,10.61,2.55
+Barack Obama,1st term,2009Q1,2012Q4,6.09,1.49,Mixed,16.0,quarterly industry data,9.32,2.25
+Barack Obama,2nd term,2013Q1,2016Q4,10.37,2.5,Broad,21.0,quarterly industry data,5.15,1.26
+Donald Trump,1st term,2017Q1,2020Q4,7.71,1.87,Broad,17.0,quarterly industry data,7.83,1.9
+Joe Biden,Term,2021Q1,2024Q4,13.71,3.26,Broad,18.0,quarterly industry data,21.42,4.97
+Donald Trump,2nd term (in progress),2025Q1,2026Q3,4.32,2.45,Broad,16.0,quarterly industry data,5.72,3.08

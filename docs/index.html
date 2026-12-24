@@ -30622,7 +30622,1243 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
       <td>91.44</td>
     </tr>
   </tbody>
-</table></div></details></section><section class="pane"><div class="cap"><p>Total public debt outstanding from the U.S. Treasury's Debt to the Penny, reported every business day, with the official debt-to-GDP ratio. Orange marks debt being added, blue marks debt paid down. Long-run charts show the full history; the monthly charts follow the date range filter.</p></div><div class="cols"><div class="col"><div class="metric" title="Total public debt outstanding: debt held by the public plus intragovernmental holdings."><div class="ml">Total federal debt, Dec 23, 2026</div><div class="mv">$40.83T</div><div class="delta neg">-$31B since Dec 22, 2026</div></div></div><div class="col"><div class="metric" title="Today&#x27;s total debt divided by nominal GDP for 2026Q3 ($33.07T at an annual rate). The official ratio is published quarterly after GDP comes out."><div class="ml">Debt-to-GDP, today (estimate)</div><div class="mv">123.5%</div><div class="delta pos">Official 2026Q3: 121.5%</div></div></div><div class="col"><div class="metric" title="Change in total debt from Dec 23, 2025 (or the business day before) to Dec 23, 2026."><div class="ml">Added in the last 12 months</div><div class="mv">+$2.46T</div><div class="delta pos">+6.4% in a year</div></div></div></div><div class="cols"><div class="col"><div class="metric" title="The last 12 months&#x27; increase divided by the calendar days in it, weekends included. Debt passed $40 trillion on Aug 18, 2026."><div class="ml">Added per day, 12-month average</div><div class="mv">+$6.7B</div><div class="delta pos">A new trillion about every 148 days</div></div></div><div class="col"><div class="metric" title="The federal fiscal year runs from October 1 to September 30; FY2027 began on October 1, 2026."><div class="ml">Added this fiscal year (FY2027)</div><div class="mv">+$662B</div><div class="delta pos">Calendar 2026 so far: +$2.32T</div></div></div><div class="col"><div class="metric" title="Debt held by the public is owed to investors, including foreign governments and the Federal Reserve. Intragovernmental holdings are owed to federal trust funds such as Social Security."><div class="ml">Debt held by the public</div><div class="mv">$33.05T</div><div class="delta pos">Owed to government trust funds: $7.78T</div></div></div></div><h3>Total federal debt since 1993</h3><div class="cap"><p>Total public debt at the end of each month, in trillions of dollars, split into debt held by the public and intragovernmental holdings from February 2003, when Treasury began reporting the split every month. Flat stretches are periods when borrowing hit the legal debt limit.</p></div><iframe loading="lazy" style="height:388px" srcdoc="&lt;!DOCTYPE html&gt;
+</table></div></details><h3>GDP growth and inflation by presidential term</h3><div class="cap"><p>Each four-year term is its own row; when a president left office mid-term, the rest of that term is the successor's. Real GDP growth compares real GDP (chained dollars, BEA) in a term's last quarter with the quarter before its first, so a quarter counts for whoever was in office most of it. Inflation does the same with consumer prices (CPI-U, BLS via FRED) by month. Growth type adds up each of 22 industries' contributions over the term and applies this dashboard's broad / mixed / narrow rule; BEA's industry detail starts in 1998 (quarterly from 2005), so earlier terms show 'Not available'. The economy also depends on the business cycle, Congress, the Federal Reserve and world events, so these figures describe each period rather than credit or blame anyone.</p></div><div class="md"><p><strong>Real GDP growth per year (annualized), by term</strong></p></div><iframe loading="lazy" style="height:650px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;
+  html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;
+    font-family: &quot;Source Sans Pro&quot;, &quot;Source Sans 3&quot;, -apple-system, &quot;Segoe UI&quot;, sans-serif; overflow: hidden; }
+  #chart { width: 100%; }
+  #tip { position: absolute; pointer-events: none; display: none; z-index: 10;
+    background: #262626; border: 1px solid #525252; border-radius: 6px; padding: 6px 9px;
+    font-size: 12px; line-height: 1.45; color: #F4F4F4; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  #tip .k { color: #A8A8A8; }
+  #tip .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+  svg text { font-family: inherit; }
+  .err { color: #A8A8A8; font-size: 13px; padding: 12px; }
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;&lt;div id=&quot;chart&quot;&gt;&lt;/div&gt;&lt;div id=&quot;tip&quot;&gt;&lt;/div&gt;
+&lt;script&gt;&lt;/script&gt;
+&lt;script&gt;
+const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
+const SPEC = {&quot;labels&quot;: [&quot;Harry S. Truman (2nd term)&quot;, &quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [5.54, 2.93, 2.11, 5.29, 5.16, 5.13, 3.25, 2.24, 2.19, 3.19, 3.27, 3.84, 2.21, 3.33, 4.27, 2.44, 1.27, 1.49, 2.5, 1.87, 3.26, 2.45], &quot;xLabel&quot;: &quot;Percent per year&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;height&quot;: 642};
+const KIND = &quot;hbar&quot;;
+
+function loadD3(urls, done) {
+  if (window.d3) { done(); return; }
+  if (!urls.length) { document.getElementById(&quot;chart&quot;).innerHTML = &#x27;&lt;div class=&quot;err&quot;&gt;Chart library could not load.&lt;/div&gt;&#x27;; return; }
+  const s = document.createElement(&quot;script&quot;);
+  s.src = urls[0]; s.onload = done; s.onerror = () =&gt; loadD3(urls.slice(1), done);
+  document.head.appendChild(s);
+}
+
+// ---------- shared helpers ----------
+const tip = document.getElementById(&quot;tip&quot;);
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.style.display = &quot;block&quot;;
+  const pad = 12, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + w &gt; window.innerWidth - 4) x = ev.clientX - w - pad;
+  if (y + h &gt; window.innerHeight - 4) y = ev.clientY - h - pad;
+  tip.style.left = Math.max(4, x) + &quot;px&quot;; tip.style.top = Math.max(4, y) + &quot;px&quot;;
+}
+function hideTip() { tip.style.display = &quot;none&quot;; }
+
+function makeFmt(spec) {
+  const f = d3.format(spec.fmt || &quot;.1f&quot;);
+  return v =&gt; (v == null ? &quot;n/a&quot; : f(v).replace(&quot;-&quot;, &quot;−&quot;) + (spec.suffix || &quot;&quot;));
+}
+function signedFmt(spec) {
+  const f = d3.format(&quot;+&quot; + (spec.fmt || &quot;.1f&quot;).replace(/^[+]/, &quot;&quot;));
+  return v =&gt; (v == null ? &quot;n/a&quot; : f(v).replace(&quot;-&quot;, &quot;−&quot;) + (spec.suffix || &quot;&quot;));
+}
+// Set once D3 has loaded (it arrives from the CDN after this script runs).
+let parseDate, monthFmt;
+
+// Places annotation labels without overlap: tries a few vertical offsets, drops the label if none fit.
+class Placer {
+  constructor(bounds) { this.boxes = []; this.bounds = bounds; }
+  overlaps(b) {
+    return this.boxes.some(o =&gt; !(b.x + b.width &lt; o.x || o.x + o.width &lt; b.x ||
+                                  b.y + b.height &lt; o.y || o.y + o.height &lt; b.y));
+  }
+  inside(b) {
+    const B = this.bounds;
+    return b.x &gt;= B.x0 &amp;&amp; b.x + b.width &lt;= B.x1 &amp;&amp; b.y &gt;= B.y0 &amp;&amp; b.y + b.height &lt;= B.y1;
+  }
+  reserve(b) { this.boxes.push({x: b.x - 2, y: b.y - 1, width: b.width + 4, height: b.height + 2}); }
+  place(sel, offsets) {
+    const y0 = +sel.attr(&quot;y&quot;);
+    for (const dy of offsets) {
+      sel.attr(&quot;y&quot;, y0 + dy);
+      let b = sel.node().getBBox();
+      // keep horizontally inside by shifting anchor
+      if (b.x &lt; this.bounds.x0) { sel.attr(&quot;text-anchor&quot;, &quot;start&quot;).attr(&quot;x&quot;, this.bounds.x0 + 2); b = sel.node().getBBox(); }
+      if (b.x + b.width &gt; this.bounds.x1) { sel.attr(&quot;text-anchor&quot;, &quot;end&quot;).attr(&quot;x&quot;, this.bounds.x1 - 2); b = sel.node().getBBox(); }
+      if (this.inside(b) &amp;&amp; !this.overlaps(b)) { this.reserve(b); return true; }
+    }
+    sel.remove(); return false;
+  }
+}
+
+// Dark outline behind label text so it stays readable where it crosses a line or bar.
+function halo(sel) {
+  return sel.attr(&quot;paint-order&quot;, &quot;stroke&quot;).attr(&quot;stroke&quot;, THEME.bg).attr(&quot;stroke-width&quot;, 4)
+    .attr(&quot;stroke-linejoin&quot;, &quot;round&quot;);
+}
+
+function annotate(g, placer, x, y, title, value, dir) {
+  // dir: -1 above the point, +1 below
+  const t = halo(g.append(&quot;text&quot;).attr(&quot;x&quot;, x).attr(&quot;y&quot;, y + (dir &lt; 0 ? -10 : 18))
+    .attr(&quot;text-anchor&quot;, &quot;middle&quot;).attr(&quot;font-size&quot;, 11.5).attr(&quot;fill&quot;, THEME.muted));
+  t.append(&quot;tspan&quot;).text(title + &quot; &quot;);
+  t.append(&quot;tspan&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-weight&quot;, 600).text(value);
+  const step = dir &lt; 0 ? -13 : 13;
+  return placer.place(t, [0, step, 2 * step, -step]);
+}
+
+function dot(g, x, y, color) {
+  g.append(&quot;circle&quot;).attr(&quot;cx&quot;, x).attr(&quot;cy&quot;, y).attr(&quot;r&quot;, 4.5)
+    .attr(&quot;fill&quot;, color).attr(&quot;stroke&quot;, THEME.bg).attr(&quot;stroke-width&quot;, 2);
+}
+
+// Axis ticks: thousands separators for counts (&quot;2,500&quot;), plain decimals otherwise.
+function tickFmt(spec) {
+  return d3.format(spec.fmt &amp;&amp; spec.fmt.includes(&quot;,&quot;) ? &quot;,~f&quot; : &quot;~g&quot;);
+}
+
+function yAxis(g, y, width, label, fmtTick) {
+  const ax = g.append(&quot;g&quot;).call(d3.axisLeft(y).ticks(5).tickSize(-width).tickFormat(fmtTick));
+  ax.select(&quot;.domain&quot;).remove();
+  ax.selectAll(&quot;.tick line&quot;).attr(&quot;stroke&quot;, THEME.grid);
+  ax.selectAll(&quot;.tick text&quot;).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).attr(&quot;x&quot;, -6);
+  if (label) g.append(&quot;text&quot;).attr(&quot;x&quot;, -40).attr(&quot;y&quot;, -14).attr(&quot;fill&quot;, THEME.muted)
+    .attr(&quot;font-size&quot;, 11.5).text(label);
+}
+
+function styleXAxis(ax) {
+  ax.select(&quot;.domain&quot;).attr(&quot;stroke&quot;, THEME.axis);
+  ax.selectAll(&quot;.tick line&quot;).attr(&quot;stroke&quot;, THEME.axis);
+  ax.selectAll(&quot;.tick text&quot;).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5);
+}
+
+function legend(svg, items, x, y) {
+  let cx = x;
+  items.forEach(it =&gt; {
+    const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${cx},${y})`);
+    if (it.area) g.append(&quot;rect&quot;).attr(&quot;width&quot;, 14).attr(&quot;height&quot;, 9).attr(&quot;y&quot;, -7).attr(&quot;rx&quot;, 2).attr(&quot;fill&quot;, it.color).attr(&quot;fill-opacity&quot;, 0.45);
+    else g.append(&quot;rect&quot;).attr(&quot;width&quot;, 14).attr(&quot;height&quot;, 3).attr(&quot;y&quot;, -4).attr(&quot;rx&quot;, 1.5).attr(&quot;fill&quot;, it.color);
+    const t = g.append(&quot;text&quot;).attr(&quot;x&quot;, 19).attr(&quot;y&quot;, 0).attr(&quot;fill&quot;, THEME.muted)
+      .attr(&quot;font-size&quot;, 12).attr(&quot;dominant-baseline&quot;, &quot;middle&quot;).text(it.label);
+    cx += 19 + t.node().getComputedTextLength() + 18;
+  });
+}
+
+// ---------- line chart ----------
+function drawLine(spec, W, H) {
+  const fmt = makeFmt(spec);
+  const isPoint = spec.xType === &quot;point&quot;;          // categories (e.g. maturities) instead of dates
+  const dFmt = d3.utcFormat(spec.dateFmt || &quot;%b %Y&quot;), tFmt = d3.utcFormat(spec.tipDateFmt || spec.dateFmt || &quot;%b %Y&quot;);
+  const band = spec.band;
+  const legendItems = (band ? [{label: band.label, color: band.color, area: true}] : []).concat(spec.series);
+  const multi = legendItems.length &gt; 1;
+  const m = {top: multi ? 48 : 28, right: 18, bottom: 30, left: 48};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, W).attr(&quot;height&quot;, H);
+  const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${m.left},${m.top})`);
+  const xs = isPoint ? spec.x : spec.x.map(parseDate);
+  const label = i =&gt; (isPoint ? spec.x[i] : dFmt(xs[i]));
+  const tipLabel = i =&gt; (isPoint ? spec.x[i] : tFmt(xs[i]));
+  const all = spec.series.flatMap(s =&gt; s.values)
+    .concat(band ? band.lower.concat(band.upper) : []).filter(v =&gt; v != null);
+  if (!all.length) { g.append(&quot;text&quot;).attr(&quot;fill&quot;, THEME.muted).text(&quot;No data in this range&quot;); return; }
+  let [lo, hi] = d3.extent(all);
+  if (spec.refLine) { lo = Math.min(lo, spec.refLine.value); hi = Math.max(hi, spec.refLine.value); }
+  const pad = (hi - lo) * 0.22 || Math.abs(hi) * 0.1 || 1;
+  const x = isPoint ? d3.scalePoint().domain(spec.x).range([0, w]).padding(0.35)
+                    : d3.scaleUtc().domain(d3.extent(xs)).range([0, w]);
+  const X = i =&gt; (isPoint ? x(spec.x[i]) : x(xs[i]));
+  // Values that never go below zero keep zero as the floor instead of padding into negatives.
+  const y = d3.scaleLinear().domain([lo &gt;= 0 &amp;&amp; lo - pad &lt; 0 ? 0 : lo - pad, hi + pad]).nice().range([h, 0]);
+
+  yAxis(g, y, w, spec.yLabel, tickFmt(spec));
+  const xa = g.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(0,${h})`)
+    .call(isPoint ? d3.axisBottom(x).tickSizeOuter(0)
+                  : d3.axisBottom(x).ticks(Math.max(2, Math.floor(w / 95))).tickSizeOuter(0));
+  styleXAxis(xa);
+  if (y.domain()[0] &lt; 0 &amp;&amp; y.domain()[1] &gt; 0)
+    g.append(&quot;line&quot;).attr(&quot;x1&quot;, 0).attr(&quot;x2&quot;, w).attr(&quot;y1&quot;, y(0)).attr(&quot;y2&quot;, y(0)).attr(&quot;stroke&quot;, THEME.axis);
+  if (spec.refLine) {
+    g.append(&quot;line&quot;).attr(&quot;x1&quot;, 0).attr(&quot;x2&quot;, w).attr(&quot;y1&quot;, y(spec.refLine.value)).attr(&quot;y2&quot;, y(spec.refLine.value))
+      .attr(&quot;stroke&quot;, THEME.muted).attr(&quot;stroke-dasharray&quot;, &quot;4 4&quot;);
+    g.append(&quot;text&quot;).attr(&quot;x&quot;, 4).attr(&quot;y&quot;, y(spec.refLine.value) - 5).attr(&quot;fill&quot;, THEME.muted)
+      .attr(&quot;font-size&quot;, 11).text(spec.refLine.label);
+  }
+  if (multi) legend(svg, legendItems, m.left, 12);
+
+  // Shaded band (e.g. the Fed&#x27;s target range) drawn under the lines.
+  if (band) {
+    const area = d3.area().defined((d, i) =&gt; band.lower[i] != null &amp;&amp; band.upper[i] != null)
+      .x((d, i) =&gt; X(i)).y0((d, i) =&gt; y(band.lower[i])).y1((d, i) =&gt; y(band.upper[i])).curve(d3.curveStepAfter);
+    g.append(&quot;path&quot;).datum(spec.x).attr(&quot;fill&quot;, band.color).attr(&quot;fill-opacity&quot;, 0.28).attr(&quot;d&quot;, area);
+  }
+
+  const idxs = d3.range(spec.x.length);
+  spec.series.forEach(s =&gt; {
+    const line = d3.line().defined(i =&gt; s.values[i] != null).x(i =&gt; X(i)).y(i =&gt; y(s.values[i]))
+      .curve(isPoint ? d3.curveMonotoneX : (spec.step ? d3.curveStepAfter : d3.curveMonotoneX));
+    g.append(&quot;path&quot;).datum(idxs).attr(&quot;fill&quot;, &quot;none&quot;).attr(&quot;stroke&quot;, s.color).attr(&quot;stroke-width&quot;, 2)
+      .attr(&quot;stroke-dasharray&quot;, s.dashed ? &quot;6 4&quot; : null).attr(&quot;stroke-linejoin&quot;, &quot;round&quot;).attr(&quot;d&quot;, line);
+    if (isPoint) idxs.filter(i =&gt; s.values[i] != null).forEach(i =&gt;
+      g.append(&quot;circle&quot;).attr(&quot;cx&quot;, X(i)).attr(&quot;cy&quot;, y(s.values[i])).attr(&quot;r&quot;, 3).attr(&quot;fill&quot;, s.color));
+  });
+
+  // Annotations: latest value first (always kept), then peak and low.
+  const placer = new Placer({x0: -m.left + 4, x1: w + m.right - 2, y0: -m.top + (multi ? 24 : 2), y1: h - 2});
+  const ann = g.append(&quot;g&quot;);
+  spec.series.forEach(s =&gt; {
+    if (s.annotate === false) return;
+    const idx = s.values.map((v, i) =&gt; [v, i]).filter(p =&gt; p[0] != null);
+    if (!idx.length) return;
+    const last = idx[idx.length - 1];
+    const lx = X(last[1]), ly = y(last[0]);
+    dot(ann, lx, ly, s.color);
+    const t = halo(ann.append(&quot;text&quot;).attr(&quot;x&quot;, lx - 6).attr(&quot;y&quot;, ly - 9).attr(&quot;text-anchor&quot;, &quot;end&quot;)
+      .attr(&quot;font-size&quot;, 11.5).attr(&quot;fill&quot;, THEME.muted));
+    t.append(&quot;tspan&quot;).text(multi ? s.label + &quot; &quot; : (isPoint ? label(last[1]) + &quot; &quot; : &quot;Latest &quot;));
+    t.append(&quot;tspan&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-weight&quot;, 600).text(fmt(last[0]));
+    placer.place(t, [0, -13, 22, 35, -26]);
+  });
+  spec.series.forEach(s =&gt; {
+    if (s.annotate === false) return;
+    const idx = s.values.map((v, i) =&gt; [v, i]).filter(p =&gt; p[0] != null);
+    if (idx.length &lt; 3) return;
+    const last = idx[idx.length - 1][1];
+    const peak = idx.reduce((a, b) =&gt; (b[0] &gt; a[0] ? b : a));
+    const low = idx.reduce((a, b) =&gt; (b[0] &lt; a[0] ? b : a));
+    [[peak, &quot;Peak&quot;, -1], [low, &quot;Low&quot;, 1]].forEach(([p, name, dir]) =&gt; {
+      if (p[1] === last || (name === &quot;Low&quot; &amp;&amp; p[1] === peak[1])) return;
+      const px = X(p[1]), py = y(p[0]);
+      const title = multi ? `${s.label} ${name.toLowerCase()} ${label(p[1])}` : `${name} ${label(p[1])}`;
+      if (annotate(ann, placer, px, py, title, fmt(p[0]), dir))
+        dot(ann, px, py, s.color);
+    });
+  });
+
+  // Crosshair + tooltip
+  const cross = g.append(&quot;line&quot;).attr(&quot;y1&quot;, 0).attr(&quot;y2&quot;, h).attr(&quot;stroke&quot;, THEME.muted)
+    .attr(&quot;stroke-dasharray&quot;, &quot;3 3&quot;).style(&quot;display&quot;, &quot;none&quot;);
+  const hov = spec.series.map(s =&gt; g.append(&quot;circle&quot;).attr(&quot;r&quot;, 4).attr(&quot;fill&quot;, s.color)
+    .attr(&quot;stroke&quot;, THEME.bg).attr(&quot;stroke-width&quot;, 2).style(&quot;display&quot;, &quot;none&quot;));
+  const bis = d3.bisector(d =&gt; d).center;
+  const nearest = px =&gt; (isPoint ? d3.minIndex(idxs, i =&gt; Math.abs(X(i) - px)) : bis(xs, x.invert(px)));
+  g.append(&quot;rect&quot;).attr(&quot;width&quot;, w).attr(&quot;height&quot;, h).attr(&quot;fill&quot;, &quot;transparent&quot;)
+    .on(&quot;mousemove&quot;, ev =&gt; {
+      const i = nearest(d3.pointer(ev)[0]);
+      const cx = X(i);
+      cross.attr(&quot;x1&quot;, cx).attr(&quot;x2&quot;, cx).style(&quot;display&quot;, null);
+      let html = `&lt;b&gt;${tipLabel(i)}&lt;/b&gt;`;
+      if (band &amp;&amp; band.lower[i] != null)
+        html += `&lt;br&gt;&lt;span class=&quot;sw&quot; style=&quot;background:${band.color};opacity:.6&quot;&gt;&lt;/span&gt;${band.label}: &lt;b&gt;${fmt(band.lower[i]).replace(spec.suffix || &quot;&quot;, &quot;&quot;)}–${fmt(band.upper[i])}&lt;/b&gt;`;
+      spec.series.forEach((s, k) =&gt; {
+        const v = s.values[i];
+        hov[k].style(&quot;display&quot;, v == null ? &quot;none&quot; : null).attr(&quot;cx&quot;, cx).attr(&quot;cy&quot;, v == null ? 0 : y(v));
+        html += `&lt;br&gt;&lt;span class=&quot;sw&quot; style=&quot;background:${s.color}&quot;&gt;&lt;/span&gt;${s.label}: &lt;b&gt;${fmt(v)}&lt;/b&gt;`;
+      });
+      showTip(html, ev);
+    })
+    .on(&quot;mouseleave&quot;, () =&gt; { cross.style(&quot;display&quot;, &quot;none&quot;); hov.forEach(c =&gt; c.style(&quot;display&quot;, &quot;none&quot;)); hideTip(); });
+}
+
+// ---------- vertical signed bars ----------
+function barPath(x0, w, yBase, yVal, r) {
+  const up = yVal &lt; yBase, hgt = Math.abs(yBase - yVal), rr = Math.min(r, hgt, w / 2);
+  if (hgt &lt; 0.5) return `M${x0},${yBase}h${w}`;
+  if (up) return `M${x0},${yBase}V${yVal + rr}Q${x0},${yVal} ${x0 + rr},${yVal}H${x0 + w - rr}Q${x0 + w},${yVal} ${x0 + w},${yVal + rr}V${yBase}Z`;
+  return `M${x0},${yBase}V${yVal - rr}Q${x0},${yVal} ${x0 + rr},${yVal}H${x0 + w - rr}Q${x0 + w},${yVal} ${x0 + w},${yVal - rr}V${yBase}Z`;
+}
+
+function drawBar(spec, W, H) {
+  const fmt = signedFmt(spec);
+  const hasOv = !!spec.overlay;
+  const m = {top: hasOv ? 48 : 28, right: 34, bottom: 30, left: 52};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, W).attr(&quot;height&quot;, H);
+  const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${m.left},${m.top})`);
+  const cats = spec.x, vals = spec.values;
+  const upC = spec.upColor || THEME.positive, downC = spec.downColor || THEME.negative;
+  const label = spec.isDate ? (c =&gt; monthFmt(parseDate(c))) : (c =&gt; c);
+  const all = vals.concat(hasOv ? spec.overlay.values : []).filter(v =&gt; v != null).concat([0]);
+  const [lo, hi] = d3.extent(all);
+  const pad = (hi - lo) * 0.18 || 1;
+  const x = d3.scaleBand().domain(cats).range([0, w]).paddingInner(cats.length &gt; 40 ? 0.12 : 0.22);
+  const y = d3.scaleLinear().domain([Math.min(0, lo - (lo &lt; 0 ? pad : 0)), hi + pad]).nice().range([h, 0]);
+  yAxis(g, y, w, spec.yLabel, tickFmt(spec));
+  const every = Math.ceil(cats.length / Math.max(2, Math.floor(w / 80)));
+  const xa = g.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickValues(cats.filter((c, i) =&gt; (cats.length - 1 - i) % every === 0)).tickFormat(label).tickSizeOuter(0));
+  styleXAxis(xa);
+  g.append(&quot;line&quot;).attr(&quot;x1&quot;, 0).attr(&quot;x2&quot;, w).attr(&quot;y1&quot;, y(0)).attr(&quot;y2&quot;, y(0)).attr(&quot;stroke&quot;, THEME.axis);
+
+  g.append(&quot;g&quot;).selectAll(&quot;path&quot;).data(cats.map((c, i) =&gt; [c, vals[i]]).filter(d =&gt; d[1] != null)).join(&quot;path&quot;)
+    .attr(&quot;d&quot;, d =&gt; barPath(x(d[0]), x.bandwidth(), y(0), y(d[1]), 3))
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? upC : downC)
+    .on(&quot;mousemove&quot;, (ev, d) =&gt; {
+      let html = `&lt;b&gt;${label(d[0])}&lt;/b&gt;&lt;br&gt;${spec.valueLabel}: &lt;b&gt;${fmt(d[1])}&lt;/b&gt;`;
+      if (hasOv) { const v = spec.overlay.values[cats.indexOf(d[0])]; html += `&lt;br&gt;${spec.overlay.label}: &lt;b&gt;${fmt(v)}&lt;/b&gt;`; }
+      showTip(html, ev);
+    })
+    .on(&quot;mouseleave&quot;, hideTip);
+
+  if (hasOv) {
+    const line = d3.line().defined(d =&gt; d[1] != null).x(d =&gt; x(d[0]) + x.bandwidth() / 2).y(d =&gt; y(d[1])).curve(d3.curveMonotoneX);
+    g.append(&quot;path&quot;).datum(cats.map((c, i) =&gt; [c, spec.overlay.values[i]])).attr(&quot;fill&quot;, &quot;none&quot;)
+      .attr(&quot;stroke&quot;, spec.overlay.color).attr(&quot;stroke-width&quot;, 2).attr(&quot;d&quot;, line).style(&quot;pointer-events&quot;, &quot;none&quot;);
+    legend(svg, [{label: spec.valueLabel + &quot; (bars)&quot;, color: upC}, spec.overlay], m.left, 12);
+  }
+
+  const placer = new Placer({x0: -m.left + 4, x1: w + m.right - 2, y0: -m.top + (hasOv ? 24 : 2), y1: h + 2});
+  const ann = g.append(&quot;g&quot;);
+  const pts = vals.map((v, i) =&gt; [v, i]).filter(p =&gt; p[0] != null);
+  if (!pts.length) return;
+  const last = pts[pts.length - 1];
+  const peak = pts.reduce((a, b) =&gt; (b[0] &gt; a[0] ? b : a));
+  const low = pts.reduce((a, b) =&gt; (b[0] &lt; a[0] ? b : a));
+  const cx = i =&gt; x(cats[i]) + x.bandwidth() / 2;
+  const mark = (p, title) =&gt; {
+    const dir = p[0] &gt;= 0 ? -1 : 1;
+    annotate(ann, placer, cx(p[1]), y(p[0]), title, fmt(p[0]), dir);
+  };
+  mark(last, &quot;Latest &quot; + label(cats[last[1]]));
+  if (peak[1] !== last[1]) mark(peak, &quot;Peak &quot; + label(cats[peak[1]]));
+  if (low[1] !== last[1] &amp;&amp; low[1] !== peak[1]) mark(low, &quot;Low &quot; + label(cats[low[1]]));
+}
+
+// ---------- horizontal ranked bars ----------
+function drawHBar(spec, W, H) {
+  const fmt = signedFmt(spec);
+  const labels = spec.labels, vals = spec.values;
+  const tmp = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, 10).attr(&quot;height&quot;, 10);
+  const lw = d3.max(labels, l =&gt; { const t = tmp.append(&quot;text&quot;).attr(&quot;font-size&quot;, 12.5).text(l); const n = t.node().getComputedTextLength(); t.remove(); return n; }) || 80;
+  tmp.remove();
+  const m = {top: 10, right: 60, bottom: 34, left: lw + 16};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, W).attr(&quot;height&quot;, H);
+  const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${m.left},${m.top})`);
+  const ext = d3.extent(vals.filter(v =&gt; v != null).concat([0]));
+  const padX = (ext[1] - ext[0]) * 0.08 || 1;
+  const x = d3.scaleLinear().domain([ext[0] &lt; 0 ? ext[0] - padX : 0, ext[1] + padX]).nice().range([0, w]);
+  const y = d3.scaleBand().domain(labels).range([0, h]).paddingInner(0.28);
+  const xa = g.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(0,${h})`).call(d3.axisBottom(x).ticks(5).tickSize(-h).tickFormat(d3.format(&quot;~g&quot;)));
+  xa.select(&quot;.domain&quot;).remove(); xa.selectAll(&quot;.tick line&quot;).attr(&quot;stroke&quot;, THEME.grid);
+  xa.selectAll(&quot;.tick text&quot;).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5);
+  if (spec.xLabel) g.append(&quot;text&quot;).attr(&quot;x&quot;, w).attr(&quot;y&quot;, h + 30).attr(&quot;text-anchor&quot;, &quot;end&quot;).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).text(spec.xLabel);
+  g.append(&quot;line&quot;).attr(&quot;x1&quot;, x(0)).attr(&quot;x2&quot;, x(0)).attr(&quot;y1&quot;, 0).attr(&quot;y2&quot;, h).attr(&quot;stroke&quot;, THEME.axis);
+  const rows = labels.map((l, i) =&gt; [l, vals[i]]);
+  g.selectAll(&quot;.lab&quot;).data(rows).join(&quot;text&quot;).attr(&quot;x&quot;, -10).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
+    .attr(&quot;text-anchor&quot;, &quot;end&quot;).attr(&quot;dominant-baseline&quot;, &quot;middle&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-size&quot;, 12.5).text(d =&gt; d[0]);
+  g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
+    .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
+    .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
+  g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
+    .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
+    .attr(&quot;text-anchor&quot;, d =&gt; d[1] &gt;= 0 ? &quot;start&quot; : &quot;end&quot;).attr(&quot;dominant-baseline&quot;, &quot;middle&quot;)
+    .attr(&quot;fill&quot;, THEME.text).attr(&quot;font-size&quot;, 12).attr(&quot;font-weight&quot;, 600).text(d =&gt; fmt(d[1]));
+}
+
+// ---------- heatmap ----------
+function drawHeatmap(spec, W, H) {
+  const fmt = spec.signed ? signedFmt(spec) : makeFmt(spec);
+  const rows = spec.rows, cols = spec.cols, V = spec.values;
+  const colLabel = spec.colsAreDates ? (c =&gt; monthFmt(parseDate(c))) : (c =&gt; c);
+  const tmp = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, 10).attr(&quot;height&quot;, 10);
+  const lw = d3.max(rows, l =&gt; { const t = tmp.append(&quot;text&quot;).attr(&quot;font-size&quot;, 12).text(l); const n = t.node().getComputedTextLength(); t.remove(); return n; }) || 40;
+  tmp.remove();
+  const m = {top: 50, right: 12, bottom: 48, left: lw + 14};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, W).attr(&quot;height&quot;, H);
+  const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${m.left},${m.top})`);
+
+  const flat = [];
+  V.forEach((r, i) =&gt; r.forEach((v, j) =&gt; { if (v != null) flat.push({v, i, j}); }));
+  if (!flat.length) { g.append(&quot;text&quot;).attr(&quot;fill&quot;, THEME.muted).text(&quot;No data in this range&quot;); return; }
+  const c = spec.center || 0;
+  const span = d3.quantile(flat.map(d =&gt; Math.abs(d.v - c)).sort(d3.ascending), spec.clampQuantile || 0.95) || 1;
+  const interp = d3.piecewise(d3.interpolateLab, [spec.lowColor, THEME.neutral, spec.highColor]);
+  // Square-root mapping lifts small differences off the neutral midpoint.
+  const color = v =&gt; { const d = (v - c) / span; return interp(0.5 + 0.5 * Math.sign(d) * Math.sqrt(Math.min(1, Math.abs(d)))); };
+
+  const x = d3.scaleBand().domain(d3.range(cols.length)).range([0, w]).paddingInner(cols.length &gt; 30 ? 0.06 : 0.08);
+  const y = d3.scaleBand().domain(d3.range(rows.length)).range([0, h]).paddingInner(0.1);
+
+  // hatch pattern for cells the agency did not publish
+  const defs = svg.append(&quot;defs&quot;);
+  defs.append(&quot;pattern&quot;).attr(&quot;id&quot;, &quot;hatch&quot;).attr(&quot;width&quot;, 6).attr(&quot;height&quot;, 6).attr(&quot;patternUnits&quot;, &quot;userSpaceOnUse&quot;)
+    .attr(&quot;patternTransform&quot;, &quot;rotate(45)&quot;).append(&quot;line&quot;).attr(&quot;x1&quot;, 0).attr(&quot;y1&quot;, 0).attr(&quot;x2&quot;, 0).attr(&quot;y2&quot;, 6)
+    .attr(&quot;stroke&quot;, &quot;#5A5A5A&quot;).attr(&quot;stroke-width&quot;, 1.5);
+
+  g.selectAll(&quot;.rl&quot;).data(rows).join(&quot;text&quot;).attr(&quot;x&quot;, -8).attr(&quot;y&quot;, (d, i) =&gt; y(i) + y.bandwidth() / 2)
+    .attr(&quot;text-anchor&quot;, &quot;end&quot;).attr(&quot;dominant-baseline&quot;, &quot;middle&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-size&quot;, 12).text(d =&gt; d);
+
+  const cells = [];
+  V.forEach((r, i) =&gt; r.forEach((v, j) =&gt; { if (!spec.hide[i][j]) cells.push({v, i, j}); }));
+  const hasMissing = cells.some(d =&gt; d.v == null);
+  g.selectAll(&quot;.cell&quot;).data(cells).join(&quot;rect&quot;)
+    .attr(&quot;x&quot;, d =&gt; x(d.j)).attr(&quot;y&quot;, d =&gt; y(d.i)).attr(&quot;width&quot;, x.bandwidth()).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 2)
+    .attr(&quot;fill&quot;, d =&gt; d.v == null ? &quot;url(#hatch)&quot; : color(d.v))
+    .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${rows[d.i]}&lt;/b&gt;&lt;br&gt;&lt;span class=&quot;k&quot;&gt;${colLabel(cols[d.j])}&lt;/span&gt;&lt;br&gt;${d.v == null ? &quot;Not published&quot; : &quot;&lt;b&gt;&quot; + fmt(d.v) + &quot;&lt;/b&gt;&quot;}`, ev))
+    .on(&quot;mouseleave&quot;, hideTip);
+
+  const textColor = v =&gt; (d3.lab(color(v)).l &gt; 62 ? &quot;#161616&quot; : &quot;#F4F4F4&quot;);
+  const fitsAll = spec.showValues === &quot;all&quot; || (spec.showValues === &quot;auto&quot; &amp;&amp; x.bandwidth() &gt;= 40 &amp;&amp; y.bandwidth() &gt;= 16);
+  if (fitsAll) {
+    g.selectAll(&quot;.cv&quot;).data(cells.filter(d =&gt; d.v != null)).join(&quot;text&quot;)
+      .attr(&quot;x&quot;, d =&gt; x(d.j) + x.bandwidth() / 2).attr(&quot;y&quot;, d =&gt; y(d.i) + y.bandwidth() / 2)
+      .attr(&quot;text-anchor&quot;, &quot;middle&quot;).attr(&quot;dominant-baseline&quot;, &quot;central&quot;).attr(&quot;font-size&quot;, 11)
+      .attr(&quot;fill&quot;, d =&gt; textColor(d.v)).style(&quot;pointer-events&quot;, &quot;none&quot;).text(d =&gt; fmt(d.v));
+  }
+
+  // x axis labels
+  const every = spec.colsAreDates ? null : Math.ceil(cols.length / Math.max(2, Math.floor(w / 70)));
+  const ticks = d3.range(cols.length).filter(j =&gt; spec.colsAreDates
+      ? (parseDate(cols[j]).getUTCMonth() === 0 || (cols.length &lt;= 14 &amp;&amp; j % 2 === 0))
+      : (cols.length - 1 - j) % every === 0);
+  const tf = spec.colsAreDates ? (j =&gt; { const d = parseDate(cols[j]); return d.getUTCMonth() === 0 &amp;&amp; cols.length &gt; 14 ? d3.utcFormat(&quot;%Y&quot;)(d) : monthFmt(d); }) : (j =&gt; cols[j]);
+  g.selectAll(&quot;.xl&quot;).data(ticks).join(&quot;text&quot;).attr(&quot;x&quot;, j =&gt; x(j) + (spec.colsAreDates &amp;&amp; cols.length &gt; 14 ? 0 : x.bandwidth() / 2))
+    .attr(&quot;y&quot;, h + 16).attr(&quot;text-anchor&quot;, spec.colsAreDates &amp;&amp; cols.length &gt; 14 ? &quot;start&quot; : &quot;middle&quot;)
+    .attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).text(tf);
+
+  // extremes: outline the highest and lowest cells, describe them under the grid
+  const hiC = flat.reduce((a, b) =&gt; (b.v &gt; a.v ? b : a)), loC = flat.reduce((a, b) =&gt; (b.v &lt; a.v ? b : a));
+  [[hiC, &quot;▲&quot;], [loC, &quot;▼&quot;]].forEach(([d, sym]) =&gt; {
+    g.append(&quot;rect&quot;).attr(&quot;x&quot;, x(d.j) - 1.5).attr(&quot;y&quot;, y(d.i) - 1.5).attr(&quot;width&quot;, x.bandwidth() + 3).attr(&quot;height&quot;, y.bandwidth() + 3)
+      .attr(&quot;rx&quot;, 3).attr(&quot;fill&quot;, &quot;none&quot;).attr(&quot;stroke&quot;, THEME.text).attr(&quot;stroke-width&quot;, 2).style(&quot;pointer-events&quot;, &quot;none&quot;);
+    if (!fitsAll &amp;&amp; x.bandwidth() &gt;= 11) g.append(&quot;text&quot;).attr(&quot;x&quot;, x(d.j) + x.bandwidth() / 2).attr(&quot;y&quot;, y(d.i) + y.bandwidth() / 2)
+      .attr(&quot;text-anchor&quot;, &quot;middle&quot;).attr(&quot;dominant-baseline&quot;, &quot;central&quot;).attr(&quot;font-size&quot;, Math.min(11, x.bandwidth() - 2))
+      .attr(&quot;fill&quot;, textColor(d.v)).style(&quot;pointer-events&quot;, &quot;none&quot;).text(sym);
+  });
+  const note = g.append(&quot;text&quot;).attr(&quot;x&quot;, 0).attr(&quot;y&quot;, h + 38).attr(&quot;font-size&quot;, 12).attr(&quot;fill&quot;, THEME.muted);
+  const part = (sym, label, d) =&gt; {
+    note.append(&quot;tspan&quot;).text(`${sym} ${label} `);
+    note.append(&quot;tspan&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-weight&quot;, 600).text(fmt(d.v));
+    note.append(&quot;tspan&quot;).text(spec.calendar ? ` ${cols[d.j]} ${rows[d.i]}     ` : ` ${rows[d.i]}, ${colLabel(cols[d.j])}     `);
+  };
+  part(&quot;▲&quot;, &quot;Highest&quot;, hiC); part(&quot;▼&quot;, &quot;Lowest&quot;, loC);
+
+  // color legend
+  const lgW = Math.min(220, w * 0.4), lgX = w - lgW, lgY = -34;
+  const gid = &quot;lg&quot; + Math.random().toString(36).slice(2);
+  const lg = defs.append(&quot;linearGradient&quot;).attr(&quot;id&quot;, gid);
+  d3.range(0, 1.0001, 0.1).forEach(t =&gt; lg.append(&quot;stop&quot;).attr(&quot;offset&quot;, t).attr(&quot;stop-color&quot;, interp(t)));
+  g.append(&quot;rect&quot;).attr(&quot;x&quot;, lgX).attr(&quot;y&quot;, lgY).attr(&quot;width&quot;, lgW).attr(&quot;height&quot;, 9).attr(&quot;rx&quot;, 2).attr(&quot;fill&quot;, `url(#${gid})`);
+  const lf = makeFmt(spec);
+  [[0, c - span, &quot;start&quot;], [0.5, c, &quot;middle&quot;], [1, c + span, &quot;end&quot;]].forEach(([t, v, a]) =&gt;
+    g.append(&quot;text&quot;).attr(&quot;x&quot;, lgX + t * lgW).attr(&quot;y&quot;, lgY + 22).attr(&quot;text-anchor&quot;, a).attr(&quot;fill&quot;, THEME.muted)
+      .attr(&quot;font-size&quot;, 11).text((t === 0 ? &quot;≤ &quot; : t === 1 ? &quot;≥ &quot; : &quot;&quot;) + lf(v)));
+  if (spec.legendLabel) g.append(&quot;text&quot;).attr(&quot;x&quot;, lgX - 10).attr(&quot;y&quot;, lgY + 8).attr(&quot;text-anchor&quot;, &quot;end&quot;)
+    .attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).text(spec.legendLabel);
+  if (hasMissing) {
+    g.append(&quot;rect&quot;).attr(&quot;x&quot;, 0).attr(&quot;y&quot;, lgY).attr(&quot;width&quot;, 12).attr(&quot;height&quot;, 9).attr(&quot;fill&quot;, &quot;url(#hatch)&quot;).attr(&quot;stroke&quot;, &quot;#5A5A5A&quot;);
+    g.append(&quot;text&quot;).attr(&quot;x&quot;, 17).attr(&quot;y&quot;, lgY + 8).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).text(&quot;Not published&quot;);
+  }
+}
+
+// ---------- boot ----------
+const DRAW = {line: drawLine, bar: drawBar, hbar: drawHBar, heatmap: drawHeatmap};
+let lastW = 0;
+function render() {
+  const el = document.getElementById(&quot;chart&quot;);
+  const W = el.clientWidth;
+  if (W &lt; 60 || Math.abs(W - lastW) &lt; 2) return;   // hidden tab or no change
+  lastW = W; el.innerHTML = &quot;&quot;; hideTip();
+  try { DRAW[KIND](SPEC, W, SPEC.height); }
+  catch (e) { el.innerHTML = &#x27;&lt;div class=&quot;err&quot;&gt;Chart error: &#x27; + e.message + &#x27;&lt;/div&gt;&#x27;; console.error(e); }
+}
+loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;https://unpkg.com/d3@7.9.0/dist/d3.min.js&quot;], () =&gt; {
+  parseDate = d3.utcParse(&quot;%Y-%m-%d&quot;);
+  monthFmt = d3.utcFormat(&quot;%b %Y&quot;);
+  render();
+  // Charts on a hidden tab have zero width until the tab opens. Some browsers never
+  // send a resize event to those frames, so also check the width twice a second;
+  // render() returns at once when the width has not changed.
+  new ResizeObserver(render).observe(document.documentElement);
+  window.addEventListener(&quot;resize&quot;, render);
+  setInterval(render, 500);
+});
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe><div class="md"><p><strong>Inflation per year (annualized), by term</strong></p></div><iframe loading="lazy" style="height:650px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;
+  html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;
+    font-family: &quot;Source Sans Pro&quot;, &quot;Source Sans 3&quot;, -apple-system, &quot;Segoe UI&quot;, sans-serif; overflow: hidden; }
+  #chart { width: 100%; }
+  #tip { position: absolute; pointer-events: none; display: none; z-index: 10;
+    background: #262626; border: 1px solid #525252; border-radius: 6px; padding: 6px 9px;
+    font-size: 12px; line-height: 1.45; color: #F4F4F4; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  #tip .k { color: #A8A8A8; }
+  #tip .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+  svg text { font-family: inherit; }
+  .err { color: #A8A8A8; font-size: 13px; padding: 12px; }
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;&lt;div id=&quot;chart&quot;&gt;&lt;/div&gt;&lt;div id=&quot;tip&quot;&gt;&lt;/div&gt;
+&lt;script&gt;&lt;/script&gt;
+&lt;script&gt;
+const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
+const SPEC = {&quot;labels&quot;: [&quot;Harry S. Truman (2nd term)&quot;, &quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [2.63, 0.95, 1.91, 1.1, 1.39, 3.36, 4.58, 10.06, 7.23, 10.4, 4.93, 3.48, 4.19, 2.79, 2.45, 2.2, 2.55, 2.25, 1.26, 1.9, 4.97, 3.08], &quot;xLabel&quot;: &quot;Percent per year&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;height&quot;: 642};
+const KIND = &quot;hbar&quot;;
+
+function loadD3(urls, done) {
+  if (window.d3) { done(); return; }
+  if (!urls.length) { document.getElementById(&quot;chart&quot;).innerHTML = &#x27;&lt;div class=&quot;err&quot;&gt;Chart library could not load.&lt;/div&gt;&#x27;; return; }
+  const s = document.createElement(&quot;script&quot;);
+  s.src = urls[0]; s.onload = done; s.onerror = () =&gt; loadD3(urls.slice(1), done);
+  document.head.appendChild(s);
+}
+
+// ---------- shared helpers ----------
+const tip = document.getElementById(&quot;tip&quot;);
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.style.display = &quot;block&quot;;
+  const pad = 12, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + w &gt; window.innerWidth - 4) x = ev.clientX - w - pad;
+  if (y + h &gt; window.innerHeight - 4) y = ev.clientY - h - pad;
+  tip.style.left = Math.max(4, x) + &quot;px&quot;; tip.style.top = Math.max(4, y) + &quot;px&quot;;
+}
+function hideTip() { tip.style.display = &quot;none&quot;; }
+
+function makeFmt(spec) {
+  const f = d3.format(spec.fmt || &quot;.1f&quot;);
+  return v =&gt; (v == null ? &quot;n/a&quot; : f(v).replace(&quot;-&quot;, &quot;−&quot;) + (spec.suffix || &quot;&quot;));
+}
+function signedFmt(spec) {
+  const f = d3.format(&quot;+&quot; + (spec.fmt || &quot;.1f&quot;).replace(/^[+]/, &quot;&quot;));
+  return v =&gt; (v == null ? &quot;n/a&quot; : f(v).replace(&quot;-&quot;, &quot;−&quot;) + (spec.suffix || &quot;&quot;));
+}
+// Set once D3 has loaded (it arrives from the CDN after this script runs).
+let parseDate, monthFmt;
+
+// Places annotation labels without overlap: tries a few vertical offsets, drops the label if none fit.
+class Placer {
+  constructor(bounds) { this.boxes = []; this.bounds = bounds; }
+  overlaps(b) {
+    return this.boxes.some(o =&gt; !(b.x + b.width &lt; o.x || o.x + o.width &lt; b.x ||
+                                  b.y + b.height &lt; o.y || o.y + o.height &lt; b.y));
+  }
+  inside(b) {
+    const B = this.bounds;
+    return b.x &gt;= B.x0 &amp;&amp; b.x + b.width &lt;= B.x1 &amp;&amp; b.y &gt;= B.y0 &amp;&amp; b.y + b.height &lt;= B.y1;
+  }
+  reserve(b) { this.boxes.push({x: b.x - 2, y: b.y - 1, width: b.width + 4, height: b.height + 2}); }
+  place(sel, offsets) {
+    const y0 = +sel.attr(&quot;y&quot;);
+    for (const dy of offsets) {
+      sel.attr(&quot;y&quot;, y0 + dy);
+      let b = sel.node().getBBox();
+      // keep horizontally inside by shifting anchor
+      if (b.x &lt; this.bounds.x0) { sel.attr(&quot;text-anchor&quot;, &quot;start&quot;).attr(&quot;x&quot;, this.bounds.x0 + 2); b = sel.node().getBBox(); }
+      if (b.x + b.width &gt; this.bounds.x1) { sel.attr(&quot;text-anchor&quot;, &quot;end&quot;).attr(&quot;x&quot;, this.bounds.x1 - 2); b = sel.node().getBBox(); }
+      if (this.inside(b) &amp;&amp; !this.overlaps(b)) { this.reserve(b); return true; }
+    }
+    sel.remove(); return false;
+  }
+}
+
+// Dark outline behind label text so it stays readable where it crosses a line or bar.
+function halo(sel) {
+  return sel.attr(&quot;paint-order&quot;, &quot;stroke&quot;).attr(&quot;stroke&quot;, THEME.bg).attr(&quot;stroke-width&quot;, 4)
+    .attr(&quot;stroke-linejoin&quot;, &quot;round&quot;);
+}
+
+function annotate(g, placer, x, y, title, value, dir) {
+  // dir: -1 above the point, +1 below
+  const t = halo(g.append(&quot;text&quot;).attr(&quot;x&quot;, x).attr(&quot;y&quot;, y + (dir &lt; 0 ? -10 : 18))
+    .attr(&quot;text-anchor&quot;, &quot;middle&quot;).attr(&quot;font-size&quot;, 11.5).attr(&quot;fill&quot;, THEME.muted));
+  t.append(&quot;tspan&quot;).text(title + &quot; &quot;);
+  t.append(&quot;tspan&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-weight&quot;, 600).text(value);
+  const step = dir &lt; 0 ? -13 : 13;
+  return placer.place(t, [0, step, 2 * step, -step]);
+}
+
+function dot(g, x, y, color) {
+  g.append(&quot;circle&quot;).attr(&quot;cx&quot;, x).attr(&quot;cy&quot;, y).attr(&quot;r&quot;, 4.5)
+    .attr(&quot;fill&quot;, color).attr(&quot;stroke&quot;, THEME.bg).attr(&quot;stroke-width&quot;, 2);
+}
+
+// Axis ticks: thousands separators for counts (&quot;2,500&quot;), plain decimals otherwise.
+function tickFmt(spec) {
+  return d3.format(spec.fmt &amp;&amp; spec.fmt.includes(&quot;,&quot;) ? &quot;,~f&quot; : &quot;~g&quot;);
+}
+
+function yAxis(g, y, width, label, fmtTick) {
+  const ax = g.append(&quot;g&quot;).call(d3.axisLeft(y).ticks(5).tickSize(-width).tickFormat(fmtTick));
+  ax.select(&quot;.domain&quot;).remove();
+  ax.selectAll(&quot;.tick line&quot;).attr(&quot;stroke&quot;, THEME.grid);
+  ax.selectAll(&quot;.tick text&quot;).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).attr(&quot;x&quot;, -6);
+  if (label) g.append(&quot;text&quot;).attr(&quot;x&quot;, -40).attr(&quot;y&quot;, -14).attr(&quot;fill&quot;, THEME.muted)
+    .attr(&quot;font-size&quot;, 11.5).text(label);
+}
+
+function styleXAxis(ax) {
+  ax.select(&quot;.domain&quot;).attr(&quot;stroke&quot;, THEME.axis);
+  ax.selectAll(&quot;.tick line&quot;).attr(&quot;stroke&quot;, THEME.axis);
+  ax.selectAll(&quot;.tick text&quot;).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5);
+}
+
+function legend(svg, items, x, y) {
+  let cx = x;
+  items.forEach(it =&gt; {
+    const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${cx},${y})`);
+    if (it.area) g.append(&quot;rect&quot;).attr(&quot;width&quot;, 14).attr(&quot;height&quot;, 9).attr(&quot;y&quot;, -7).attr(&quot;rx&quot;, 2).attr(&quot;fill&quot;, it.color).attr(&quot;fill-opacity&quot;, 0.45);
+    else g.append(&quot;rect&quot;).attr(&quot;width&quot;, 14).attr(&quot;height&quot;, 3).attr(&quot;y&quot;, -4).attr(&quot;rx&quot;, 1.5).attr(&quot;fill&quot;, it.color);
+    const t = g.append(&quot;text&quot;).attr(&quot;x&quot;, 19).attr(&quot;y&quot;, 0).attr(&quot;fill&quot;, THEME.muted)
+      .attr(&quot;font-size&quot;, 12).attr(&quot;dominant-baseline&quot;, &quot;middle&quot;).text(it.label);
+    cx += 19 + t.node().getComputedTextLength() + 18;
+  });
+}
+
+// ---------- line chart ----------
+function drawLine(spec, W, H) {
+  const fmt = makeFmt(spec);
+  const isPoint = spec.xType === &quot;point&quot;;          // categories (e.g. maturities) instead of dates
+  const dFmt = d3.utcFormat(spec.dateFmt || &quot;%b %Y&quot;), tFmt = d3.utcFormat(spec.tipDateFmt || spec.dateFmt || &quot;%b %Y&quot;);
+  const band = spec.band;
+  const legendItems = (band ? [{label: band.label, color: band.color, area: true}] : []).concat(spec.series);
+  const multi = legendItems.length &gt; 1;
+  const m = {top: multi ? 48 : 28, right: 18, bottom: 30, left: 48};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, W).attr(&quot;height&quot;, H);
+  const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${m.left},${m.top})`);
+  const xs = isPoint ? spec.x : spec.x.map(parseDate);
+  const label = i =&gt; (isPoint ? spec.x[i] : dFmt(xs[i]));
+  const tipLabel = i =&gt; (isPoint ? spec.x[i] : tFmt(xs[i]));
+  const all = spec.series.flatMap(s =&gt; s.values)
+    .concat(band ? band.lower.concat(band.upper) : []).filter(v =&gt; v != null);
+  if (!all.length) { g.append(&quot;text&quot;).attr(&quot;fill&quot;, THEME.muted).text(&quot;No data in this range&quot;); return; }
+  let [lo, hi] = d3.extent(all);
+  if (spec.refLine) { lo = Math.min(lo, spec.refLine.value); hi = Math.max(hi, spec.refLine.value); }
+  const pad = (hi - lo) * 0.22 || Math.abs(hi) * 0.1 || 1;
+  const x = isPoint ? d3.scalePoint().domain(spec.x).range([0, w]).padding(0.35)
+                    : d3.scaleUtc().domain(d3.extent(xs)).range([0, w]);
+  const X = i =&gt; (isPoint ? x(spec.x[i]) : x(xs[i]));
+  // Values that never go below zero keep zero as the floor instead of padding into negatives.
+  const y = d3.scaleLinear().domain([lo &gt;= 0 &amp;&amp; lo - pad &lt; 0 ? 0 : lo - pad, hi + pad]).nice().range([h, 0]);
+
+  yAxis(g, y, w, spec.yLabel, tickFmt(spec));
+  const xa = g.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(0,${h})`)
+    .call(isPoint ? d3.axisBottom(x).tickSizeOuter(0)
+                  : d3.axisBottom(x).ticks(Math.max(2, Math.floor(w / 95))).tickSizeOuter(0));
+  styleXAxis(xa);
+  if (y.domain()[0] &lt; 0 &amp;&amp; y.domain()[1] &gt; 0)
+    g.append(&quot;line&quot;).attr(&quot;x1&quot;, 0).attr(&quot;x2&quot;, w).attr(&quot;y1&quot;, y(0)).attr(&quot;y2&quot;, y(0)).attr(&quot;stroke&quot;, THEME.axis);
+  if (spec.refLine) {
+    g.append(&quot;line&quot;).attr(&quot;x1&quot;, 0).attr(&quot;x2&quot;, w).attr(&quot;y1&quot;, y(spec.refLine.value)).attr(&quot;y2&quot;, y(spec.refLine.value))
+      .attr(&quot;stroke&quot;, THEME.muted).attr(&quot;stroke-dasharray&quot;, &quot;4 4&quot;);
+    g.append(&quot;text&quot;).attr(&quot;x&quot;, 4).attr(&quot;y&quot;, y(spec.refLine.value) - 5).attr(&quot;fill&quot;, THEME.muted)
+      .attr(&quot;font-size&quot;, 11).text(spec.refLine.label);
+  }
+  if (multi) legend(svg, legendItems, m.left, 12);
+
+  // Shaded band (e.g. the Fed&#x27;s target range) drawn under the lines.
+  if (band) {
+    const area = d3.area().defined((d, i) =&gt; band.lower[i] != null &amp;&amp; band.upper[i] != null)
+      .x((d, i) =&gt; X(i)).y0((d, i) =&gt; y(band.lower[i])).y1((d, i) =&gt; y(band.upper[i])).curve(d3.curveStepAfter);
+    g.append(&quot;path&quot;).datum(spec.x).attr(&quot;fill&quot;, band.color).attr(&quot;fill-opacity&quot;, 0.28).attr(&quot;d&quot;, area);
+  }
+
+  const idxs = d3.range(spec.x.length);
+  spec.series.forEach(s =&gt; {
+    const line = d3.line().defined(i =&gt; s.values[i] != null).x(i =&gt; X(i)).y(i =&gt; y(s.values[i]))
+      .curve(isPoint ? d3.curveMonotoneX : (spec.step ? d3.curveStepAfter : d3.curveMonotoneX));
+    g.append(&quot;path&quot;).datum(idxs).attr(&quot;fill&quot;, &quot;none&quot;).attr(&quot;stroke&quot;, s.color).attr(&quot;stroke-width&quot;, 2)
+      .attr(&quot;stroke-dasharray&quot;, s.dashed ? &quot;6 4&quot; : null).attr(&quot;stroke-linejoin&quot;, &quot;round&quot;).attr(&quot;d&quot;, line);
+    if (isPoint) idxs.filter(i =&gt; s.values[i] != null).forEach(i =&gt;
+      g.append(&quot;circle&quot;).attr(&quot;cx&quot;, X(i)).attr(&quot;cy&quot;, y(s.values[i])).attr(&quot;r&quot;, 3).attr(&quot;fill&quot;, s.color));
+  });
+
+  // Annotations: latest value first (always kept), then peak and low.
+  const placer = new Placer({x0: -m.left + 4, x1: w + m.right - 2, y0: -m.top + (multi ? 24 : 2), y1: h - 2});
+  const ann = g.append(&quot;g&quot;);
+  spec.series.forEach(s =&gt; {
+    if (s.annotate === false) return;
+    const idx = s.values.map((v, i) =&gt; [v, i]).filter(p =&gt; p[0] != null);
+    if (!idx.length) return;
+    const last = idx[idx.length - 1];
+    const lx = X(last[1]), ly = y(last[0]);
+    dot(ann, lx, ly, s.color);
+    const t = halo(ann.append(&quot;text&quot;).attr(&quot;x&quot;, lx - 6).attr(&quot;y&quot;, ly - 9).attr(&quot;text-anchor&quot;, &quot;end&quot;)
+      .attr(&quot;font-size&quot;, 11.5).attr(&quot;fill&quot;, THEME.muted));
+    t.append(&quot;tspan&quot;).text(multi ? s.label + &quot; &quot; : (isPoint ? label(last[1]) + &quot; &quot; : &quot;Latest &quot;));
+    t.append(&quot;tspan&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-weight&quot;, 600).text(fmt(last[0]));
+    placer.place(t, [0, -13, 22, 35, -26]);
+  });
+  spec.series.forEach(s =&gt; {
+    if (s.annotate === false) return;
+    const idx = s.values.map((v, i) =&gt; [v, i]).filter(p =&gt; p[0] != null);
+    if (idx.length &lt; 3) return;
+    const last = idx[idx.length - 1][1];
+    const peak = idx.reduce((a, b) =&gt; (b[0] &gt; a[0] ? b : a));
+    const low = idx.reduce((a, b) =&gt; (b[0] &lt; a[0] ? b : a));
+    [[peak, &quot;Peak&quot;, -1], [low, &quot;Low&quot;, 1]].forEach(([p, name, dir]) =&gt; {
+      if (p[1] === last || (name === &quot;Low&quot; &amp;&amp; p[1] === peak[1])) return;
+      const px = X(p[1]), py = y(p[0]);
+      const title = multi ? `${s.label} ${name.toLowerCase()} ${label(p[1])}` : `${name} ${label(p[1])}`;
+      if (annotate(ann, placer, px, py, title, fmt(p[0]), dir))
+        dot(ann, px, py, s.color);
+    });
+  });
+
+  // Crosshair + tooltip
+  const cross = g.append(&quot;line&quot;).attr(&quot;y1&quot;, 0).attr(&quot;y2&quot;, h).attr(&quot;stroke&quot;, THEME.muted)
+    .attr(&quot;stroke-dasharray&quot;, &quot;3 3&quot;).style(&quot;display&quot;, &quot;none&quot;);
+  const hov = spec.series.map(s =&gt; g.append(&quot;circle&quot;).attr(&quot;r&quot;, 4).attr(&quot;fill&quot;, s.color)
+    .attr(&quot;stroke&quot;, THEME.bg).attr(&quot;stroke-width&quot;, 2).style(&quot;display&quot;, &quot;none&quot;));
+  const bis = d3.bisector(d =&gt; d).center;
+  const nearest = px =&gt; (isPoint ? d3.minIndex(idxs, i =&gt; Math.abs(X(i) - px)) : bis(xs, x.invert(px)));
+  g.append(&quot;rect&quot;).attr(&quot;width&quot;, w).attr(&quot;height&quot;, h).attr(&quot;fill&quot;, &quot;transparent&quot;)
+    .on(&quot;mousemove&quot;, ev =&gt; {
+      const i = nearest(d3.pointer(ev)[0]);
+      const cx = X(i);
+      cross.attr(&quot;x1&quot;, cx).attr(&quot;x2&quot;, cx).style(&quot;display&quot;, null);
+      let html = `&lt;b&gt;${tipLabel(i)}&lt;/b&gt;`;
+      if (band &amp;&amp; band.lower[i] != null)
+        html += `&lt;br&gt;&lt;span class=&quot;sw&quot; style=&quot;background:${band.color};opacity:.6&quot;&gt;&lt;/span&gt;${band.label}: &lt;b&gt;${fmt(band.lower[i]).replace(spec.suffix || &quot;&quot;, &quot;&quot;)}–${fmt(band.upper[i])}&lt;/b&gt;`;
+      spec.series.forEach((s, k) =&gt; {
+        const v = s.values[i];
+        hov[k].style(&quot;display&quot;, v == null ? &quot;none&quot; : null).attr(&quot;cx&quot;, cx).attr(&quot;cy&quot;, v == null ? 0 : y(v));
+        html += `&lt;br&gt;&lt;span class=&quot;sw&quot; style=&quot;background:${s.color}&quot;&gt;&lt;/span&gt;${s.label}: &lt;b&gt;${fmt(v)}&lt;/b&gt;`;
+      });
+      showTip(html, ev);
+    })
+    .on(&quot;mouseleave&quot;, () =&gt; { cross.style(&quot;display&quot;, &quot;none&quot;); hov.forEach(c =&gt; c.style(&quot;display&quot;, &quot;none&quot;)); hideTip(); });
+}
+
+// ---------- vertical signed bars ----------
+function barPath(x0, w, yBase, yVal, r) {
+  const up = yVal &lt; yBase, hgt = Math.abs(yBase - yVal), rr = Math.min(r, hgt, w / 2);
+  if (hgt &lt; 0.5) return `M${x0},${yBase}h${w}`;
+  if (up) return `M${x0},${yBase}V${yVal + rr}Q${x0},${yVal} ${x0 + rr},${yVal}H${x0 + w - rr}Q${x0 + w},${yVal} ${x0 + w},${yVal + rr}V${yBase}Z`;
+  return `M${x0},${yBase}V${yVal - rr}Q${x0},${yVal} ${x0 + rr},${yVal}H${x0 + w - rr}Q${x0 + w},${yVal} ${x0 + w},${yVal - rr}V${yBase}Z`;
+}
+
+function drawBar(spec, W, H) {
+  const fmt = signedFmt(spec);
+  const hasOv = !!spec.overlay;
+  const m = {top: hasOv ? 48 : 28, right: 34, bottom: 30, left: 52};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, W).attr(&quot;height&quot;, H);
+  const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${m.left},${m.top})`);
+  const cats = spec.x, vals = spec.values;
+  const upC = spec.upColor || THEME.positive, downC = spec.downColor || THEME.negative;
+  const label = spec.isDate ? (c =&gt; monthFmt(parseDate(c))) : (c =&gt; c);
+  const all = vals.concat(hasOv ? spec.overlay.values : []).filter(v =&gt; v != null).concat([0]);
+  const [lo, hi] = d3.extent(all);
+  const pad = (hi - lo) * 0.18 || 1;
+  const x = d3.scaleBand().domain(cats).range([0, w]).paddingInner(cats.length &gt; 40 ? 0.12 : 0.22);
+  const y = d3.scaleLinear().domain([Math.min(0, lo - (lo &lt; 0 ? pad : 0)), hi + pad]).nice().range([h, 0]);
+  yAxis(g, y, w, spec.yLabel, tickFmt(spec));
+  const every = Math.ceil(cats.length / Math.max(2, Math.floor(w / 80)));
+  const xa = g.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickValues(cats.filter((c, i) =&gt; (cats.length - 1 - i) % every === 0)).tickFormat(label).tickSizeOuter(0));
+  styleXAxis(xa);
+  g.append(&quot;line&quot;).attr(&quot;x1&quot;, 0).attr(&quot;x2&quot;, w).attr(&quot;y1&quot;, y(0)).attr(&quot;y2&quot;, y(0)).attr(&quot;stroke&quot;, THEME.axis);
+
+  g.append(&quot;g&quot;).selectAll(&quot;path&quot;).data(cats.map((c, i) =&gt; [c, vals[i]]).filter(d =&gt; d[1] != null)).join(&quot;path&quot;)
+    .attr(&quot;d&quot;, d =&gt; barPath(x(d[0]), x.bandwidth(), y(0), y(d[1]), 3))
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? upC : downC)
+    .on(&quot;mousemove&quot;, (ev, d) =&gt; {
+      let html = `&lt;b&gt;${label(d[0])}&lt;/b&gt;&lt;br&gt;${spec.valueLabel}: &lt;b&gt;${fmt(d[1])}&lt;/b&gt;`;
+      if (hasOv) { const v = spec.overlay.values[cats.indexOf(d[0])]; html += `&lt;br&gt;${spec.overlay.label}: &lt;b&gt;${fmt(v)}&lt;/b&gt;`; }
+      showTip(html, ev);
+    })
+    .on(&quot;mouseleave&quot;, hideTip);
+
+  if (hasOv) {
+    const line = d3.line().defined(d =&gt; d[1] != null).x(d =&gt; x(d[0]) + x.bandwidth() / 2).y(d =&gt; y(d[1])).curve(d3.curveMonotoneX);
+    g.append(&quot;path&quot;).datum(cats.map((c, i) =&gt; [c, spec.overlay.values[i]])).attr(&quot;fill&quot;, &quot;none&quot;)
+      .attr(&quot;stroke&quot;, spec.overlay.color).attr(&quot;stroke-width&quot;, 2).attr(&quot;d&quot;, line).style(&quot;pointer-events&quot;, &quot;none&quot;);
+    legend(svg, [{label: spec.valueLabel + &quot; (bars)&quot;, color: upC}, spec.overlay], m.left, 12);
+  }
+
+  const placer = new Placer({x0: -m.left + 4, x1: w + m.right - 2, y0: -m.top + (hasOv ? 24 : 2), y1: h + 2});
+  const ann = g.append(&quot;g&quot;);
+  const pts = vals.map((v, i) =&gt; [v, i]).filter(p =&gt; p[0] != null);
+  if (!pts.length) return;
+  const last = pts[pts.length - 1];
+  const peak = pts.reduce((a, b) =&gt; (b[0] &gt; a[0] ? b : a));
+  const low = pts.reduce((a, b) =&gt; (b[0] &lt; a[0] ? b : a));
+  const cx = i =&gt; x(cats[i]) + x.bandwidth() / 2;
+  const mark = (p, title) =&gt; {
+    const dir = p[0] &gt;= 0 ? -1 : 1;
+    annotate(ann, placer, cx(p[1]), y(p[0]), title, fmt(p[0]), dir);
+  };
+  mark(last, &quot;Latest &quot; + label(cats[last[1]]));
+  if (peak[1] !== last[1]) mark(peak, &quot;Peak &quot; + label(cats[peak[1]]));
+  if (low[1] !== last[1] &amp;&amp; low[1] !== peak[1]) mark(low, &quot;Low &quot; + label(cats[low[1]]));
+}
+
+// ---------- horizontal ranked bars ----------
+function drawHBar(spec, W, H) {
+  const fmt = signedFmt(spec);
+  const labels = spec.labels, vals = spec.values;
+  const tmp = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, 10).attr(&quot;height&quot;, 10);
+  const lw = d3.max(labels, l =&gt; { const t = tmp.append(&quot;text&quot;).attr(&quot;font-size&quot;, 12.5).text(l); const n = t.node().getComputedTextLength(); t.remove(); return n; }) || 80;
+  tmp.remove();
+  const m = {top: 10, right: 60, bottom: 34, left: lw + 16};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, W).attr(&quot;height&quot;, H);
+  const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${m.left},${m.top})`);
+  const ext = d3.extent(vals.filter(v =&gt; v != null).concat([0]));
+  const padX = (ext[1] - ext[0]) * 0.08 || 1;
+  const x = d3.scaleLinear().domain([ext[0] &lt; 0 ? ext[0] - padX : 0, ext[1] + padX]).nice().range([0, w]);
+  const y = d3.scaleBand().domain(labels).range([0, h]).paddingInner(0.28);
+  const xa = g.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(0,${h})`).call(d3.axisBottom(x).ticks(5).tickSize(-h).tickFormat(d3.format(&quot;~g&quot;)));
+  xa.select(&quot;.domain&quot;).remove(); xa.selectAll(&quot;.tick line&quot;).attr(&quot;stroke&quot;, THEME.grid);
+  xa.selectAll(&quot;.tick text&quot;).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5);
+  if (spec.xLabel) g.append(&quot;text&quot;).attr(&quot;x&quot;, w).attr(&quot;y&quot;, h + 30).attr(&quot;text-anchor&quot;, &quot;end&quot;).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).text(spec.xLabel);
+  g.append(&quot;line&quot;).attr(&quot;x1&quot;, x(0)).attr(&quot;x2&quot;, x(0)).attr(&quot;y1&quot;, 0).attr(&quot;y2&quot;, h).attr(&quot;stroke&quot;, THEME.axis);
+  const rows = labels.map((l, i) =&gt; [l, vals[i]]);
+  g.selectAll(&quot;.lab&quot;).data(rows).join(&quot;text&quot;).attr(&quot;x&quot;, -10).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
+    .attr(&quot;text-anchor&quot;, &quot;end&quot;).attr(&quot;dominant-baseline&quot;, &quot;middle&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-size&quot;, 12.5).text(d =&gt; d[0]);
+  g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
+    .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
+    .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
+  g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
+    .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
+    .attr(&quot;text-anchor&quot;, d =&gt; d[1] &gt;= 0 ? &quot;start&quot; : &quot;end&quot;).attr(&quot;dominant-baseline&quot;, &quot;middle&quot;)
+    .attr(&quot;fill&quot;, THEME.text).attr(&quot;font-size&quot;, 12).attr(&quot;font-weight&quot;, 600).text(d =&gt; fmt(d[1]));
+}
+
+// ---------- heatmap ----------
+function drawHeatmap(spec, W, H) {
+  const fmt = spec.signed ? signedFmt(spec) : makeFmt(spec);
+  const rows = spec.rows, cols = spec.cols, V = spec.values;
+  const colLabel = spec.colsAreDates ? (c =&gt; monthFmt(parseDate(c))) : (c =&gt; c);
+  const tmp = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, 10).attr(&quot;height&quot;, 10);
+  const lw = d3.max(rows, l =&gt; { const t = tmp.append(&quot;text&quot;).attr(&quot;font-size&quot;, 12).text(l); const n = t.node().getComputedTextLength(); t.remove(); return n; }) || 40;
+  tmp.remove();
+  const m = {top: 50, right: 12, bottom: 48, left: lw + 14};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select(&quot;#chart&quot;).append(&quot;svg&quot;).attr(&quot;width&quot;, W).attr(&quot;height&quot;, H);
+  const g = svg.append(&quot;g&quot;).attr(&quot;transform&quot;, `translate(${m.left},${m.top})`);
+
+  const flat = [];
+  V.forEach((r, i) =&gt; r.forEach((v, j) =&gt; { if (v != null) flat.push({v, i, j}); }));
+  if (!flat.length) { g.append(&quot;text&quot;).attr(&quot;fill&quot;, THEME.muted).text(&quot;No data in this range&quot;); return; }
+  const c = spec.center || 0;
+  const span = d3.quantile(flat.map(d =&gt; Math.abs(d.v - c)).sort(d3.ascending), spec.clampQuantile || 0.95) || 1;
+  const interp = d3.piecewise(d3.interpolateLab, [spec.lowColor, THEME.neutral, spec.highColor]);
+  // Square-root mapping lifts small differences off the neutral midpoint.
+  const color = v =&gt; { const d = (v - c) / span; return interp(0.5 + 0.5 * Math.sign(d) * Math.sqrt(Math.min(1, Math.abs(d)))); };
+
+  const x = d3.scaleBand().domain(d3.range(cols.length)).range([0, w]).paddingInner(cols.length &gt; 30 ? 0.06 : 0.08);
+  const y = d3.scaleBand().domain(d3.range(rows.length)).range([0, h]).paddingInner(0.1);
+
+  // hatch pattern for cells the agency did not publish
+  const defs = svg.append(&quot;defs&quot;);
+  defs.append(&quot;pattern&quot;).attr(&quot;id&quot;, &quot;hatch&quot;).attr(&quot;width&quot;, 6).attr(&quot;height&quot;, 6).attr(&quot;patternUnits&quot;, &quot;userSpaceOnUse&quot;)
+    .attr(&quot;patternTransform&quot;, &quot;rotate(45)&quot;).append(&quot;line&quot;).attr(&quot;x1&quot;, 0).attr(&quot;y1&quot;, 0).attr(&quot;x2&quot;, 0).attr(&quot;y2&quot;, 6)
+    .attr(&quot;stroke&quot;, &quot;#5A5A5A&quot;).attr(&quot;stroke-width&quot;, 1.5);
+
+  g.selectAll(&quot;.rl&quot;).data(rows).join(&quot;text&quot;).attr(&quot;x&quot;, -8).attr(&quot;y&quot;, (d, i) =&gt; y(i) + y.bandwidth() / 2)
+    .attr(&quot;text-anchor&quot;, &quot;end&quot;).attr(&quot;dominant-baseline&quot;, &quot;middle&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-size&quot;, 12).text(d =&gt; d);
+
+  const cells = [];
+  V.forEach((r, i) =&gt; r.forEach((v, j) =&gt; { if (!spec.hide[i][j]) cells.push({v, i, j}); }));
+  const hasMissing = cells.some(d =&gt; d.v == null);
+  g.selectAll(&quot;.cell&quot;).data(cells).join(&quot;rect&quot;)
+    .attr(&quot;x&quot;, d =&gt; x(d.j)).attr(&quot;y&quot;, d =&gt; y(d.i)).attr(&quot;width&quot;, x.bandwidth()).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 2)
+    .attr(&quot;fill&quot;, d =&gt; d.v == null ? &quot;url(#hatch)&quot; : color(d.v))
+    .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${rows[d.i]}&lt;/b&gt;&lt;br&gt;&lt;span class=&quot;k&quot;&gt;${colLabel(cols[d.j])}&lt;/span&gt;&lt;br&gt;${d.v == null ? &quot;Not published&quot; : &quot;&lt;b&gt;&quot; + fmt(d.v) + &quot;&lt;/b&gt;&quot;}`, ev))
+    .on(&quot;mouseleave&quot;, hideTip);
+
+  const textColor = v =&gt; (d3.lab(color(v)).l &gt; 62 ? &quot;#161616&quot; : &quot;#F4F4F4&quot;);
+  const fitsAll = spec.showValues === &quot;all&quot; || (spec.showValues === &quot;auto&quot; &amp;&amp; x.bandwidth() &gt;= 40 &amp;&amp; y.bandwidth() &gt;= 16);
+  if (fitsAll) {
+    g.selectAll(&quot;.cv&quot;).data(cells.filter(d =&gt; d.v != null)).join(&quot;text&quot;)
+      .attr(&quot;x&quot;, d =&gt; x(d.j) + x.bandwidth() / 2).attr(&quot;y&quot;, d =&gt; y(d.i) + y.bandwidth() / 2)
+      .attr(&quot;text-anchor&quot;, &quot;middle&quot;).attr(&quot;dominant-baseline&quot;, &quot;central&quot;).attr(&quot;font-size&quot;, 11)
+      .attr(&quot;fill&quot;, d =&gt; textColor(d.v)).style(&quot;pointer-events&quot;, &quot;none&quot;).text(d =&gt; fmt(d.v));
+  }
+
+  // x axis labels
+  const every = spec.colsAreDates ? null : Math.ceil(cols.length / Math.max(2, Math.floor(w / 70)));
+  const ticks = d3.range(cols.length).filter(j =&gt; spec.colsAreDates
+      ? (parseDate(cols[j]).getUTCMonth() === 0 || (cols.length &lt;= 14 &amp;&amp; j % 2 === 0))
+      : (cols.length - 1 - j) % every === 0);
+  const tf = spec.colsAreDates ? (j =&gt; { const d = parseDate(cols[j]); return d.getUTCMonth() === 0 &amp;&amp; cols.length &gt; 14 ? d3.utcFormat(&quot;%Y&quot;)(d) : monthFmt(d); }) : (j =&gt; cols[j]);
+  g.selectAll(&quot;.xl&quot;).data(ticks).join(&quot;text&quot;).attr(&quot;x&quot;, j =&gt; x(j) + (spec.colsAreDates &amp;&amp; cols.length &gt; 14 ? 0 : x.bandwidth() / 2))
+    .attr(&quot;y&quot;, h + 16).attr(&quot;text-anchor&quot;, spec.colsAreDates &amp;&amp; cols.length &gt; 14 ? &quot;start&quot; : &quot;middle&quot;)
+    .attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).text(tf);
+
+  // extremes: outline the highest and lowest cells, describe them under the grid
+  const hiC = flat.reduce((a, b) =&gt; (b.v &gt; a.v ? b : a)), loC = flat.reduce((a, b) =&gt; (b.v &lt; a.v ? b : a));
+  [[hiC, &quot;▲&quot;], [loC, &quot;▼&quot;]].forEach(([d, sym]) =&gt; {
+    g.append(&quot;rect&quot;).attr(&quot;x&quot;, x(d.j) - 1.5).attr(&quot;y&quot;, y(d.i) - 1.5).attr(&quot;width&quot;, x.bandwidth() + 3).attr(&quot;height&quot;, y.bandwidth() + 3)
+      .attr(&quot;rx&quot;, 3).attr(&quot;fill&quot;, &quot;none&quot;).attr(&quot;stroke&quot;, THEME.text).attr(&quot;stroke-width&quot;, 2).style(&quot;pointer-events&quot;, &quot;none&quot;);
+    if (!fitsAll &amp;&amp; x.bandwidth() &gt;= 11) g.append(&quot;text&quot;).attr(&quot;x&quot;, x(d.j) + x.bandwidth() / 2).attr(&quot;y&quot;, y(d.i) + y.bandwidth() / 2)
+      .attr(&quot;text-anchor&quot;, &quot;middle&quot;).attr(&quot;dominant-baseline&quot;, &quot;central&quot;).attr(&quot;font-size&quot;, Math.min(11, x.bandwidth() - 2))
+      .attr(&quot;fill&quot;, textColor(d.v)).style(&quot;pointer-events&quot;, &quot;none&quot;).text(sym);
+  });
+  const note = g.append(&quot;text&quot;).attr(&quot;x&quot;, 0).attr(&quot;y&quot;, h + 38).attr(&quot;font-size&quot;, 12).attr(&quot;fill&quot;, THEME.muted);
+  const part = (sym, label, d) =&gt; {
+    note.append(&quot;tspan&quot;).text(`${sym} ${label} `);
+    note.append(&quot;tspan&quot;).attr(&quot;fill&quot;, THEME.text).attr(&quot;font-weight&quot;, 600).text(fmt(d.v));
+    note.append(&quot;tspan&quot;).text(spec.calendar ? ` ${cols[d.j]} ${rows[d.i]}     ` : ` ${rows[d.i]}, ${colLabel(cols[d.j])}     `);
+  };
+  part(&quot;▲&quot;, &quot;Highest&quot;, hiC); part(&quot;▼&quot;, &quot;Lowest&quot;, loC);
+
+  // color legend
+  const lgW = Math.min(220, w * 0.4), lgX = w - lgW, lgY = -34;
+  const gid = &quot;lg&quot; + Math.random().toString(36).slice(2);
+  const lg = defs.append(&quot;linearGradient&quot;).attr(&quot;id&quot;, gid);
+  d3.range(0, 1.0001, 0.1).forEach(t =&gt; lg.append(&quot;stop&quot;).attr(&quot;offset&quot;, t).attr(&quot;stop-color&quot;, interp(t)));
+  g.append(&quot;rect&quot;).attr(&quot;x&quot;, lgX).attr(&quot;y&quot;, lgY).attr(&quot;width&quot;, lgW).attr(&quot;height&quot;, 9).attr(&quot;rx&quot;, 2).attr(&quot;fill&quot;, `url(#${gid})`);
+  const lf = makeFmt(spec);
+  [[0, c - span, &quot;start&quot;], [0.5, c, &quot;middle&quot;], [1, c + span, &quot;end&quot;]].forEach(([t, v, a]) =&gt;
+    g.append(&quot;text&quot;).attr(&quot;x&quot;, lgX + t * lgW).attr(&quot;y&quot;, lgY + 22).attr(&quot;text-anchor&quot;, a).attr(&quot;fill&quot;, THEME.muted)
+      .attr(&quot;font-size&quot;, 11).text((t === 0 ? &quot;≤ &quot; : t === 1 ? &quot;≥ &quot; : &quot;&quot;) + lf(v)));
+  if (spec.legendLabel) g.append(&quot;text&quot;).attr(&quot;x&quot;, lgX - 10).attr(&quot;y&quot;, lgY + 8).attr(&quot;text-anchor&quot;, &quot;end&quot;)
+    .attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).text(spec.legendLabel);
+  if (hasMissing) {
+    g.append(&quot;rect&quot;).attr(&quot;x&quot;, 0).attr(&quot;y&quot;, lgY).attr(&quot;width&quot;, 12).attr(&quot;height&quot;, 9).attr(&quot;fill&quot;, &quot;url(#hatch)&quot;).attr(&quot;stroke&quot;, &quot;#5A5A5A&quot;);
+    g.append(&quot;text&quot;).attr(&quot;x&quot;, 17).attr(&quot;y&quot;, lgY + 8).attr(&quot;fill&quot;, THEME.muted).attr(&quot;font-size&quot;, 11.5).text(&quot;Not published&quot;);
+  }
+}
+
+// ---------- boot ----------
+const DRAW = {line: drawLine, bar: drawBar, hbar: drawHBar, heatmap: drawHeatmap};
+let lastW = 0;
+function render() {
+  const el = document.getElementById(&quot;chart&quot;);
+  const W = el.clientWidth;
+  if (W &lt; 60 || Math.abs(W - lastW) &lt; 2) return;   // hidden tab or no change
+  lastW = W; el.innerHTML = &quot;&quot;; hideTip();
+  try { DRAW[KIND](SPEC, W, SPEC.height); }
+  catch (e) { el.innerHTML = &#x27;&lt;div class=&quot;err&quot;&gt;Chart error: &#x27; + e.message + &#x27;&lt;/div&gt;&#x27;; console.error(e); }
+}
+loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;https://unpkg.com/d3@7.9.0/dist/d3.min.js&quot;], () =&gt; {
+  parseDate = d3.utcParse(&quot;%Y-%m-%d&quot;);
+  monthFmt = d3.utcFormat(&quot;%b %Y&quot;);
+  render();
+  // Charts on a hidden tab have zero width until the tab opens. Some browsers never
+  // send a resize event to those frames, so also check the width twice a second;
+  // render() returns at once when the width has not changed.
+  new ResizeObserver(render).observe(document.documentElement);
+  window.addEventListener(&quot;resize&quot;, render);
+  setInterval(render, 500);
+});
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe><div class="tbl"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>President</th>
+      <th>Term</th>
+      <th>From</th>
+      <th>To</th>
+      <th>Real GDP growth, whole term (%)</th>
+      <th>Real GDP growth per year (%)</th>
+      <th>Growth type</th>
+      <th>Industries adding to growth (of 22)</th>
+      <th>Inflation, whole term (%)</th>
+      <th>Inflation per year (%)</th>
+      <th>Growth type based on</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Harry S. Truman</td>
+      <td>2nd term</td>
+      <td>1949Q1</td>
+      <td>1952Q4</td>
+      <td>24.06</td>
+      <td>5.54</td>
+      <td>Not available</td>
+      <td></td>
+      <td>10.95</td>
+      <td>2.63</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Dwight D. Eisenhower</td>
+      <td>1st term</td>
+      <td>1953Q1</td>
+      <td>1956Q4</td>
+      <td>12.26</td>
+      <td>2.93</td>
+      <td>Not available</td>
+      <td></td>
+      <td>3.87</td>
+      <td>0.95</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Dwight D. Eisenhower</td>
+      <td>2nd term</td>
+      <td>1957Q1</td>
+      <td>1960Q4</td>
+      <td>8.70</td>
+      <td>2.11</td>
+      <td>Not available</td>
+      <td></td>
+      <td>7.84</td>
+      <td>1.91</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>John F. Kennedy</td>
+      <td>Term (to Nov 1963)</td>
+      <td>1961Q1</td>
+      <td>1963Q4</td>
+      <td>16.71</td>
+      <td>5.29</td>
+      <td>Not available</td>
+      <td></td>
+      <td>3.15</td>
+      <td>1.10</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Lyndon B. Johnson</td>
+      <td>Rest of Kennedy term</td>
+      <td>1964Q1</td>
+      <td>1964Q4</td>
+      <td>5.16</td>
+      <td>5.16</td>
+      <td>Not available</td>
+      <td></td>
+      <td>1.62</td>
+      <td>1.39</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Lyndon B. Johnson</td>
+      <td>Full term</td>
+      <td>1965Q1</td>
+      <td>1968Q4</td>
+      <td>22.15</td>
+      <td>5.13</td>
+      <td>Not available</td>
+      <td></td>
+      <td>14.13</td>
+      <td>3.36</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Richard Nixon</td>
+      <td>1st term</td>
+      <td>1969Q1</td>
+      <td>1972Q4</td>
+      <td>13.65</td>
+      <td>3.25</td>
+      <td>Not available</td>
+      <td></td>
+      <td>19.61</td>
+      <td>4.58</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Richard Nixon</td>
+      <td>2nd term (to Aug 1974)</td>
+      <td>1973Q1</td>
+      <td>1974Q2</td>
+      <td>3.37</td>
+      <td>2.24</td>
+      <td>Not available</td>
+      <td></td>
+      <td>15.46</td>
+      <td>10.06</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Gerald Ford</td>
+      <td>Rest of Nixon term</td>
+      <td>1974Q3</td>
+      <td>1976Q4</td>
+      <td>5.55</td>
+      <td>2.19</td>
+      <td>Not available</td>
+      <td></td>
+      <td>19.07</td>
+      <td>7.23</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Jimmy Carter</td>
+      <td>Term</td>
+      <td>1977Q1</td>
+      <td>1980Q4</td>
+      <td>13.40</td>
+      <td>3.19</td>
+      <td>Not available</td>
+      <td></td>
+      <td>48.55</td>
+      <td>10.40</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Ronald Reagan</td>
+      <td>1st term</td>
+      <td>1981Q1</td>
+      <td>1984Q4</td>
+      <td>13.73</td>
+      <td>3.27</td>
+      <td>Not available</td>
+      <td></td>
+      <td>21.22</td>
+      <td>4.93</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Ronald Reagan</td>
+      <td>2nd term</td>
+      <td>1985Q1</td>
+      <td>1988Q4</td>
+      <td>16.26</td>
+      <td>3.84</td>
+      <td>Not available</td>
+      <td></td>
+      <td>14.66</td>
+      <td>3.48</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>George H. W. Bush</td>
+      <td>Term</td>
+      <td>1989Q1</td>
+      <td>1992Q4</td>
+      <td>9.15</td>
+      <td>2.21</td>
+      <td>Not available</td>
+      <td></td>
+      <td>17.82</td>
+      <td>4.19</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Bill Clinton</td>
+      <td>1st term</td>
+      <td>1993Q1</td>
+      <td>1996Q4</td>
+      <td>14.01</td>
+      <td>3.33</td>
+      <td>Not available</td>
+      <td></td>
+      <td>11.62</td>
+      <td>2.79</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Bill Clinton</td>
+      <td>2nd term</td>
+      <td>1997Q1</td>
+      <td>2000Q4</td>
+      <td>18.21</td>
+      <td>4.27</td>
+      <td>Broad</td>
+      <td>21.00</td>
+      <td>10.16</td>
+      <td>2.45</td>
+      <td>annual industry data for 3 of 4 years (1998-2000)</td>
+    </tr>
+    <tr>
+      <td>George W. Bush</td>
+      <td>1st term</td>
+      <td>2001Q1</td>
+      <td>2004Q4</td>
+      <td>10.13</td>
+      <td>2.44</td>
+      <td>Broad</td>
+      <td>20.00</td>
+      <td>9.11</td>
+      <td>2.20</td>
+      <td>annual industry data</td>
+    </tr>
+    <tr>
+      <td>George W. Bush</td>
+      <td>2nd term</td>
+      <td>2005Q1</td>
+      <td>2008Q4</td>
+      <td>5.20</td>
+      <td>1.27</td>
+      <td>Broad</td>
+      <td>14.00</td>
+      <td>10.61</td>
+      <td>2.55</td>
+      <td>annual industry data</td>
+    </tr>
+    <tr>
+      <td>Barack Obama</td>
+      <td>1st term</td>
+      <td>2009Q1</td>
+      <td>2012Q4</td>
+      <td>6.09</td>
+      <td>1.49</td>
+      <td>Mixed</td>
+      <td>16.00</td>
+      <td>9.32</td>
+      <td>2.25</td>
+      <td>quarterly industry data</td>
+    </tr>
+    <tr>
+      <td>Barack Obama</td>
+      <td>2nd term</td>
+      <td>2013Q1</td>
+      <td>2016Q4</td>
+      <td>10.37</td>
+      <td>2.50</td>
+      <td>Broad</td>
+      <td>21.00</td>
+      <td>5.15</td>
+      <td>1.26</td>
+      <td>quarterly industry data</td>
+    </tr>
+    <tr>
+      <td>Donald Trump</td>
+      <td>1st term</td>
+      <td>2017Q1</td>
+      <td>2020Q4</td>
+      <td>7.71</td>
+      <td>1.87</td>
+      <td>Broad</td>
+      <td>17.00</td>
+      <td>7.83</td>
+      <td>1.90</td>
+      <td>quarterly industry data</td>
+    </tr>
+    <tr>
+      <td>Joe Biden</td>
+      <td>Term</td>
+      <td>2021Q1</td>
+      <td>2024Q4</td>
+      <td>13.71</td>
+      <td>3.26</td>
+      <td>Broad</td>
+      <td>18.00</td>
+      <td>21.42</td>
+      <td>4.97</td>
+      <td>quarterly industry data</td>
+    </tr>
+    <tr>
+      <td>Donald Trump</td>
+      <td>2nd term (in progress)</td>
+      <td>2025Q1</td>
+      <td>2026Q3</td>
+      <td>4.32</td>
+      <td>2.45</td>
+      <td>Broad</td>
+      <td>16.00</td>
+      <td>5.72</td>
+      <td>3.08</td>
+      <td>quarterly industry data</td>
+    </tr>
+  </tbody>
+</table></div></section><section class="pane"><div class="cap"><p>Total public debt outstanding from the U.S. Treasury's Debt to the Penny, reported every business day, with the official debt-to-GDP ratio. Orange marks debt being added, blue marks debt paid down. Long-run charts show the full history; the monthly charts follow the date range filter.</p></div><div class="cols"><div class="col"><div class="metric" title="Total public debt outstanding: debt held by the public plus intragovernmental holdings."><div class="ml">Total federal debt, Dec 23, 2026</div><div class="mv">$40.83T</div><div class="delta neg">-$31B since Dec 22, 2026</div></div></div><div class="col"><div class="metric" title="Today&#x27;s total debt divided by nominal GDP for 2026Q3 ($33.07T at an annual rate). The official ratio is published quarterly after GDP comes out."><div class="ml">Debt-to-GDP, today (estimate)</div><div class="mv">123.5%</div><div class="delta pos">Official 2026Q3: 121.5%</div></div></div><div class="col"><div class="metric" title="Change in total debt from Dec 23, 2025 (or the business day before) to Dec 23, 2026."><div class="ml">Added in the last 12 months</div><div class="mv">+$2.46T</div><div class="delta pos">+6.4% in a year</div></div></div></div><div class="cols"><div class="col"><div class="metric" title="The last 12 months&#x27; increase divided by the calendar days in it, weekends included. Debt passed $40 trillion on Aug 18, 2026."><div class="ml">Added per day, 12-month average</div><div class="mv">+$6.7B</div><div class="delta pos">A new trillion about every 148 days</div></div></div><div class="col"><div class="metric" title="The federal fiscal year runs from October 1 to September 30; FY2027 began on October 1, 2026."><div class="ml">Added this fiscal year (FY2027)</div><div class="mv">+$662B</div><div class="delta pos">Calendar 2026 so far: +$2.32T</div></div></div><div class="col"><div class="metric" title="Debt held by the public is owed to investors, including foreign governments and the Federal Reserve. Intragovernmental holdings are owed to federal trust funds such as Social Security."><div class="ml">Debt held by the public</div><div class="mv">$33.05T</div><div class="delta pos">Owed to government trust funds: $7.78T</div></div></div></div><h3>Total federal debt since 1993</h3><div class="cap"><p>Total public debt at the end of each month, in trillions of dollars, split into debt held by the public and intragovernmental holdings from February 2003, when Treasury began reporting the split every month. Flat stretches are periods when borrowing hit the legal debt limit.</p></div><iframe loading="lazy" style="height:388px" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;style&gt;
   html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;

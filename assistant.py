@@ -109,6 +109,16 @@ def context() -> str:
     bq = _read("buffett_quarterly.csv")
     if len(bq):
         parts.append("Buffett indicator by quarter, last 12 quarters:\n" + _csv(bq.tail(12)))
+    pt = _read("presidential_terms.csv")
+    if len(pt):
+        keep = [c for c in ["president", "term", "first_quarter", "last_quarter", "overall_growth_pct",
+                            "annualized_growth_pct", "growth_type", "industries_growing", "type_basis",
+                            "inflation_overall_pct", "inflation_annualized_pct"] if c in pt]
+        parts.append("GDP growth and inflation by presidential term (each four-year term is its own row; "
+                     "precomputed: overall_growth_pct is real GDP growth over the whole term, annualized_growth_pct "
+                     "per year; inflation_* is CPI inflation; growth_type is broad, mixed or narrow, not available "
+                     "before 1998). Describe these neutrally: presidents do not control the economy alone:\n" +
+                     _csv(pt[keep]))
     return "\n\n".join(parts)
 
 

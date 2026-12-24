@@ -722,6 +722,37 @@ with tab_gdp:
         with st.expander("View the data behind these charts"):
             st.dataframe(gq.drop(columns=["date"]).iloc[::-1], hide_index=True, key="t_gdp")
 
+
+    # Real GDP growth and inflation by presidential term (each four-year term on its own)
+    st.subheader("GDP growth and inflation by presidential term")
+    st.caption("Each four-year term is its own row; when a president left office mid-term, the rest of that term "
+               "is the successor's. Real GDP growth compares real GDP (chained dollars, BEA) in a term's last "
+               "quarter with the quarter before its first, so a quarter counts for whoever was in office most of "
+               "it. Inflation does the same with consumer prices (CPI-U, BLS via FRED) by month. Growth type adds "
+               "up each of 22 industries' contributions over the term and applies this dashboard's broad / mixed "
+               "/ narrow rule; BEA's industry detail starts in 1998 (quarterly from 2005), so earlier terms show "
+               "'Not available'. The economy also depends on the business cycle, Congress, the Federal Reserve "
+               "and world events, so these figures describe each period rather than credit or blame anyone.")
+    pres = load(config.PROCESSED_DIR / "presidential_terms.csv")
+    if pres is None or pres.empty:
+        st.info("The presidential-terms history fills in after the next data run.")
+    else:
+        pres = pres.copy()
+        pres["label"] = pres["president"] + " (" + pres["term"] + ")"
+        st.markdown("**Real GDP growth per year (annualized), by term**")
+        d3.hbar_chart(pres["label"], pres["annualized_growth_pct"], x_label="Percent per year", suffix="%")
+        if "inflation_annualized_pct" in pres:
+            st.markdown("**Inflation per year (annualized), by term**")
+            d3.hbar_chart(pres["label"], pres["inflation_annualized_pct"], x_label="Percent per year", suffix="%")
+        cols = {"president": "President", "term": "Term", "first_quarter": "From", "last_quarter": "To",
+                "overall_growth_pct": "Real GDP growth, whole term (%)",
+                "annualized_growth_pct": "Real GDP growth per year (%)", "growth_type": "Growth type",
+                "industries_growing": "Industries adding to growth (of 22)",
+                "inflation_overall_pct": "Inflation, whole term (%)",
+                "inflation_annualized_pct": "Inflation per year (%)", "type_basis": "Growth type based on"}
+        view = pres[[c for c in cols if c in pres]].rename(columns=cols)
+        st.dataframe(view, hide_index=True, key="t_presidents")
+
 # ---------------------------------------------------------------------------
 # Federal debt
 # ---------------------------------------------------------------------------
