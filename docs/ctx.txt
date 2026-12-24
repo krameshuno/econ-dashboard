@@ -6,6 +6,7 @@ CPI inflation over 12 months: 3.7%.
 Core CPI inflation over 12 months: 2.9%.
 Hourly earnings growth over 12 months: 3.0%.
 Rates on 2026-12-22: fed funds target 4.0-4.25%, 2-year 4.85%, 10-year 5.02%, 10y-2y spread 0.17 points, 10y-3m spread 0.57 points.
+Yield curve: NOT inverted; both spreads are positive, so 10-year yields are above short-term yields. An inversion means a negative spread.
 GDP growth in 2026Q3: 4.3% annualized.
 
 Monthly jobs, wages and prices (BLS), oldest first:
