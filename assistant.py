@@ -13,7 +13,7 @@ SYSTEM = (
     "unemployment, wages, CPI), BEA (GDP growth and which industries drove it), the Department of Labor "
     "(weekly jobless claims), the U.S. Treasury (national debt, interest rates and the yield curve) and FRED "
     "(the Buffett indicator: stock market value relative to GDP). Use only the data provided below. Units: "
-    "nonfarm and emp_* columns are thousands of jobs; unemployment, u6 and participation are percent; ahe is "
+    "nonfarm and emp_* columns are thousands of jobs; the *_yoy columns are already 12-month percent changes; unemployment, u6 and participation are percent; ahe is "
     "average hourly earnings in dollars; cpi columns are index levels (compute year-over-year percent change "
     "from the row 12 months earlier when asked about inflation); claims are people; debt *_b columns are "
     "billions of dollars; rates and yields are percent; gdp_growth is the annualized quarterly percent change. "
@@ -39,6 +39,32 @@ def context() -> str:
     parts = []
     m = _read("monthly.csv")
     if len(m):
+        last, prev = m.iloc[-1], m.iloc[-2]
+        yago = m[m["date"] == (pd.Timestamp(last["date"]) - pd.DateOffset(years=1)).strftime("%Y-%m-%d")]
+        lines = [f"LATEST READINGS (use these for 'latest' or 'now' questions). Latest month: {last['date']}.",
+                 f"Unemployment rate {last['unemployment']}% (previous month {prev['unemployment']}%); "
+                 f"U-6 {last['u6']}%; participation {last['participation']}%.",
+                 f"Nonfarm jobs {last['nonfarm']:,.0f} thousand, change from previous month "
+                 f"{last['nonfarm'] - prev['nonfarm']:+,.0f} thousand.",
+                 f"Average hourly earnings ${last['ahe']}."]
+        if len(yago):
+            y = yago.iloc[0]
+            for col, lab in [("cpi", "CPI inflation"), ("cpi_core", "Core CPI inflation")]:
+                if col in m and pd.notna(y[col]) and y[col]:
+                    lines.append(f"{lab} over 12 months: {(last[col] / y[col] - 1) * 100:.1f}%.")
+            if pd.notna(y["ahe"]) and y["ahe"]:
+                lines.append(f"Hourly earnings growth over 12 months: {(last['ahe'] / y['ahe'] - 1) * 100:.1f}%.")
+        r0 = _read("rates_daily.csv")
+        if len(r0):
+            rl = r0.iloc[-1]
+            lines.append(f"Rates on {rl['date']}: fed funds target {rl['fed_lower']}-{rl['fed_upper']}%, 2-year "
+                         f"{rl['y2']}%, 10-year {rl['y10']}%, 10y-2y spread {rl['spread_10y2y']} points, "
+                         f"10y-3m spread {rl['spread_10y3m']} points.")
+        g0 = _read("gdp_quarterly.csv")
+        if len(g0):
+            gl = g0.iloc[-1]
+            lines.append(f"GDP growth in {gl['quarter']}: {gl['gdp_growth']}% annualized.")
+        parts.append("\n".join(lines))
         parts.append("Monthly jobs, wages and prices (BLS), oldest first:\n" + _csv(m))
     g = _read("gdp_quarterly.csv")
     if len(g):

@@ -1,3 +1,13 @@
+LATEST READINGS (use these for 'latest' or 'now' questions). Latest month: 2026-11-01.
+Unemployment rate 4.0% (previous month 4.1%); U-6 7.5%; participation 61.8%.
+Nonfarm jobs 159,209 thousand, change from previous month -6 thousand.
+Average hourly earnings $38.1.
+CPI inflation over 12 months: 3.7%.
+Core CPI inflation over 12 months: 2.9%.
+Hourly earnings growth over 12 months: 3.0%.
+Rates on 2026-12-22: fed funds target 4.0-4.25%, 2-year 4.85%, 10-year 5.02%, 10y-2y spread 0.17 points, 10y-3m spread 0.57 points.
+GDP growth in 2026Q3: 4.3% annualized.
+
 Monthly jobs, wages and prices (BLS), oldest first:
 date,nonfarm,unemployment,u6,participation,ahe,cpi,cpi_core,cpi_food,cpi_energy,emp_manufacturing,emp_construction,emp_retail,emp_financial,emp_eduhealth,emp_leisure,payroll_change,payroll_change_3mo,ahe_yoy,cpi_yoy,cpi_core_yoy,cpi_food_yoy,cpi_energy_yoy,emp_manufacturing_yoy,emp_construction_yoy,emp_retail_yoy,emp_financial_yoy,emp_eduhealth_yoy,emp_leisure_yoy,real_wage_growth,nonfarm_preliminary
 2021-01-01,142863,6.4,11.2,61.4,29.93,262.687,270.387,271.195,212.47,12142,7362,15165.9,8722,23362,12801,,,,,,,,,,,,,,,False
