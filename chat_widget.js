@@ -34,13 +34,16 @@ function initChat() {
     $("aiHints").querySelectorAll("button").forEach(b => b.onclick = () => ask(b.textContent));
   }
   function reset() { chat = []; log.innerHTML = ""; bubble("bot", "Hi! Ask me about **jobs, inflation, GDP, interest rates or the national debt** in this dashboard."); hints(); }
-  async function loadModels() {
-    if (models) return;
-    try {
-      models = await (await fetch(CHAT.url + "/models")).json();
-      const best = PREF.find(m => models.includes(m)) || models[0];
-      $("aiModel").innerHTML = models.map(m => `<option${m === best ? " selected" : ""}>${m}</option>`).join("");
-    } catch (e) { $("aiModel").innerHTML = "<option>chat unavailable</option>"; models = null; }
+  let modelsReady = null;   // one shared check, so a question asked early waits for it
+  function loadModels() {
+    if (!modelsReady) modelsReady = (async () => {
+      try {
+        models = await (await fetch(CHAT.url + "/models")).json();
+        const best = PREF.find(m => models.includes(m)) || models[0];
+        $("aiModel").innerHTML = models.map(m => `<option${m === best ? " selected" : ""}>${m}</option>`).join("");
+      } catch (e) { $("aiModel").innerHTML = "<option>chat unavailable</option>"; models = null; modelsReady = null; }
+    })();
+    return modelsReady;
   }
   const ctxCache = {};
   let ctxText = null;
@@ -56,6 +59,8 @@ function initChat() {
     const out = bubble("bot", ""); out.innerHTML = '<span class="ai-dots"><i></i><i></i><i></i></span>';
     let answer = "";
     try {
+      await loadModels();
+      if (!models || !models.includes($("aiModel").value)) throw new Error("the model list could not be loaded");
       const sys = CHAT.system + "\n\nDATA\n" + await ctx();
       const r = await fetch(CHAT.url + "/chat", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model: $("aiModel").value, messages: [{ role: "system", content: sys }, ...chat.slice(-8)] }) });
