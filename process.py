@@ -404,17 +404,17 @@ def main() -> int:
     industry_raw = read_csv_or_none(config.BEA_INDUSTRY_RAW_FILE, dtype={"industry_code": str})
     if gdp_raw is None and industry_raw is None:
         print("No BEA data yet; skipping GDP outputs.")
-        try:   # presidential-terms view (needs the weekly history files; skipped until they exist)
-        import presidents
-        presidents.build()
-    except Exception as err:
-        print(f"presidents: skipped ({err})")
-    return 0
+        return 0
 
     quarterly, contributions = build_gdp(gdp_raw, industry_raw)
     for df, path in ((quarterly, config.GDP_QUARTERLY_FILE), (contributions, config.GDP_CONTRIB_FILE)):
         changed = write_csv_if_changed(df, path)
         print(f"{path.name}: {'updated' if changed else 'unchanged'}")
+    try:   # presidential-terms view (needs the history files from collect_bea_history.py)
+        import presidents
+        presidents.build()
+    except Exception as err:
+        print(f"presidents: skipped ({err})")
     return 0
 
 

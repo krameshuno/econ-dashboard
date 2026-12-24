@@ -166,7 +166,12 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Update data $(date -u +%Y-%m-%d)"
-            git push
+            for i in 1 2 3 4 5; do
+              git push && break
+              echo "Push rejected (another update landed); rebasing and retrying ($i)"
+              git pull --rebase -X theirs origin main
+              sleep $((i * 5))
+            done
             echo "New data committed; Streamlit will redeploy the dashboard." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
