@@ -246,9 +246,25 @@ const h=decodeURIComponent(location.hash.slice(1));if(h)document.querySelectorAl
 """
 
 
+CHAT_URL = "https://afise-chat.sriram882004.workers.dev"   # Cloudflare relay that holds the NRP token
+APP_URL = "https://us-jobs-inflation-gdp.streamlit.app"
+
+
+def _chat(stamp: str) -> str:
+    """The floating Ask AI window; questions go to NRP through the Cloudflare relay."""
+    js = (ROOT / "chat_widget.js").read_text() if (ROOT / "chat_widget.js").exists() else ""
+    css = (ROOT / "chat_widget.css").read_text() if (ROOT / "chat_widget.css").exists() else ""
+    if not js:
+        return ""
+    import assistant
+    cfg = {"url": CHAT_URL, "system": assistant.SYSTEM, "app": APP_URL, "prefix": "", "built": stamp}
+    return f"<script>const CHAT={json.dumps(cfg)};\n{js}\ninitChat();</script><style>{css}</style>"
+
+
 def build() -> Path:
     sys.modules["streamlit"] = _fake_streamlit()
     import os
+    os.environ["BUILDING_STATIC_SITE"] = "1"   # app.py skips its live-only chat window
     cwd = os.getcwd()
     os.chdir(ROOT)
     try:
@@ -269,7 +285,10 @@ def build() -> Path:
            f"{_page.render()}"
            f'<div class="side">{"".join(side)}<p>Data last updated {stamp}. Data: BLS, BEA, U.S. Treasury, '
            f"Department of Labor and FRED. The date range is the last few years, the dashboard's default.</p></div>"
-           f"</main><script>{JS}</script></body></html>")
+           f"</main><script>{JS}</script>{_chat(stamp)}</body></html>")
+    import assistant
+    (OUT.parent / "ctx.txt").parent.mkdir(exist_ok=True)
+    (OUT.parent / "ctx.txt").write_text(assistant.context()[:110000])
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(doc)
     (OUT.parent / ".nojekyll").write_text("")
