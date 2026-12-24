@@ -1024,7 +1024,7 @@ if not os.environ.get("BUILDING_STATIC_SITE"):
             if not _token:
                 st.info("The chat is not set up yet: add NRP_LLM_TOKEN to the app's secrets.")
             else:
-                @st.cache_data(ttl=600, show_spinner=False)
+                @st.cache_data(ttl=3600, show_spinner="Checking which NRP models are working…")
                 def _models(tk: str) -> list[str]:
                     return assistant.list_models(tk)
                 try:
