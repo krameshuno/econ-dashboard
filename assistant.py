@@ -65,6 +65,12 @@ def context() -> str:
             lines.append(f"Rates on {rl['date']}: fed funds target {rl['fed_lower']}-{rl['fed_upper']}%, 2-year "
                          f"{rl['y2']}%, 10-year {rl['y10']}%, 10y-2y spread {rl['spread_10y2y']} points, "
                          f"10y-3m spread {rl['spread_10y3m']} points.")
+            inv = [n for n, v in (("10-year minus 2-year", rl["spread_10y2y"]), ("10-year minus 3-month",
+                                                                               rl["spread_10y3m"])) if v < 0]
+            lines.append("Yield curve: " + (f"INVERTED on {', '.join(inv)} (a negative spread means the longer "
+                                             "yield is below the shorter one)." if inv else
+                                             "NOT inverted; both spreads are positive, so 10-year yields are above "
+                                             "short-term yields. An inversion means a negative spread."))
         g0 = _read("gdp_quarterly.csv")
         if len(g0):
             gl = g0.iloc[-1]

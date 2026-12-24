@@ -134,6 +134,13 @@ jobs:
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
         run: python collect_bea.py
 
+      - name: Collect GDP and price history (presidential terms)
+        id: history
+        continue-on-error: true
+        env:
+          BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
+        run: python collect_bea_history.py
+
       - name: Process data
         id: process
         continue-on-error: true
