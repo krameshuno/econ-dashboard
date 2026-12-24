@@ -295,7 +295,7 @@ date,fed_upper,fed_lower,effr,y1m,y3m,y6m,y1,y2,y5,y10,y20,y30,spread_10y2y,spre
 
 National debt summary (billions of dollars):
 as_of,total_b,public_b,intragov_b,change_day_b,prev_date,added_30d_b,added_12m_b,growth_12m_pct,per_day_b,days_per_trillion,fiscal_year,added_fytd_b,added_cytd_b,milestone_t,milestone_date,official_quarter,official_total_pct,official_public_pct,gdp_quarter,gdp_b,debt_gdp_est_pct,public_gdp_est_pct
-2026-12-22,40865.1,33058.5,7806.6,-1.7,2026-12-21,154.7,2486.7,6.48,6.81,147,2027,693.3,2351.1,40,2026-08-18,2026Q3,121.48,98.12,2026Q3,33067.8,123.58,99.97
+2026-12-23,40833.9,33053.7,7780.2,-31.2,2026-12-22,106.5,2458.5,6.41,6.74,148,2027,662.1,2319.9,40,2026-08-18,2026Q3,121.48,98.12,2026Q3,33067.8,123.49,99.96
 
 
 Buffett indicator, latest estimate (market value as % of GDP):
@@ -328,7 +328,7 @@ date,total_b,added_b,public_b,public_added_b,fiscal_year
 2026-09-01,40171.8,-3.8,32425.0,10.0,2026
 2026-10-01,40524.5,352.7,32738.4,313.4,2027
 2026-11-01,40906.0,381.5,33083.2,344.8,2027
-2026-12-01,40865.1,-40.9,33058.5,-24.7,2027
+2026-12-01,40833.9,-72.1,33053.7,-29.5,2027
 
 
 Debt as % of GDP, last 12 quarters:
