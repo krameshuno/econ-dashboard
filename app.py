@@ -180,9 +180,9 @@ if rates is not None:
     r = rates[(rates["date"] >= pd.Timestamp(start)) & (rates["date"] <= rates_end)].reset_index(drop=True)
 
 (tab_overview, tab_insights, tab_jobs, tab_sectors, tab_inflation, tab_rates, tab_gdp, tab_debt,
- tab_wages, tab_pres) = st.tabs(
+ tab_wages, tab_afford, tab_pres) = st.tabs(
     ["Overview", "Insights", "Jobs and claims", "Sectors", "Inflation", "Interest rates", "GDP growth",
-     "Federal debt", "Wages and slack", "Presidential terms"]
+     "Federal debt", "Wages and slack", "Affordability", "Presidential terms"]
 )
 
 # ---------------------------------------------------------------------------
@@ -1082,6 +1082,86 @@ if not os.environ.get("BUILDING_STATIC_SITE"):
 
 
 # ---------------------------------------------------------------------------
+# Affordability: housing and everyday costs measured against incomes and wages
+# ---------------------------------------------------------------------------
+with tab_afford:
+    aq = load(config.PROCESSED_DIR / "affordability_quarterly.csv")
+    am = load(config.PROCESSED_DIR / "affordability_monthly.csv")
+    st.subheader("Can a typical family afford a typical home?")
+    st.info("**About these numbers.** They are national, computed here from public data: the median price of "
+            "houses sold (Census/HUD, quarterly), Freddie Mac's average 30-year fixed mortgage rate, and median "
+            "family income (Census). The payment is principal and interest with 20% down; property taxes, "
+            "insurance and mortgage insurance are left out, so real costs are higher. **Delay:** Census publishes "
+            "median income once a year, about nine months after the year ends, so the most recent quarters carry "
+            "income forward with the growth in average hourly earnings (BLS) and are marked as estimates; "
+            "they are revised when Census releases the next year. Home prices are quarterly and are also revised. "
+            "Local affordability can differ a lot from the national figure.")
+    if aq is None or aq.empty:
+        st.info("Affordability data fills in after the next data run.")
+    else:
+        aq = aq.copy()
+        aq["date"] = pd.PeriodIndex(aq["quarter"], freq="Q").start_time
+        last = aq.iloc[-1]
+        est = bool(last["income_estimated"])
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric(f"Affordability index, {last['quarter']}", f"{last['affordability_index']:.0f}",
+                  "estimate" if est else "published income", delta_color="off",
+                  help="100 means a median-income family can just afford the mortgage payment on the median-priced "
+                       "home while spending 25% of income on it. Higher is more affordable.")
+        c2.metric("Payment as a share of income", f"{last['payment_share_pct']:.1f}%",
+                  f"${last['monthly_payment']:,.0f} a month", delta_color="off")
+        c3.metric("Home price to income", f"{last['price_to_income']:.1f}×",
+                  f"${last['median_home_price']:,.0f} median price", delta_color="off")
+        c4.metric("30-year mortgage rate", f"{last['mortgage_rate_pct']:.2f}%", "quarterly average",
+                  delta_color="off")
+        st.markdown("**Housing affordability index** (100 = just affordable; higher is better)")
+        d3.line_chart(aq["date"], [{"label": "Affordability index", "color": BLUE,
+                                    "values": aq["affordability_index"]}],
+                      y_label="Index", fmt=".0f", ref_line={"value": 100, "label": "Just affordable (100)"},
+                      date_format="%Y")
+        a, b = st.columns(2)
+        with a:
+            st.markdown("**Mortgage payment as a share of median family income**")
+            st.caption("Lower is more affordable. Many lenders and HUD treat 25% to 30% as the comfortable limit.")
+            d3.line_chart(aq["date"], [{"label": "Payment share", "color": ORANGE, "values": aq["payment_share_pct"]}],
+                          y_label="Percent", fmt=".1f", suffix="%", ref_line={"value": 25, "label": "25% of income"},
+                          date_format="%Y", height=280)
+        with b:
+            st.markdown("**Median home price to median family income**")
+            st.caption("How many years of income the median home costs. Lower is more affordable.")
+            d3.line_chart(aq["date"], [{"label": "Price to income", "color": PURPLE, "values": aq["price_to_income"]}],
+                          y_label="Years of income", fmt=".1f", date_format="%Y", height=280)
+        if aq["income_estimated"].any():
+            first_est = aq[aq["income_estimated"]]["quarter"].iloc[0]
+            st.caption(f"Quarters from {first_est} on use estimated income (published income grown with hourly "
+                       "earnings) until Census releases the next annual figure.")
+    if am is not None and not am.empty:
+        am = am.copy()
+        am["date"] = pd.to_datetime(am["date"])
+        rec = am[am["date"] >= am["date"].max() - pd.DateOffset(years=10)]
+        st.subheader("Everyday costs compared with wages")
+        st.caption("Year-over-year price change (BLS consumer price index) next to the year-over-year change in "
+                   "average hourly earnings of production and nonsupervisory workers (BLS). When a price line is "
+                   "above the wage line, that cost is taking a bigger bite of pay. Last 10 years shown.")
+        st.markdown("**Rent and wages**")
+        d3.line_chart(rec["date"], [{"label": "Wages", "color": BLUE, "values": rec["hourly_earnings_yoy"]},
+                                    {"label": "Rent", "color": ORANGE, "values": rec.get("cpi_rent_yoy")}],
+                      y_label="Change from a year earlier (%)", fmt=".1f", suffix="%", height=300)
+        palette = {"cpi_food_home_yoy": ("Groceries", GOLD), "cpi_electricity_yoy": ("Electricity", PURPLE),
+                   "cpi_car_insurance_yoy": ("Car insurance", MAGENTA), "cpi_gasoline_yoy": ("Gasoline", ORANGE)}
+        series = [{"label": "Wages", "color": BLUE, "values": rec["hourly_earnings_yoy"]}] + [
+            {"label": lab, "color": col, "values": rec[k], "dashed": k == "cpi_gasoline_yoy"}
+            for k, (lab, col) in palette.items() if k in rec]
+        st.markdown("**Groceries, electricity, car insurance and gasoline compared with wages**")
+        st.caption("Gasoline (dashed) swings far more than the others.")
+        d3.line_chart(rec["date"], series, y_label="Change from a year earlier (%)", fmt=".1f", suffix="%", height=320)
+        lr = am.iloc[-1]
+        rows = [("Wages (avg. hourly earnings)", lr["hourly_earnings_yoy"])] + [
+            (lab, lr[k]) for k, (lab, _c) in {**{"cpi_rent_yoy": ("Rent", None)}, **palette}.items() if k in am]
+        st.dataframe(pd.DataFrame(rows, columns=[f"Over the year to {lr['date']:%b %Y}", "Change (%)"]).round(1),
+                     hide_index=True)
+
+# ---------------------------------------------------------------------------
 # Presidential terms: GDP growth, inflation, unemployment, debt and interest rates in each term
 # ---------------------------------------------------------------------------
 with tab_pres:
@@ -1137,6 +1217,14 @@ with tab_pres:
                            "better direction: unemployment fell. 🟧 Orange (above zero): unemployment rose.")
                 d3.hbar_chart(uc["label"], uc["unemployment_change_pts"], x_label="Percentage points", fmt=".1f",
                               up_color=ORANGE, down_color=BLUE)
+        if "afford_index_change" in pres and pres["afford_index_change"].notna().any():
+            af = pres.dropna(subset=["afford_index_change"])
+            st.markdown("**Change in housing affordability over the term (index points)**")
+            st.caption("From the quarter before the term to its last quarter, on the Affordability tab's index "
+                       "(from 1971). 🟦 Blue (above zero) is the better direction: homes became more affordable. "
+                       "🟧 Orange: less affordable. Terms ending in the latest quarters use estimated income.")
+            d3.hbar_chart(af["label"], af["afford_index_change"], x_label="Index points", fmt=".1f",
+                          up_color=BLUE, down_color=ORANGE)
         if "fed_funds_avg_pct" in pres and pres["fed_funds_avg_pct"].notna().any():
             rr = pres.dropna(subset=["fed_funds_avg_pct"])
             st.markdown("**Average federal funds rate, by term (percent)**")
@@ -1157,6 +1245,9 @@ with tab_pres:
                 "debt_gdp_start_pct": "Debt/GDP at start (%)", "debt_gdp_end_pct": "Debt/GDP at end (%)",
                 "unemployment_avg_pct": "Avg. unemployment (%)", "unemployment_start_pct": "Unemployment at start (%)",
                 "unemployment_end_pct": "Unemployment at end (%)",
+                "afford_index_start": "Affordability index at start", "afford_index_end": "Affordability index at end",
+                "payment_share_start_pct": "Mortgage payment share at start (%)",
+                "payment_share_end_pct": "Mortgage payment share at end (%)",
                 "fed_funds_avg_pct": "Avg. fed funds rate (%)", "treasury_10y_avg_pct": "Avg. 10-year yield (%)",
                 "mortgage_30y_avg_pct": "Avg. 30-year mortgage (%)",
                 "type_basis": "Growth type based on", "debt_basis": "Debt based on"}

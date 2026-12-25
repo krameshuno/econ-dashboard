@@ -410,6 +410,11 @@ def main() -> int:
     for df, path in ((quarterly, config.GDP_QUARTERLY_FILE), (contributions, config.GDP_CONTRIB_FILE)):
         changed = write_csv_if_changed(df, path)
         print(f"{path.name}: {'updated' if changed else 'unchanged'}")
+    try:   # affordability tab (needs the history files from collect_bea_history.py)
+        import affordability
+        affordability.build()
+    except Exception as err:
+        print(f"affordability: skipped ({err})")
     try:   # presidential-terms view (needs the history files from collect_bea_history.py)
         import presidents
         presidents.build()

@@ -101,8 +101,40 @@ def collect_rates_history() -> None:
     write_csv_if_changed(pd.concat(frames)[["key", "date", "value"]], RATES_FILE)
 
 
+AFFORD_FILE = config.RAW_DIR / "affordability_raw.csv"
+AFFORD_SERIES = {   # FRED id -> key (all public U.S. government or Freddie Mac data)
+    "MSPUS": "median_home_price",            # Census/HUD, median sales price of houses sold, quarterly, 1963-
+    "MEFAINUSA646N": "median_family_income", # Census, median family income (current dollars), annual, 1953-
+    "MEHOINUSA646N": "median_household_income",  # Census, median household income, annual, 1984-
+    "AHETPI": "hourly_earnings",             # BLS, avg hourly earnings, production & nonsupervisory, 1964-
+    "CUSR0000SEHA": "cpi_rent",              # BLS CPI, rent of primary residence
+    "CUSR0000SAF11": "cpi_food_home",        # BLS CPI, food at home (groceries)
+    "CUSR0000SETB01": "cpi_gasoline",        # BLS CPI, gasoline
+    "CUSR0000SEHF01": "cpi_electricity",     # BLS CPI, electricity
+    "CUSR0000SETE": "cpi_car_insurance",     # BLS CPI, motor vehicle insurance
+}
+
+
+def collect_affordability() -> None:
+    import fred
+    frames = []
+    for sid, key in AFFORD_SERIES.items():
+        try:
+            d = fred.parse_fred_csv(fred.fetch_series(sid, "1947-01-01"), sid, key)
+            print(f"{sid}: {len(d)} observations, {d['date'].min()} to {d['date'].max()}")
+            frames.append(d)
+        except Exception as err:          # one missing series must not stop the rest
+            print(f"{sid} skipped: {err}")
+    if frames:
+        write_csv_if_changed(pd.concat(frames)[["key", "date", "value"]], AFFORD_FILE)
+
+
 def main() -> int:
     collect_cpi()   # FRED needs no key
+    try:
+        collect_affordability()
+    except Exception as err:
+        print(f"Affordability history skipped: {err}")
     try:
         collect_rates_history()
     except Exception as err:

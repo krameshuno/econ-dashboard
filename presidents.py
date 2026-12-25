@@ -214,6 +214,8 @@ def build() -> pd.DataFrame | None:
     q_have, a_have = set(gq["quarter"].astype(str)), set(ga["quarter"].astype(str))
     cpi = pd.read_csv(CPI_FILE).set_index("date")["value"] if CPI_FILE.exists() else pd.Series(dtype=float)
     debt = _load_debt()
+    aff_file = config.PROCESSED_DIR / "affordability_quarterly.csv"
+    aff = pd.read_csv(aff_file).set_index("quarter") if aff_file.exists() else pd.DataFrame()
     rates = _load_rates()
     rows = []
     for name, label, start, end in TERMS:
@@ -238,6 +240,16 @@ def build() -> pd.DataFrame | None:
                         "inflation_overall_pct": round((r - 1) * 100, 2),
                         "inflation_annualized_pct": round((r ** (12 / len(ms)) - 1) * 100, 2)})
         row.update(_debt(start, end, qs, debt))
+        if len(aff):
+            q0 = str(pd.Period(qs[0], freq="Q") - 1)
+            if q0 in aff.index and qs[-1] in aff.index:
+                a0, a1 = aff.loc[q0], aff.loc[qs[-1]]
+                row.update({"afford_index_start": round(float(a0["affordability_index"]), 1),
+                            "afford_index_end": round(float(a1["affordability_index"]), 1),
+                            "afford_index_change": round(float(a1["affordability_index"] - a0["affordability_index"]), 1),
+                            "payment_share_start_pct": round(float(a0["payment_share_pct"]), 1),
+                            "payment_share_end_pct": round(float(a1["payment_share_pct"]), 1),
+                            "afford_end_estimated": bool(a1["income_estimated"])})
         so_far = [m for m in _owner_months(start, end)                # months so far for a term in progress
                   if pd.Timestamp(m) < pd.Timestamp.now().normalize().replace(day=1)]
         row.update(_rates(so_far, rates))

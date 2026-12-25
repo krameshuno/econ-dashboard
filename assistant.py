@@ -109,6 +109,30 @@ def context() -> str:
     bq = _read("buffett_quarterly.csv")
     if len(bq):
         parts.append("Buffett indicator by quarter, last 12 quarters:\n" + _csv(bq.tail(12)))
+    aq = _read("affordability_quarterly.csv")
+    if len(aq):
+        l = aq.iloc[-1]
+        parts.append(
+            f"AFFORDABILITY TAB (national; computed from Census/HUD median home price, Freddie Mac 30-year rate and "
+            f"Census median family income; 20% down, principal and interest only, no taxes or insurance). Latest "
+            f"{l['quarter']}{' (income estimated: Census income lags about nine months, so recent quarters grow the last published income with hourly earnings)' if l['income_estimated'] else ''}: "
+            f"affordability index {l['affordability_index']:.1f} (100 = a median-income family can just afford the "
+            f"payment at 25% of income; higher is more affordable), payment {l['payment_share_pct']:.1f}% of income "
+            f"(${l['monthly_payment']:,.0f} a month), median price ${l['median_home_price']:,.0f}, price to income "
+            f"{l['price_to_income']:.2f}, mortgage rate {l['mortgage_rate_pct']:.2f}%.\n"
+            "Affordability by quarter, last 12 quarters:\n" +
+            _csv(aq.tail(12)[["quarter", "affordability_index", "payment_share_pct", "price_to_income",
+                              "mortgage_rate_pct", "median_home_price", "income_estimated"]]))
+        yr = aq.assign(year=aq["quarter"].str[:4]).groupby("year")["affordability_index"].mean().round(1)
+        parts.append("Affordability index, yearly average since 1971: " +
+                     ", ".join(f"{y} {v}" for y, v in yr.items()) + ".")
+    am = _read("affordability_monthly.csv")
+    if len(am):
+        l = am.iloc[-1]
+        bits = [f"{lab} {l[k]:.1f}%" for k, lab in (("hourly_earnings_yoy", "wages"), ("cpi_rent_yoy", "rent"),
+                ("cpi_food_home_yoy", "groceries"), ("cpi_gasoline_yoy", "gasoline"),
+                ("cpi_electricity_yoy", "electricity"), ("cpi_car_insurance_yoy", "car insurance")) if k in am]
+        parts.append(f"Everyday costs vs wages, change over the year to {l['date'][:7]}: " + ", ".join(bits) + ".")
     pt = _read("presidential_terms.csv")
     if len(pt):
         keep = [c for c in ["president", "term", "first_quarter", "last_quarter", "overall_growth_pct",
@@ -118,7 +142,8 @@ def context() -> str:
                             "debt_gdp_end_pct", "debt_gdp_change_pts", "debt_basis", "fed_funds_avg_pct",
                             "treasury_10y_avg_pct", "mortgage_30y_avg_pct", "unemployment_avg_pct", "unemployment_start_pct",
                             "unemployment_end_pct", "unemployment_change_pts", "fed_funds_months",
-                            "treasury_10y_months", "mortgage_30y_months"] if c in pt]
+                            "treasury_10y_months", "mortgage_30y_months", "afford_index_start", "afford_index_end",
+                            "afford_index_change", "payment_share_start_pct", "payment_share_end_pct"] if c in pt]
         parts.append(term_rankings(pt))
         parts.append("GDP growth and inflation by presidential term (each four-year term is its own row; "
                      "precomputed: overall_growth_pct is real GDP growth over the whole term, annualized_growth_pct "
@@ -168,6 +193,8 @@ def term_rankings(pt: pd.DataFrame) -> str:
     rank("inflation_annualized_pct", "Inflation per year", "%")
     rank("debt_added_t", "Debt added during the term", " trillion dollars", "{:.3f}")
     rank("debt_gdp_change_pts", "Change in debt as a share of GDP", " percentage points", "{:+.1f}")
+    rank("afford_index_change", "Change in housing affordability index over the term (higher = more affordable)",
+         " points", "{:+.1f}")
     rank("unemployment_avg_pct", "Average unemployment rate", "%")
     rank("unemployment_change_pts", "Change in unemployment over the term", " percentage points", "{:+.1f}")
     rank("fed_funds_avg_pct", "Average federal funds rate", "%")
