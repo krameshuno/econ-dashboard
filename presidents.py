@@ -235,7 +235,8 @@ def build() -> pd.DataFrame | None:
                         "inflation_overall_pct": round((r - 1) * 100, 2),
                         "inflation_annualized_pct": round((r ** (12 / len(ms)) - 1) * 100, 2)})
         row.update(_debt(start, end, qs, debt))
-        row.update(_rates(_owner_months(start, end), rates))
+        row.update(_rates([m for m in _owner_months(start, end)       # months so far for a term in progress
+                           if pd.Timestamp(m) < pd.Timestamp.now().normalize().replace(day=1)], rates))
         b, source = None, ""
         if all(q in q_have for q in qs):
             b, source = _breadth(gq, qs), "quarterly industry data"
