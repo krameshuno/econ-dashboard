@@ -143,11 +143,11 @@ if not os.environ.get("BUILDING_STATIC_SITE"):
     if _lu:
         _t = pd.Timestamp(_lu).tz_convert("America/New_York")
         _now = pd.Timestamp.now(tz="America/New_York")
-        _allow = 74 if (_now.weekday() >= 5 or (_now.weekday() == 0 and _now.hour < 11)) else 26
+        _allow = 2
         _ok = (_now - _t) < pd.Timedelta(hours=_allow)
         st.markdown(f'<p style="margin:-8px 0 8px;color:#A8A8A8;font-size:0.85rem">'
                     f'<span style="color:{"#24a148" if _ok else "#6f6f6f"};margin-right:6px">●</span>'
-                    f'Data last checked {_t.strftime("%b %-d, %-I:%M %p")} · updates weekdays at 9:15 AM and 6:05 PM</p>',
+                    f'Data last checked {_t.strftime("%b %-d, %-I:%M %p")} · checks every hour</p>',
                     unsafe_allow_html=True)
 st.caption(
     "Data from the Bureau of Labor Statistics, the Department of Labor, the Federal Reserve, "
