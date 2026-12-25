@@ -143,7 +143,9 @@ def context() -> str:
                             "treasury_10y_avg_pct", "mortgage_30y_avg_pct", "unemployment_avg_pct", "unemployment_start_pct",
                             "unemployment_end_pct", "unemployment_change_pts", "fed_funds_months",
                             "treasury_10y_months", "mortgage_30y_months", "afford_index_start", "afford_index_end",
-                            "afford_index_change", "payment_share_start_pct", "payment_share_end_pct"] if c in pt]
+                            "afford_index_change", "payment_share_start_pct", "payment_share_end_pct", "wages_change_pct",
+                            "cpi_rent_afford_pct", "cpi_food_home_afford_pct", "cpi_gasoline_afford_pct",
+                            "cpi_electricity_afford_pct", "cpi_car_insurance_afford_pct"] if c in pt]
         parts.append(term_rankings(pt))
         parts.append("GDP growth and inflation by presidential term (each four-year term is its own row; "
                      "precomputed: overall_growth_pct is real GDP growth over the whole term, annualized_growth_pct "
@@ -195,6 +197,10 @@ def term_rankings(pt: pd.DataFrame) -> str:
     rank("debt_gdp_change_pts", "Change in debt as a share of GDP", " percentage points", "{:+.1f}")
     rank("afford_index_change", "Change in housing affordability index over the term (higher = more affordable)",
          " points", "{:+.1f}")
+    for k, n in (("rent", "rent"), ("food_home", "groceries"), ("gasoline", "gasoline"),
+                 ("electricity", "electricity"), ("car_insurance", "car insurance")):
+        rank(f"cpi_{k}_afford_pct", f"Change in how much {n} an hour of wages buys over the term "
+             "(higher = more affordable)", "%", "{:+.1f}")
     rank("unemployment_avg_pct", "Average unemployment rate", "%")
     rank("unemployment_change_pts", "Change in unemployment over the term", " percentage points", "{:+.1f}")
     rank("fed_funds_avg_pct", "Average federal funds rate", "%")

@@ -151,6 +151,9 @@ def _debt(start: str, end: str, qs: list[str], debt):
 OUT_FILE = config.PROCESSED_DIR / "presidential_terms.csv"
 
 
+COST_ITEMS = ["cpi_rent", "cpi_food_home", "cpi_gasoline", "cpi_electricity", "cpi_car_insurance"]
+
+
 def _owner_months(start: str, end: str) -> list[str]:
     s, e = pd.Timestamp(start), pd.Timestamp(end)
     out = []
@@ -217,6 +220,8 @@ def build() -> pd.DataFrame | None:
     aff_file = config.PROCESSED_DIR / "affordability_quarterly.csv"
     aff = pd.read_csv(aff_file).set_index("quarter") if aff_file.exists() else pd.DataFrame()
     rates = _load_rates()
+    am_file = config.PROCESSED_DIR / "affordability_monthly.csv"
+    am = pd.read_csv(am_file).set_index("date") if am_file.exists() else pd.DataFrame()
     rows = []
     for name, label, start, end in TERMS:
         qs = [q for q in _owner_quarters(start, end) if q in level.index]
@@ -250,6 +255,22 @@ def build() -> pd.DataFrame | None:
                             "payment_share_start_pct": round(float(a0["payment_share_pct"]), 1),
                             "payment_share_end_pct": round(float(a1["payment_share_pct"]), 1),
                             "afford_end_estimated": bool(a1["income_estimated"])})
+        # Everyday-cost affordability: how much more (or less) of each item an hour of wages bought at the
+        # end of the term than in the month before it began. Positive = wages outran that price.
+        if len(am) and "hourly_earnings" in am:
+            for item in COST_ITEMS:
+                if item not in am:
+                    continue
+                ok = am[["hourly_earnings", item]].dropna()
+                tm = [m for m in _owner_months(start, end) if m in ok.index]
+                prev_m = (pd.Timestamp(tm[0]) - pd.DateOffset(months=1)).strftime("%Y-%m-%d") if tm else None
+                if tm and prev_m in ok.index:
+                    w = ok.at[tm[-1], "hourly_earnings"] / ok.at[prev_m, "hourly_earnings"]
+                    pr = ok.at[tm[-1], item] / ok.at[prev_m, item]
+                    row[f"{item}_afford_pct"] = round((w / pr - 1) * 100, 1)
+                    row[f"{item}_price_pct"] = round((pr - 1) * 100, 1)
+                    if "wages_change_pct" not in row:
+                        row["wages_change_pct"] = round((w - 1) * 100, 1)
         so_far = [m for m in _owner_months(start, end)                # months so far for a term in progress
                   if pd.Timestamp(m) < pd.Timestamp.now().normalize().replace(day=1)]
         row.update(_rates(so_far, rates))

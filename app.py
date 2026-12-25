@@ -1258,6 +1258,25 @@ with tab_pres:
                 st.caption("Monthly principal and interest with 20% down at that quarter's 30-year rate. Lower is "
                            "more affordable; lenders and HUD treat 25% to 30% as the comfortable limit.")
                 d3.hbar_chart(af["label"], af["payment_share_end_pct"], x_label="Percent", suffix="%", fmt=".1f")
+        _items = [("cpi_rent", "Rent"), ("cpi_food_home", "Groceries"), ("cpi_gasoline", "Gasoline"),
+                  ("cpi_electricity", "Electricity"), ("cpi_car_insurance", "Car insurance")]
+        _cols = [(f"{k}_afford_pct", n) for k, n in _items if f"{k}_afford_pct" in pres]
+        if _cols:
+            ev = pres.dropna(subset=[c for c, _ in _cols], how="all")
+            if len(ev):
+                st.markdown("**Everyday affordability by term: how much more an hour of wages bought (percent)**")
+                st.caption("For each item, wage growth compared with that item's price growth, from the month "
+                           "before the term began to its last month (latest month for the term in progress). "
+                           "+10 means an hour of pay bought 10% more of it at the end of the term. 🟦 Blue: wages "
+                           "outpaced the price (more affordable). 🟧 Orange: the price outpaced wages. Wages are "
+                           "average hourly earnings of production and nonsupervisory workers (BLS, from 1965); "
+                           "prices are BLS CPI items. Blank cells: that item's data starts later (rent 1981, car "
+                           "insurance 1987). Hover a cell for the value.")
+                d3.heatmap(ev["label"].tolist(), [n for _, n in _cols],
+                           [[r[c] for c, _ in _cols] for _, r in ev.iterrows()],
+                           fmt="+.1f", suffix="%", legend_label="Change in what an hour of pay buys",
+                           low_color=ORANGE, high_color=BLUE, show_values="all", signed=True,
+                           row_height=28)
         if "fed_funds_avg_pct" in pres and pres["fed_funds_avg_pct"].notna().any():
             rr = pres.dropna(subset=["fed_funds_avg_pct"])
             st.markdown("**Average federal funds rate, by term (percent)**")
@@ -1278,6 +1297,10 @@ with tab_pres:
                 "debt_gdp_start_pct": "Debt/GDP at start (%)", "debt_gdp_end_pct": "Debt/GDP at end (%)",
                 "unemployment_avg_pct": "Avg. unemployment (%)", "unemployment_start_pct": "Unemployment at start (%)",
                 "unemployment_end_pct": "Unemployment at end (%)",
+                "wages_change_pct": "Hourly wages change (%)",
+                "cpi_rent_afford_pct": "Rent affordability change (%)", "cpi_food_home_afford_pct": "Grocery affordability change (%)",
+                "cpi_gasoline_afford_pct": "Gasoline affordability change (%)", "cpi_electricity_afford_pct": "Electricity affordability change (%)",
+                "cpi_car_insurance_afford_pct": "Car insurance affordability change (%)",
                 "afford_index_start": "Affordability index at start", "afford_index_end": "Affordability index at end",
                 "payment_share_start_pct": "Mortgage payment share at start (%)",
                 "payment_share_end_pct": "Mortgage payment share at end (%)",
