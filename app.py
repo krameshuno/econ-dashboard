@@ -1248,6 +1248,16 @@ with tab_pres:
                        "🟧 Orange: less affordable. Terms ending in the latest quarters use estimated income.")
             d3.hbar_chart(af["label"], af["afford_index_change"], x_label="Index points", fmt=".1f",
                           up_color=BLUE, down_color=ORANGE)
+            st.markdown("**Housing affordability index at the end of each term** (100 = just affordable; higher is better)")
+            st.caption("Where affordability stood in the term's last quarter. Above 100, a median-income family "
+                       "could afford the median home's mortgage payment on 25% of income or less. For the term in "
+                       "progress, this is the latest quarter.")
+            d3.hbar_chart(af["label"], af["afford_index_end"], x_label="Index", fmt=".0f")
+            if "payment_share_end_pct" in af and af["payment_share_end_pct"].notna().any():
+                st.markdown("**Mortgage payment as a share of median family income, end of each term (percent)**")
+                st.caption("Monthly principal and interest with 20% down at that quarter's 30-year rate. Lower is "
+                           "more affordable; lenders and HUD treat 25% to 30% as the comfortable limit.")
+                d3.hbar_chart(af["label"], af["payment_share_end_pct"], x_label="Percent", suffix="%", fmt=".1f")
         if "fed_funds_avg_pct" in pres and pres["fed_funds_avg_pct"].notna().any():
             rr = pres.dropna(subset=["fed_funds_avg_pct"])
             st.markdown("**Average federal funds rate, by term (percent)**")
