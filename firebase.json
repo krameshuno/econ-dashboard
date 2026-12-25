@@ -1,7 +1,16 @@
 {
-  "hosting": {
-    "public": "docs",
-    "ignore": ["firebase.json", "**/.*"],
-    "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "public, max-age=300"}]}]
-  }
+  "hosting": [
+    {
+      "site": "useconomy",
+      "public": "docs",
+      "ignore": ["firebase.json", "**/.*"],
+      "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "public, max-age=300"}]}]
+    },
+    {
+      "site": "econ-dashboard-8320",
+      "public": "docs",
+      "ignore": ["firebase.json", "**/.*"],
+      "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "public, max-age=300"}]}]
+    }
+  ]
 }
