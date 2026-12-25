@@ -116,6 +116,7 @@ def context() -> str:
                             "inflation_overall_pct", "inflation_annualized_pct", "debt_start_t", "debt_end_t",
                             "debt_added_t", "debt_increase_pct", "debt_added_per_year_t", "debt_gdp_start_pct",
                             "debt_gdp_end_pct", "debt_gdp_change_pts", "debt_basis"] if c in pt]
+        parts.append(term_rankings(pt))
         parts.append("GDP growth and inflation by presidential term (each four-year term is its own row; "
                      "precomputed: overall_growth_pct is real GDP growth over the whole term, annualized_growth_pct "
                      "per year; inflation_* is CPI inflation; debt_*_t are total public debt in trillions of nominal dollars "
@@ -136,6 +137,35 @@ def _answers(token: str, model: str) -> bool:
         return r.ok and bool(((r.json().get("choices") or [{}])[0].get("message") or {}).get("content", "").strip())
     except Exception:
         return False
+
+
+def term_rankings(pt: pd.DataFrame) -> str:
+    """Rankings across presidential terms, worked out here so the model never has to sort 22 rows."""
+    pt = pt.assign(label=pt["president"] + " (" + pt["term"] + ", " + pt["first_quarter"].astype(str) + "-" +
+                   pt["last_quarter"].astype(str) + ")")
+    lines = ["PRESIDENTIAL TERMS, PRECOMPUTED RANKINGS (use these for highest, lowest, best, worst, most or least "
+             "questions about presidents or terms; 'GDP' or 'GDP growth' for a president means real GDP growth per "
+             "year over the term unless the question says whole term). A president with two terms has a row "
+             "per term; when asked about a president overall, give each of their terms."]
+
+    def rank(col, what, unit, fmt="{:.2f}"):
+        d = pt.dropna(subset=[col]).sort_values(col, ascending=False)
+        if d.empty:
+            return
+        lines.append(f"{what}, highest to lowest: " + "; ".join(f"{r.label} {fmt.format(getattr(r, col))}{unit}"
+                                                                for r in d.itertuples()) + ".")
+        lines.append(f"Highest {what.lower()}: {d.iloc[0].label} at {fmt.format(d.iloc[0][col])}{unit}. "
+                     f"Lowest: {d.iloc[-1].label} at {fmt.format(d.iloc[-1][col])}{unit}.")
+
+    rank("annualized_growth_pct", "Real GDP growth per year", "%")
+    rank("overall_growth_pct", "Real GDP growth over the whole term", "%")
+    rank("inflation_annualized_pct", "Inflation per year", "%")
+    rank("debt_added_t", "Debt added during the term", " trillion dollars", "{:.3f}")
+    rank("debt_gdp_change_pts", "Change in debt as a share of GDP", " percentage points", "{:+.1f}")
+    if "growth_type" in pt:
+        g = pt[pt["growth_type"] != "Not available"].groupby("growth_type")["label"].apply(list)
+        lines.append("Growth type by term (from 1998): " + "; ".join(f"{k}: {', '.join(v)}" for k, v in g.items()) + ".")
+    return "\n".join(lines)
 
 
 def list_models(token: str) -> list[str]:
