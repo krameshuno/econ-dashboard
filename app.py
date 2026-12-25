@@ -182,7 +182,7 @@ if rates is not None:
 (tab_overview, tab_insights, tab_jobs, tab_sectors, tab_inflation, tab_rates, tab_gdp, tab_debt,
  tab_wages, tab_pres) = st.tabs(
     ["Overview", "Insights", "Jobs and claims", "Sectors", "Inflation", "Interest rates", "GDP growth",
-     "Federal debt", "Wages and slack", "By president"]
+     "Federal debt", "Wages and slack", "Presidential terms"]
 )
 
 # ---------------------------------------------------------------------------
@@ -1082,10 +1082,10 @@ if not os.environ.get("BUILDING_STATIC_SITE"):
 
 
 # ---------------------------------------------------------------------------
-# By president: GDP growth, inflation, debt and interest rates in each presidential term
+# Presidential terms: GDP growth, inflation, unemployment, debt and interest rates in each term
 # ---------------------------------------------------------------------------
 with tab_pres:
-    st.subheader("GDP growth, inflation, debt and interest rates by presidential term")
+    st.subheader("GDP growth, inflation, unemployment, debt and interest rates by presidential term")
     st.caption("Each four-year term is its own row; when a president left office mid-term, the rest of that term "
                "is the successor's. Real GDP growth compares real GDP (chained dollars, BEA) in a term's last "
                "quarter with the quarter before its first, so a quarter counts for whoever was in office most of "
@@ -1101,7 +1101,7 @@ with tab_pres:
                "averages over the months each president held office: the effective federal funds rate (from "
                "July 1954), the 10-year Treasury yield (from April 1953) and the 30-year fixed mortgage rate "
                "(Freddie Mac, from 1971); a term that starts before a series does is averaged over the months "
-               "that are covered.")
+               "that are covered. Unemployment is the BLS rate (from 1948), averaged over the months in office.")
     pres = load(config.PROCESSED_DIR / "presidential_terms.csv")
     if pres is None or pres.empty:
         st.info("The presidential-terms history fills in after the next data run.")
@@ -1116,11 +1116,27 @@ with tab_pres:
         if "debt_added_t" in pres and pres["debt_added_t"].notna().any():
             dd = pres.dropna(subset=["debt_added_t"])
             st.markdown("**Debt added, by term (trillions of dollars, not adjusted for inflation)**")
-            d3.hbar_chart(dd["label"], dd["debt_added_t"], x_label="Trillions of dollars", fmt=".2f")
+            st.caption("🟧 Orange: debt rose during the term. 🟦 Blue: debt fell.")
+            d3.hbar_chart(dd["label"], dd["debt_added_t"], x_label="Trillions of dollars", fmt=".2f",
+                          up_color=ORANGE, down_color=BLUE)
             if "debt_gdp_change_pts" in dd and dd["debt_gdp_change_pts"].notna().any():
                 dg = dd.dropna(subset=["debt_gdp_change_pts"])
                 st.markdown("**Change in debt as a share of GDP, by term (percentage points)**")
-                d3.hbar_chart(dg["label"], dg["debt_gdp_change_pts"], x_label="Percentage points", fmt=".1f")
+                st.caption("🟦 Blue (below zero) is the better direction: the economy grew faster than the debt, so "
+                           "debt took a smaller share of GDP. 🟧 Orange (above zero): debt grew faster than the economy.")
+                d3.hbar_chart(dg["label"], dg["debt_gdp_change_pts"], x_label="Percentage points", fmt=".1f",
+                              up_color=ORANGE, down_color=BLUE)
+        if "unemployment_avg_pct" in pres and pres["unemployment_avg_pct"].notna().any():
+            uu = pres.dropna(subset=["unemployment_avg_pct"])
+            st.markdown("**Average unemployment rate, by term (percent)**")
+            d3.hbar_chart(uu["label"], uu["unemployment_avg_pct"], x_label="Percent", suffix="%", fmt=".1f")
+            uc = uu.dropna(subset=["unemployment_change_pts"]) if "unemployment_change_pts" in uu else uu.iloc[0:0]
+            if len(uc):
+                st.markdown("**Change in the unemployment rate over the term (percentage points)**")
+                st.caption("From the month before the term began to its last month. 🟦 Blue (below zero) is the "
+                           "better direction: unemployment fell. 🟧 Orange (above zero): unemployment rose.")
+                d3.hbar_chart(uc["label"], uc["unemployment_change_pts"], x_label="Percentage points", fmt=".1f",
+                              up_color=ORANGE, down_color=BLUE)
         if "fed_funds_avg_pct" in pres and pres["fed_funds_avg_pct"].notna().any():
             rr = pres.dropna(subset=["fed_funds_avg_pct"])
             st.markdown("**Average federal funds rate, by term (percent)**")
@@ -1139,6 +1155,8 @@ with tab_pres:
                 "debt_added_t": "Debt added ($T)", "debt_increase_pct": "Debt increase (%)",
                 "debt_added_per_year_t": "Debt added per year ($T)",
                 "debt_gdp_start_pct": "Debt/GDP at start (%)", "debt_gdp_end_pct": "Debt/GDP at end (%)",
+                "unemployment_avg_pct": "Avg. unemployment (%)", "unemployment_start_pct": "Unemployment at start (%)",
+                "unemployment_end_pct": "Unemployment at end (%)",
                 "fed_funds_avg_pct": "Avg. fed funds rate (%)", "treasury_10y_avg_pct": "Avg. 10-year yield (%)",
                 "mortgage_30y_avg_pct": "Avg. 30-year mortgage (%)",
                 "type_basis": "Growth type based on", "debt_basis": "Debt based on"}

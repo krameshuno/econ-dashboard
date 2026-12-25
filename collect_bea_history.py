@@ -8,7 +8,8 @@ and from FRED:
   data/raw/cpi_hist.csv                consumer prices (CPI-U, all items, seasonally adjusted), monthly from 1947
   data/raw/debt_q_hist.csv             total public debt (GFDEBTN, millions of dollars), quarterly from 1966
   data/raw/rates_hist.csv              federal funds rate (FEDFUNDS, from 1954), 10-year Treasury yield (GS10,
-                                       from 1953), monthly; 30-year mortgage rate (MORTGAGE30US, weekly, from 1971)
+                                       from 1953), monthly; 30-year mortgage rate (MORTGAGE30US, weekly, from 1971);
+                                       unemployment rate (UNRATE, monthly, from 1948)
 and from the U.S. Treasury (Fiscal Data, Historical Debt Outstanding):
   data/raw/debt_a_hist.csv             total debt at the end of each fiscal year, from 1790
 
@@ -92,7 +93,8 @@ RATES_FILE = config.RAW_DIR / "rates_hist.csv"
 def collect_rates_history() -> None:
     import fred
     frames = []
-    for sid, key in (("FEDFUNDS", "fed_funds"), ("GS10", "treasury_10y"), ("MORTGAGE30US", "mortgage_30y")):
+    for sid, key in (("FEDFUNDS", "fed_funds"), ("GS10", "treasury_10y"), ("MORTGAGE30US", "mortgage_30y"),
+                     ("UNRATE", "unemployment")):
         d = fred.parse_fred_csv(fred.fetch_series(sid, "1953-01-01"), sid, key)
         print(f"{sid}: {len(d)} observations, {d['date'].min()} to {d['date'].max()}")
         frames.append(d)

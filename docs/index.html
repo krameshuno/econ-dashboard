@@ -23,7 +23,7 @@ th,td{padding:4px 8px;border-bottom:1px solid #262730;text-align:right;white-spa
 th{position:sticky;top:0;background:#1a1c24}
 .side{color:#a8a8a8;font-size:13px;border-top:1px solid #333;margin-top:30px;padding-top:10px}
 .side h2,.side h3{font-size:15px;color:#e6e6e6}
-</style></head><body><main><h1>U.S. Jobs, Inflation, and GDP</h1><div class="cap"><p>Data from the Bureau of Labor Statistics, the Department of Labor, the Federal Reserve, the Bureau of Economic Analysis, and the U.S. Treasury, updated automatically when new data is released. Blue marks growth or improvement, orange marks decline or pressure. Hover any chart for exact values.</p></div><nav class="tabs"><button class="tb on" data-i="0">Overview</button><button class="tb" data-i="1">Insights</button><button class="tb" data-i="2">Jobs and claims</button><button class="tb" data-i="3">Sectors</button><button class="tb" data-i="4">Inflation</button><button class="tb" data-i="5">Interest rates</button><button class="tb" data-i="6">GDP growth</button><button class="tb" data-i="7">Federal debt</button><button class="tb" data-i="8">Wages and slack</button><button class="tb" data-i="9">By president</button></nav><section class="pane on"><div class="cols"><div class="col"><div class="metric" title="Jobs added or lost in the month (thousands). BLS marks this month as preliminary."><div class="ml">Payroll change, Nov 2026</div><div class="mv">-6K</div><div class="delta pos">3-month avg +47K</div></div></div><div class="col"><div class="metric"><div class="ml">Unemployment rate, Nov 2026</div><div class="mv">4.0%</div><div class="delta neg">-0.1 pts</div></div></div><div class="col"><div class="metric" title="New filings for unemployment benefits in the week, seasonally adjusted. Released every Thursday by the Department of Labor."><div class="ml">Jobless claims, week of Dec 19</div><div class="mv">181K</div><div class="delta pos">+0K</div></div></div></div><div class="cols"><div class="col"><div class="metric" title="Year-over-year change in the Consumer Price Index."><div class="ml">Inflation (CPI), Nov 2026</div><div class="mv">3.7%</div><div class="delta pos">+0.0 pts</div></div></div><div class="col"><div class="metric" title="Year-over-year change in average hourly earnings, private sector."><div class="ml">Wage growth, Nov 2026</div><div class="mv">3.0%</div><div class="delta neg">-0.2 pts</div></div></div><div class="col"><div class="metric" title="Quarterly change in real GDP, seasonally adjusted annual rate."><div class="ml">Real GDP growth, 2026Q3</div><div class="mv">4.3%</div><div class="delta pos">+2.1 pts</div></div></div></div><div class="cols"><div class="col"><h3>Total nonfarm employment</h3><iframe loading="lazy" style="height:328px" srcdoc="&lt;!DOCTYPE html&gt;
+</style></head><body><main><h1>U.S. Jobs, Inflation, and GDP</h1><div class="cap"><p>Data from the Bureau of Labor Statistics, the Department of Labor, the Federal Reserve, the Bureau of Economic Analysis, and the U.S. Treasury, updated automatically when new data is released. Blue marks growth or improvement, orange marks decline or pressure. Hover any chart for exact values.</p></div><nav class="tabs"><button class="tb on" data-i="0">Overview</button><button class="tb" data-i="1">Insights</button><button class="tb" data-i="2">Jobs and claims</button><button class="tb" data-i="3">Sectors</button><button class="tb" data-i="4">Inflation</button><button class="tb" data-i="5">Interest rates</button><button class="tb" data-i="6">GDP growth</button><button class="tb" data-i="7">Federal debt</button><button class="tb" data-i="8">Wages and slack</button><button class="tb" data-i="9">Presidential terms</button></nav><section class="pane on"><div class="cols"><div class="col"><div class="metric" title="Jobs added or lost in the month (thousands). BLS marks this month as preliminary."><div class="ml">Payroll change, Nov 2026</div><div class="mv">-6K</div><div class="delta pos">3-month avg +47K</div></div></div><div class="col"><div class="metric"><div class="ml">Unemployment rate, Nov 2026</div><div class="mv">4.0%</div><div class="delta neg">-0.1 pts</div></div></div><div class="col"><div class="metric" title="New filings for unemployment benefits in the week, seasonally adjusted. Released every Thursday by the Department of Labor."><div class="ml">Jobless claims, week of Dec 19</div><div class="mv">181K</div><div class="delta pos">+0K</div></div></div></div><div class="cols"><div class="col"><div class="metric" title="Year-over-year change in the Consumer Price Index."><div class="ml">Inflation (CPI), Nov 2026</div><div class="mv">3.7%</div><div class="delta pos">+0.0 pts</div></div></div><div class="col"><div class="metric" title="Year-over-year change in average hourly earnings, private sector."><div class="ml">Wage growth, Nov 2026</div><div class="mv">3.0%</div><div class="delta neg">-0.2 pts</div></div></div><div class="col"><div class="metric" title="Quarterly change in real GDP, seasonally adjusted annual rate."><div class="ml">Real GDP growth, 2026Q3</div><div class="mv">4.3%</div><div class="delta pos">+2.1 pts</div></div></div></div><div class="cols"><div class="col"><h3>Total nonfarm employment</h3><iframe loading="lazy" style="height:328px" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;style&gt;
   html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;
@@ -361,7 +361,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -827,7 +827,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -1644,7 +1644,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -2149,7 +2149,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -2615,7 +2615,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -3081,7 +3081,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -3547,7 +3547,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -4013,7 +4013,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -4479,7 +4479,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -6124,7 +6124,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 &lt;script&gt;&lt;/script&gt;
 &lt;script&gt;
 const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
-const SPEC = {&quot;labels&quot;: [&quot;Education and health services&quot;, &quot;Construction&quot;, &quot;Manufacturing&quot;, &quot;Retail trade&quot;, &quot;Leisure and hospitality&quot;, &quot;Financial activities&quot;], &quot;values&quot;: [1.7471, 1.1233, 0.8259, 0.2462, -0.0827, -1.1214], &quot;xLabel&quot;: &quot;Percent change from a year earlier&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;height&quot;: 226};
+const SPEC = {&quot;labels&quot;: [&quot;Education and health services&quot;, &quot;Construction&quot;, &quot;Manufacturing&quot;, &quot;Retail trade&quot;, &quot;Leisure and hospitality&quot;, &quot;Financial activities&quot;], &quot;values&quot;: [1.7471, 1.1233, 0.8259, 0.2462, -0.0827, -1.1214], &quot;xLabel&quot;: &quot;Percent change from a year earlier&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;upColor&quot;: null, &quot;downColor&quot;: null, &quot;height&quot;: 226};
 const KIND = &quot;hbar&quot;;
 
 function loadD3(urls, done) {
@@ -6443,7 +6443,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -6909,7 +6909,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -7812,7 +7812,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -8278,7 +8278,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -8774,9 +8774,9 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
       <td id="T_t1_row0_col2" class="data row0 col2" >4.35</td>
       <td id="T_t1_row0_col3" class="data row0 col3" >+0.00</td>
       <td id="T_t1_row0_col4" class="data row0 col4" >Weekly</td>
-      <td id="T_t1_row0_col5" class="data row0 col5" >Thu, Dec 24, 2026</td>
-      <td id="T_t1_row0_col6" class="data row0 col6" >Not yet announced</td>
-      <td id="T_t1_row0_col7" class="data row0 col7" >Thu, Dec 31, 2026</td>
+      <td id="T_t1_row0_col5" class="data row0 col5" >Thu, Dec 17, 2026</td>
+      <td id="T_t1_row0_col6" class="data row0 col6" >Thu, Dec 24, 2026</td>
+      <td id="T_t1_row0_col7" class="data row0 col7" >Thu, Dec 24, 2026</td>
     </tr>
     <tr>
       <td id="T_t1_row1_col0" class="data row1 col0" >1.5-month</td>
@@ -8794,9 +8794,9 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
       <td id="T_t1_row2_col2" class="data row2 col2" >4.48</td>
       <td id="T_t1_row2_col3" class="data row2 col3" >+0.02</td>
       <td id="T_t1_row2_col4" class="data row2 col4" >Weekly</td>
-      <td id="T_t1_row2_col5" class="data row2 col5" >Thu, Dec 24, 2026</td>
-      <td id="T_t1_row2_col6" class="data row2 col6" >Not yet announced</td>
-      <td id="T_t1_row2_col7" class="data row2 col7" >Thu, Dec 31, 2026</td>
+      <td id="T_t1_row2_col5" class="data row2 col5" >Thu, Dec 17, 2026</td>
+      <td id="T_t1_row2_col6" class="data row2 col6" >Thu, Dec 24, 2026</td>
+      <td id="T_t1_row2_col7" class="data row2 col7" >Thu, Dec 24, 2026</td>
     </tr>
     <tr>
       <td id="T_t1_row3_col0" class="data row3 col0" >3-month</td>
@@ -9248,7 +9248,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -9714,7 +9714,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -10180,7 +10180,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -10646,7 +10646,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -11112,7 +11112,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -28481,7 +28481,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -28947,7 +28947,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -29094,7 +29094,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 &lt;script&gt;&lt;/script&gt;
 &lt;script&gt;
 const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
-const SPEC = {&quot;labels&quot;: [&quot;Information&quot;, &quot;Durable goods mfg.&quot;, &quot;Professional services&quot;, &quot;Real estate&quot;, &quot;Health care&quot;, &quot;Mining&quot;, &quot;Nondurable goods mfg.&quot;, &quot;Construction&quot;, &quot;Transportation&quot;, &quot;Utilities&quot;, &quot;Finance and insurance&quot;, &quot;Arts and recreation&quot;, &quot;Administrative services&quot;, &quot;Accommodation and food&quot;, &quot;Management of companies&quot;, &quot;State and local government&quot;, &quot;Retail trade&quot;, &quot;Federal government&quot;, &quot;Other services&quot;, &quot;Educational services&quot;, &quot;Agriculture&quot;, &quot;Wholesale trade&quot;], &quot;values&quot;: [0.75, 0.65, 0.46, 0.35, 0.33, 0.32, 0.3, 0.26, 0.22, 0.2, 0.15, 0.15, 0.14, 0.13, 0.11, 0.07, 0.04, 0.02, 0.01, 0.0, -0.02, -0.33], &quot;xLabel&quot;: &quot;Contribution to real GDP growth in 2026Q3 (percentage points)&quot;, &quot;fmt&quot;: &quot;.2f&quot;, &quot;suffix&quot;: &quot;&quot;, &quot;height&quot;: 554};
+const SPEC = {&quot;labels&quot;: [&quot;Information&quot;, &quot;Durable goods mfg.&quot;, &quot;Professional services&quot;, &quot;Real estate&quot;, &quot;Health care&quot;, &quot;Mining&quot;, &quot;Nondurable goods mfg.&quot;, &quot;Construction&quot;, &quot;Transportation&quot;, &quot;Utilities&quot;, &quot;Finance and insurance&quot;, &quot;Arts and recreation&quot;, &quot;Administrative services&quot;, &quot;Accommodation and food&quot;, &quot;Management of companies&quot;, &quot;State and local government&quot;, &quot;Retail trade&quot;, &quot;Federal government&quot;, &quot;Other services&quot;, &quot;Educational services&quot;, &quot;Agriculture&quot;, &quot;Wholesale trade&quot;], &quot;values&quot;: [0.75, 0.65, 0.46, 0.35, 0.33, 0.32, 0.3, 0.26, 0.22, 0.2, 0.15, 0.15, 0.14, 0.13, 0.11, 0.07, 0.04, 0.02, 0.01, 0.0, -0.02, -0.33], &quot;xLabel&quot;: &quot;Contribution to real GDP growth in 2026Q3 (percentage points)&quot;, &quot;fmt&quot;: &quot;.2f&quot;, &quot;suffix&quot;: &quot;&quot;, &quot;upColor&quot;: null, &quot;downColor&quot;: null, &quot;height&quot;: 554};
 const KIND = &quot;hbar&quot;;
 
 function loadD3(urls, done) {
@@ -29413,7 +29413,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -29879,7 +29879,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -30345,7 +30345,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -30960,7 +30960,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -31426,7 +31426,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -31892,7 +31892,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -32358,7 +32358,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -32824,7 +32824,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -36543,7 +36543,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -37009,7 +37009,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -37475,7 +37475,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -37941,7 +37941,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -38458,7 +38458,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
       <td>62.40</td>
     </tr>
   </tbody>
-</table></div></details></section><section class="pane"><h3>GDP growth, inflation, debt and interest rates by presidential term</h3><div class="cap"><p>Each four-year term is its own row; when a president left office mid-term, the rest of that term is the successor's. Real GDP growth compares real GDP (chained dollars, BEA) in a term's last quarter with the quarter before its first, so a quarter counts for whoever was in office most of it. Inflation does the same with consumer prices (CPI-U, BLS via FRED) by month. Growth type adds up each of 22 industries' contributions over the term and applies this dashboard's broad / mixed / narrow rule; BEA's industry detail starts in 1998 (quarterly from 2005), so earlier terms show 'Not available'. The economy also depends on the business cycle, Congress, the Federal Reserve and world events, so these figures describe each period rather than credit or blame anyone. Debt added is total public debt (nominal dollars, not adjusted for inflation) at the end of a term minus at its start: Treasury's daily figures from April 1993, FRED's quarterly totals from 1966, and Treasury's fiscal-year totals before that (approximate, since fiscal years then ended June 30). Debt as a share of GDP is FRED's quarterly ratio, from 1966. Interest rates are averages over the months each president held office: the effective federal funds rate (from July 1954), the 10-year Treasury yield (from April 1953) and the 30-year fixed mortgage rate (Freddie Mac, from 1971); a term that starts before a series does is averaged over the months that are covered.</p></div><div class="md"><p><strong>Real GDP growth per year (annualized), by term</strong></p></div><iframe loading="lazy" style="height:650px" srcdoc="&lt;!DOCTYPE html&gt;
+</table></div></details></section><section class="pane"><h3>GDP growth, inflation, unemployment, debt and interest rates by presidential term</h3><div class="cap"><p>Each four-year term is its own row; when a president left office mid-term, the rest of that term is the successor's. Real GDP growth compares real GDP (chained dollars, BEA) in a term's last quarter with the quarter before its first, so a quarter counts for whoever was in office most of it. Inflation does the same with consumer prices (CPI-U, BLS via FRED) by month. Growth type adds up each of 22 industries' contributions over the term and applies this dashboard's broad / mixed / narrow rule; BEA's industry detail starts in 1998 (quarterly from 2005), so earlier terms show 'Not available'. The economy also depends on the business cycle, Congress, the Federal Reserve and world events, so these figures describe each period rather than credit or blame anyone. Debt added is total public debt (nominal dollars, not adjusted for inflation) at the end of a term minus at its start: Treasury's daily figures from April 1993, FRED's quarterly totals from 1966, and Treasury's fiscal-year totals before that (approximate, since fiscal years then ended June 30). Debt as a share of GDP is FRED's quarterly ratio, from 1966. Interest rates are averages over the months each president held office: the effective federal funds rate (from July 1954), the 10-year Treasury yield (from April 1953) and the 30-year fixed mortgage rate (Freddie Mac, from 1971); a term that starts before a series does is averaged over the months that are covered. Unemployment is the BLS rate (from 1948), averaged over the months in office.</p></div><div class="md"><p><strong>Real GDP growth per year (annualized), by term</strong></p></div><iframe loading="lazy" style="height:650px" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;style&gt;
   html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;
@@ -38477,7 +38477,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 &lt;script&gt;&lt;/script&gt;
 &lt;script&gt;
 const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
-const SPEC = {&quot;labels&quot;: [&quot;Harry S. Truman (2nd term)&quot;, &quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [5.54, 2.93, 2.11, 5.29, 5.16, 5.13, 3.25, 2.24, 2.19, 3.19, 3.27, 3.84, 2.21, 3.33, 4.27, 2.44, 1.27, 1.49, 2.5, 1.87, 3.26, 2.45], &quot;xLabel&quot;: &quot;Percent per year&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;height&quot;: 642};
+const SPEC = {&quot;labels&quot;: [&quot;Harry S. Truman (2nd term)&quot;, &quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [5.54, 2.93, 2.11, 5.29, 5.16, 5.13, 3.25, 2.24, 2.19, 3.19, 3.27, 3.84, 2.21, 3.33, 4.27, 2.44, 1.27, 1.49, 2.5, 1.87, 3.26, 2.45], &quot;xLabel&quot;: &quot;Percent per year&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;upColor&quot;: null, &quot;downColor&quot;: null, &quot;height&quot;: 642};
 const KIND = &quot;hbar&quot;;
 
 function loadD3(urls, done) {
@@ -38796,7 +38796,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -38943,7 +38943,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 &lt;script&gt;&lt;/script&gt;
 &lt;script&gt;
 const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
-const SPEC = {&quot;labels&quot;: [&quot;Harry S. Truman (2nd term)&quot;, &quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [2.63, 0.95, 1.91, 1.1, 1.39, 3.36, 4.58, 10.06, 7.23, 10.4, 4.93, 3.48, 4.19, 2.79, 2.45, 2.2, 2.55, 2.25, 1.26, 1.9, 4.97, 3.08], &quot;xLabel&quot;: &quot;Percent per year&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;height&quot;: 642};
+const SPEC = {&quot;labels&quot;: [&quot;Harry S. Truman (2nd term)&quot;, &quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [2.63, 0.95, 1.91, 1.1, 1.39, 3.36, 4.58, 10.06, 7.23, 10.4, 4.93, 3.48, 4.19, 2.79, 2.45, 2.2, 2.55, 2.25, 1.26, 1.9, 4.97, 3.08], &quot;xLabel&quot;: &quot;Percent per year&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;upColor&quot;: null, &quot;downColor&quot;: null, &quot;height&quot;: 642};
 const KIND = &quot;hbar&quot;;
 
 function loadD3(urls, done) {
@@ -39262,7 +39262,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -39390,7 +39390,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
   setInterval(render, 500);
 });
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
-"></iframe><div class="md"><p><strong>Debt added, by term (trillions of dollars, not adjusted for inflation)</strong></p></div><iframe loading="lazy" style="height:650px" srcdoc="&lt;!DOCTYPE html&gt;
+"></iframe><div class="md"><p><strong>Debt added, by term (trillions of dollars, not adjusted for inflation)</strong></p></div><div class="cap"><p>🟧 Orange: debt rose during the term. 🟦 Blue: debt fell.</p></div><iframe loading="lazy" style="height:650px" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;style&gt;
   html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;
@@ -39409,7 +39409,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 &lt;script&gt;&lt;/script&gt;
 &lt;script&gt;
 const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
-const SPEC = {&quot;labels&quot;: [&quot;Harry S. Truman (2nd term)&quot;, &quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [0.007, 0.014, 0.014, 0.02, 0.006, 0.036, 0.09, 0.026, 0.179, 0.277, 0.733, 1.021, 1.493, 1.146, 0.418, 1.885, 3.014, 5.806, 3.515, 7.805, 8.455, 4.627], &quot;xLabel&quot;: &quot;Trillions of dollars&quot;, &quot;fmt&quot;: &quot;.2f&quot;, &quot;suffix&quot;: &quot;&quot;, &quot;height&quot;: 642};
+const SPEC = {&quot;labels&quot;: [&quot;Harry S. Truman (2nd term)&quot;, &quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [0.007, 0.014, 0.014, 0.02, 0.006, 0.036, 0.09, 0.026, 0.179, 0.277, 0.733, 1.021, 1.493, 1.146, 0.418, 1.885, 3.014, 5.806, 3.515, 7.805, 8.455, 4.627], &quot;xLabel&quot;: &quot;Trillions of dollars&quot;, &quot;fmt&quot;: &quot;.2f&quot;, &quot;suffix&quot;: &quot;&quot;, &quot;upColor&quot;: &quot;#FE6100&quot;, &quot;downColor&quot;: &quot;#648FFF&quot;, &quot;height&quot;: 642};
 const KIND = &quot;hbar&quot;;
 
 function loadD3(urls, done) {
@@ -39728,7 +39728,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -39856,7 +39856,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
   setInterval(render, 500);
 });
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
-"></iframe><div class="md"><p><strong>Change in debt as a share of GDP, by term (percentage points)</strong></p></div><iframe loading="lazy" style="height:494px" srcdoc="&lt;!DOCTYPE html&gt;
+"></iframe><div class="md"><p><strong>Change in debt as a share of GDP, by term (percentage points)</strong></p></div><div class="cap"><p>🟦 Blue (below zero) is the better direction: the economy grew faster than the debt, so debt took a smaller share of GDP. 🟧 Orange (above zero): debt grew faster than the economy.</p></div><iframe loading="lazy" style="height:494px" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;style&gt;
   html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;
@@ -39875,7 +39875,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 &lt;script&gt;&lt;/script&gt;
 &lt;script&gt;
 const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
-const SPEC = {&quot;labels&quot;: [&quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [-3.2, -2.8, 2.8, -2.6, 8.9, 9.6, 12.8, 1.9, -10.2, 6.4, 12.6, 26.8, 4.6, 21.0, -4.6, 0.5], &quot;xLabel&quot;: &quot;Percentage points&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;&quot;, &quot;height&quot;: 486};
+const SPEC = {&quot;labels&quot;: [&quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [-3.2, -2.8, 2.8, -2.6, 8.9, 9.6, 12.8, 1.9, -10.2, 6.4, 12.6, 26.8, 4.6, 21.0, -4.6, 0.5], &quot;xLabel&quot;: &quot;Percentage points&quot;, &quot;fmt&quot;: &quot;.1f&quot;, &quot;suffix&quot;: &quot;&quot;, &quot;upColor&quot;: &quot;#FE6100&quot;, &quot;downColor&quot;: &quot;#648FFF&quot;, &quot;height&quot;: 486};
 const KIND = &quot;hbar&quot;;
 
 function loadD3(urls, done) {
@@ -40194,7 +40194,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -40341,7 +40341,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 &lt;script&gt;&lt;/script&gt;
 &lt;script&gt;
 const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
-const SPEC = {&quot;labels&quot;: [&quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [2.03, 2.77, 2.63, 3.52, 4.82, 6.11, 9.63, 6.21, 9.81, 11.76, 7.3, 6.5, 4.64, 5.52, 1.93, 3.74, 0.14, 0.19, 1.33, 3.07, 3.95], &quot;xLabel&quot;: &quot;Percent&quot;, &quot;fmt&quot;: &quot;.2f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;height&quot;: 616};
+const SPEC = {&quot;labels&quot;: [&quot;Dwight D. Eisenhower (1st term)&quot;, &quot;Dwight D. Eisenhower (2nd term)&quot;, &quot;John F. Kennedy (Term (to Nov 1963))&quot;, &quot;Lyndon B. Johnson (Rest of Kennedy term)&quot;, &quot;Lyndon B. Johnson (Full term)&quot;, &quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [2.03, 2.77, 2.63, 3.52, 4.82, 6.11, 9.63, 6.21, 9.81, 11.76, 7.3, 6.5, 4.64, 5.52, 1.93, 3.74, 0.14, 0.19, 1.33, 3.07, 3.95], &quot;xLabel&quot;: &quot;Percent&quot;, &quot;fmt&quot;: &quot;.2f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;upColor&quot;: null, &quot;downColor&quot;: null, &quot;height&quot;: 616};
 const KIND = &quot;hbar&quot;;
 
 function loadD3(urls, done) {
@@ -40660,7 +40660,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)
@@ -40807,7 +40807,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 &lt;script&gt;&lt;/script&gt;
 &lt;script&gt;
 const THEME = {&quot;bg&quot;: &quot;#161616&quot;, &quot;text&quot;: &quot;#F4F4F4&quot;, &quot;muted&quot;: &quot;#A8A8A8&quot;, &quot;grid&quot;: &quot;#333333&quot;, &quot;axis&quot;: &quot;#6F6F6F&quot;, &quot;neutral&quot;: &quot;#3D3D3D&quot;, &quot;positive&quot;: &quot;#648FFF&quot;, &quot;negative&quot;: &quot;#FE6100&quot;};
-const SPEC = {&quot;labels&quot;: [&quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [7.45, 8.36, 9.08, 10.99, 14.92, 10.73, 9.47, 7.86, 7.49, 6.26, 6.15, 4.43, 3.93, 3.86, 5.54, 6.56], &quot;xLabel&quot;: &quot;Percent&quot;, &quot;fmt&quot;: &quot;.2f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;height&quot;: 486};
+const SPEC = {&quot;labels&quot;: [&quot;Richard Nixon (1st term)&quot;, &quot;Richard Nixon (2nd term (to Aug 1974))&quot;, &quot;Gerald Ford (Rest of Nixon term)&quot;, &quot;Jimmy Carter (Term)&quot;, &quot;Ronald Reagan (1st term)&quot;, &quot;Ronald Reagan (2nd term)&quot;, &quot;George H. W. Bush (Term)&quot;, &quot;Bill Clinton (1st term)&quot;, &quot;Bill Clinton (2nd term)&quot;, &quot;George W. Bush (1st term)&quot;, &quot;George W. Bush (2nd term)&quot;, &quot;Barack Obama (1st term)&quot;, &quot;Barack Obama (2nd term)&quot;, &quot;Donald Trump (1st term)&quot;, &quot;Joe Biden (Term)&quot;, &quot;Donald Trump (2nd term (in progress))&quot;], &quot;values&quot;: [7.45, 8.36, 9.08, 10.99, 14.92, 10.73, 9.47, 7.86, 7.49, 6.26, 6.15, 4.43, 3.93, 3.86, 5.54, 6.56], &quot;xLabel&quot;: &quot;Percent&quot;, &quot;fmt&quot;: &quot;.2f&quot;, &quot;suffix&quot;: &quot;%&quot;, &quot;upColor&quot;: null, &quot;downColor&quot;: null, &quot;height&quot;: 486};
 const KIND = &quot;hbar&quot;;
 
 function loadD3(urls, done) {
@@ -41126,7 +41126,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(&quot;.bar&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;rect&quot;)
     .attr(&quot;x&quot;, d =&gt; Math.min(x(0), x(d[1]))).attr(&quot;width&quot;, d =&gt; Math.abs(x(d[1]) - x(0)))
     .attr(&quot;y&quot;, d =&gt; y(d[0])).attr(&quot;height&quot;, y.bandwidth()).attr(&quot;rx&quot;, 3)
-    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? THEME.positive : THEME.negative)
+    .attr(&quot;fill&quot;, d =&gt; d[1] &gt;= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on(&quot;mousemove&quot;, (ev, d) =&gt; showTip(`&lt;b&gt;${d[0]}&lt;/b&gt;&lt;br&gt;${fmt(d[1])}`, ev)).on(&quot;mouseleave&quot;, hideTip);
   g.selectAll(&quot;.val&quot;).data(rows.filter(d =&gt; d[1] != null)).join(&quot;text&quot;)
     .attr(&quot;x&quot;, d =&gt; d[1] &gt;= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr(&quot;y&quot;, d =&gt; y(d[0]) + y.bandwidth() / 2)

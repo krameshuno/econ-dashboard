@@ -21,6 +21,9 @@ federal funds rate (FRED FEDFUNDS, from July 1954), the 10-year Treasury yield (
 month). A term that starts before a series begins is averaged only over the months covered, and
 the coverage is recorded.
 
+Unemployment (BLS, via FRED UNRATE, monthly from 1948) is averaged over the months in office, and
+also given for the month before the term began and the term's last month.
+
 Overall growth compares real GDP (chained dollars) in a term's last quarter with the quarter
 before its first. Growth type uses the dashboard's own broad / mixed / narrow rule
 (insights.classify_breadth) on the industry contributions added up over the term: quarterly
@@ -235,8 +238,19 @@ def build() -> pd.DataFrame | None:
                         "inflation_overall_pct": round((r - 1) * 100, 2),
                         "inflation_annualized_pct": round((r ** (12 / len(ms)) - 1) * 100, 2)})
         row.update(_debt(start, end, qs, debt))
-        row.update(_rates([m for m in _owner_months(start, end)       # months so far for a term in progress
-                           if pd.Timestamp(m) < pd.Timestamp.now().normalize().replace(day=1)], rates))
+        so_far = [m for m in _owner_months(start, end)                # months so far for a term in progress
+                  if pd.Timestamp(m) < pd.Timestamp.now().normalize().replace(day=1)]
+        row.update(_rates(so_far, rates))
+        un = rates.get("unemployment")
+        if un is not None and so_far:
+            vals = un.reindex(pd.to_datetime(so_far)).dropna()
+            before = un.get(pd.Timestamp(so_far[0]) - pd.DateOffset(months=1))
+            if len(vals):
+                row.update({"unemployment_avg_pct": round(float(vals.mean()), 2),
+                            "unemployment_start_pct": None if before is None or pd.isna(before) else float(before),
+                            "unemployment_end_pct": float(vals.iloc[-1])})
+                if before is not None and not pd.isna(before):
+                    row["unemployment_change_pts"] = round(float(vals.iloc[-1]) - float(before), 1)
         b, source = None, ""
         if all(q in q_have for q in qs):
             b, source = _breadth(gq, qs), "quarterly industry data"

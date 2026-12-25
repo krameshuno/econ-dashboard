@@ -134,12 +134,13 @@ def bar_chart(categories, values, *, dates: bool = True, y_label: str = "", fmt:
 
 
 def hbar_chart(labels, values, *, x_label: str = "", fmt: str = ".1f", suffix: str = "",
-               row_height: int = 26) -> None:
+               row_height: int = 26, up_color: str | None = None,
+               down_color: str | None = None) -> None:
     labels = [str(l) for l in labels]
     height = 40 + row_height * len(labels) + 30
     _render("hbar", {
         "labels": labels, "values": _nums(values),
-        "xLabel": x_label, "fmt": fmt, "suffix": suffix,
+        "xLabel": x_label, "fmt": fmt, "suffix": suffix, "upColor": up_color, "downColor": down_color,
     }, height)
 
 
@@ -508,7 +509,7 @@ function drawHBar(spec, W, H) {
   g.selectAll(".bar").data(rows.filter(d => d[1] != null)).join("rect")
     .attr("x", d => Math.min(x(0), x(d[1]))).attr("width", d => Math.abs(x(d[1]) - x(0)))
     .attr("y", d => y(d[0])).attr("height", y.bandwidth()).attr("rx", 3)
-    .attr("fill", d => d[1] >= 0 ? THEME.positive : THEME.negative)
+    .attr("fill", d => d[1] >= 0 ? (spec.upColor || THEME.positive) : (spec.downColor || THEME.negative))
     .on("mousemove", (ev, d) => showTip(`<b>${d[0]}</b><br>${fmt(d[1])}`, ev)).on("mouseleave", hideTip);
   g.selectAll(".val").data(rows.filter(d => d[1] != null)).join("text")
     .attr("x", d => d[1] >= 0 ? x(d[1]) + 6 : x(d[1]) - 6).attr("y", d => y(d[0]) + y.bandwidth() / 2)
