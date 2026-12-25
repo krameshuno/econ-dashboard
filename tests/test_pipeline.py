@@ -344,7 +344,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
 
     at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=180).run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 9
+    assert len(at.tabs) == 10
     debt_tab = next(t for t in at.tabs if t.label == "Federal debt")
     debt_metrics = {m.label: m.value for m in debt_tab.metric}
     assert debt_metrics["Total federal debt, Dec 3, 2026"] == "$48.12T"
