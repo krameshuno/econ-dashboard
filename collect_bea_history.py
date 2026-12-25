@@ -95,7 +95,7 @@ def collect_rates_history() -> None:
     frames = []
     for sid, key in (("FEDFUNDS", "fed_funds"), ("GS10", "treasury_10y"), ("MORTGAGE30US", "mortgage_30y"),
                      ("UNRATE", "unemployment")):
-        d = fred.parse_fred_csv(fred.fetch_series(sid, "1953-01-01"), sid, key)
+        d = fred.parse_fred_csv(fred.fetch_series(sid, "1947-01-01"), sid, key)
         print(f"{sid}: {len(d)} observations, {d['date'].min()} to {d['date'].max()}")
         frames.append(d)
     write_csv_if_changed(pd.concat(frames)[["key", "date", "value"]], RATES_FILE)
