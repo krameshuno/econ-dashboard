@@ -8,6 +8,13 @@ industry data.
 Inflation compares consumer prices (CPI-U, seasonally adjusted) in a term's last month with the
 month before its first; a month counts toward whoever was in office for most of it.
 
+Debt added is total public debt (nominal dollars) at the end of a term minus at its start. It
+uses the most precise source each term allows: Treasury's daily Debt to the Penny (from April
+1993, on the start and end dates themselves), FRED's quarterly total (from 1966, at the ends of
+the quarters around the term), or Treasury's fiscal-year totals (earlier; fiscal years ended
+June 30 until 1976, so those terms are approximate). Debt as a share of GDP uses FRED's
+quarterly ratio (from 1966).
+
 Overall growth compares real GDP (chained dollars) in a term's last quarter with the quarter
 before its first. Growth type uses the dashboard's own broad / mixed / narrow rule
 (insights.classify_breadth) on the industry contributions added up over the term: quarterly
@@ -49,6 +56,62 @@ LEVEL_FILE = config.RAW_DIR / "bea_gdp_level_hist.csv"
 INDUSTRY_Q_FILE = config.RAW_DIR / "bea_industry_q_hist.csv"
 INDUSTRY_A_FILE = config.RAW_DIR / "bea_industry_a_hist.csv"
 CPI_FILE = config.RAW_DIR / "cpi_hist.csv"
+DEBT_Q_FILE = config.RAW_DIR / "debt_q_hist.csv"
+DEBT_A_FILE = config.RAW_DIR / "debt_a_hist.csv"
+
+
+def _load_debt():
+    daily = pd.read_csv(config.DEBT_RAW_FILE, parse_dates=["date"]).set_index("date")["total_m"] * 1e6 \
+        if config.DEBT_RAW_FILE.exists() else pd.Series(dtype=float)
+    q = pd.read_csv(DEBT_Q_FILE, parse_dates=["date"]).set_index("date")["value"] * 1e6 \
+        if DEBT_Q_FILE.exists() else pd.Series(dtype=float)
+    a = pd.read_csv(DEBT_A_FILE, parse_dates=["record_date"]).set_index("record_date")["debt_dollars"] \
+        if DEBT_A_FILE.exists() else pd.Series(dtype=float)
+    ratio = pd.Series(dtype=float)
+    if config.DEBT_GDP_RAW_FILE.exists():
+        r = pd.read_csv(config.DEBT_GDP_RAW_FILE, parse_dates=["date"])
+        ratio = r[r["key"] == "debt_gdp_total"].set_index("date")["value"]
+    return daily.dropna().sort_index(), q.dropna().sort_index(), a.dropna().sort_index(), ratio.sort_index()
+
+
+def _at_or_before(series: pd.Series, when: pd.Timestamp):
+    s = series[series.index <= when]
+    return (s.index[-1], s.iloc[-1]) if len(s) else (None, None)
+
+
+def _debt(start: str, end: str, qs: list[str], debt):
+    """Debt at the start and end of a term, from the most precise source available."""
+    daily, q, a, ratio = debt
+    s, e = pd.Timestamp(start), min(pd.Timestamp(end), pd.Timestamp.now().normalize())
+    q_start = (pd.Period(qs[0], freq="Q") - 1).start_time      # FRED dates a quarter by its first day
+    q_end = pd.Period(qs[-1], freq="Q").start_time
+    if len(daily) and daily.index[0] <= s:
+        d0, v0 = _at_or_before(daily, s)
+        d1, v1 = _at_or_before(daily, e)
+        basis = "daily Treasury data"
+    elif len(q) and q.index[0] <= q_start:
+        d0, v0 = q_start, q.get(q_start)
+        d1, v1 = _at_or_before(q, q_end)
+        basis = "quarterly data (end of the quarter before the term to the end of its last quarter)"
+    elif len(a) and a.index[0] <= s:
+        d0, v0 = _at_or_before(a, s)
+        d1, v1 = _at_or_before(a, e)
+        basis = "fiscal-year totals (approximate)"
+    else:
+        return {}
+    if v0 is None or v1 is None or d1 is None or d1 <= d0:
+        return {}
+    years = (d1 - d0).days / 365.25
+    out = {"debt_start_t": round(v0 / 1e12, 3), "debt_end_t": round(v1 / 1e12, 3),
+           "debt_added_t": round((v1 - v0) / 1e12, 3), "debt_increase_pct": round((v1 / v0 - 1) * 100, 1),
+           "debt_added_per_year_t": round((v1 - v0) / 1e12 / years, 3) if years > 0 else None,
+           "debt_from": d0.strftime("%Y-%m-%d"), "debt_to": d1.strftime("%Y-%m-%d"), "debt_basis": basis}
+    if len(ratio) and ratio.index[0] <= q_start:
+        r0, r1 = ratio.get(q_start), _at_or_before(ratio, q_end)[1]
+        if r0 is not None and r1 is not None:
+            out.update({"debt_gdp_start_pct": round(r0, 1), "debt_gdp_end_pct": round(r1, 1),
+                        "debt_gdp_change_pts": round(r1 - r0, 1)})
+    return out
 OUT_FILE = config.PROCESSED_DIR / "presidential_terms.csv"
 
 
@@ -114,6 +177,7 @@ def build() -> pd.DataFrame | None:
         if INDUSTRY_A_FILE.exists() else pd.DataFrame(columns=["quarter", "industry", "contribution"])
     q_have, a_have = set(gq["quarter"].astype(str)), set(ga["quarter"].astype(str))
     cpi = pd.read_csv(CPI_FILE).set_index("date")["value"] if CPI_FILE.exists() else pd.Series(dtype=float)
+    debt = _load_debt()
     rows = []
     for name, label, start, end in TERMS:
         qs = [q for q in _owner_quarters(start, end) if q in level.index]
@@ -136,6 +200,7 @@ def build() -> pd.DataFrame | None:
             row.update({"first_month": ms[0][:7], "last_month": ms[-1][:7], "months": len(ms),
                         "inflation_overall_pct": round((r - 1) * 100, 2),
                         "inflation_annualized_pct": round((r ** (12 / len(ms)) - 1) * 100, 2)})
+        row.update(_debt(start, end, qs, debt))
         b, source = None, ""
         if all(q in q_have for q in qs):
             b, source = _breadth(gq, qs), "quarterly industry data"

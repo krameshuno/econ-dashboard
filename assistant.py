@@ -113,10 +113,13 @@ def context() -> str:
     if len(pt):
         keep = [c for c in ["president", "term", "first_quarter", "last_quarter", "overall_growth_pct",
                             "annualized_growth_pct", "growth_type", "industries_growing", "type_basis",
-                            "inflation_overall_pct", "inflation_annualized_pct"] if c in pt]
+                            "inflation_overall_pct", "inflation_annualized_pct", "debt_start_t", "debt_end_t",
+                            "debt_added_t", "debt_increase_pct", "debt_added_per_year_t", "debt_gdp_start_pct",
+                            "debt_gdp_end_pct", "debt_gdp_change_pts", "debt_basis"] if c in pt]
         parts.append("GDP growth and inflation by presidential term (each four-year term is its own row; "
                      "precomputed: overall_growth_pct is real GDP growth over the whole term, annualized_growth_pct "
-                     "per year; inflation_* is CPI inflation; growth_type is broad, mixed or narrow, not available "
+                     "per year; inflation_* is CPI inflation; debt_*_t are total public debt in trillions of nominal dollars "
+                     "(debt_added_t = added during the term), debt_gdp_* is debt as a percent of GDP; growth_type is broad, mixed or narrow, not available "
                      "before 1998). Describe these neutrally: presidents do not control the economy alone:\n" +
                      _csv(pt[keep]))
     return "\n\n".join(parts)

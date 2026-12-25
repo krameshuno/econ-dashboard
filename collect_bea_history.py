@@ -6,6 +6,9 @@ Writes, from the BEA API:
   data/raw/bea_industry_a_hist.csv     the same contributions, annual (BEA's API publishes from 1998)
 and from FRED:
   data/raw/cpi_hist.csv                consumer prices (CPI-U, all items, seasonally adjusted), monthly from 1947
+  data/raw/debt_q_hist.csv             total public debt (GFDEBTN, millions of dollars), quarterly from 1966
+and from the U.S. Treasury (Fiscal Data, Historical Debt Outstanding):
+  data/raw/debt_a_hist.csv             total debt at the end of each fiscal year, from 1790
 
 These change only when BEA revises history, so the workflow runs this once a week.
 
@@ -62,8 +65,31 @@ def collect_cpi() -> None:
     write_csv_if_changed(cpi[["date", "value"]], CPI_FILE)
 
 
+DEBT_Q_FILE = config.RAW_DIR / "debt_q_hist.csv"
+DEBT_A_FILE = config.RAW_DIR / "debt_a_hist.csv"
+DEBT_HIST_URL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_outstanding"
+
+
+def collect_debt_history() -> None:
+    import fred
+    from pipeline_utils import request_with_retry
+    q = fred.parse_fred_csv(fred.fetch_series("GFDEBTN", "1966-01-01"), "GFDEBTN", "debt")
+    print(f"Quarterly debt: {len(q)} quarters, {q['date'].min()} to {q['date'].max()}")
+    write_csv_if_changed(q[["date", "value"]], DEBT_Q_FILE)
+    rows = request_with_retry("GET", DEBT_HIST_URL, params={
+        "fields": "record_date,debt_outstanding_amt", "sort": "record_date", "page[size]": 1000}).json()["data"]
+    a = pd.DataFrame(rows).rename(columns={"debt_outstanding_amt": "debt_dollars"})
+    a["debt_dollars"] = pd.to_numeric(a["debt_dollars"], errors="coerce")
+    print(f"Annual debt: {len(a)} fiscal years, {a['record_date'].min()} to {a['record_date'].max()}")
+    write_csv_if_changed(a[["record_date", "debt_dollars"]], DEBT_A_FILE)
+
+
 def main() -> int:
     collect_cpi()   # FRED needs no key
+    try:
+        collect_debt_history()
+    except Exception as err:   # never block the GDP history over the debt history
+        print(f"Debt history skipped: {err}")
     key = os.environ.get("BEA_API_KEY")
     if not key:
         print("BEA_API_KEY is not set; skipping.")
