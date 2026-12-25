@@ -153,7 +153,7 @@ with st.sidebar:
     )
     st.divider()
     st.subheader("Data status")
-    for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("rates", "Interest rates"),
+    for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("rates", "Interest rates (FRED)"),
                           ("bea_gdp", "BEA GDP"),
                           ("bea_industry", "BEA GDP by industry"), ("debt", "Federal debt"),
                           ("treasury_curve", "Treasury yield curve")):
@@ -161,7 +161,11 @@ with st.sidebar:
             period = meta[source]["latest_period"]
             period = (f"week ending {period}" if source == "claims"
                       else period if source in ("rates", "debt", "treasury_curve") else period[:7])
-            st.caption(f"{label}: through {period}, updated {meta[source]['updated_at']}")
+            extra = ""
+            if source == "rates" and "treasury_curve" in meta and meta["treasury_curve"]["latest_period"] > period:
+                extra = (f"; yields after that come from Treasury.gov, through "
+                         f"{meta['treasury_curve']['latest_period']}")
+            st.caption(f"{label}: through {period}, updated {meta[source]['updated_at']}{extra}")
     st.download_button(
         "Download monthly data (CSV)", monthly.to_csv(index=False), "monthly.csv", "text/csv",
     )
@@ -1188,103 +1192,135 @@ with tab_afford:
 # Presidential terms: GDP growth, inflation, unemployment, debt and interest rates in each term
 # ---------------------------------------------------------------------------
 with tab_pres:
-    st.subheader("GDP growth, inflation, unemployment, debt and interest rates by presidential term")
-    st.caption("Each four-year term is its own row; when a president left office mid-term, the rest of that term "
-               "is the successor's. Real GDP growth compares real GDP (chained dollars, BEA) in a term's last "
-               "quarter with the quarter before its first, so a quarter counts for whoever was in office most of "
-               "it. Inflation does the same with consumer prices (CPI-U, BLS via FRED) by month. Growth type adds "
-               "up each of 22 industries' contributions over the term and applies this dashboard's broad / mixed "
-               "/ narrow rule; BEA's industry detail starts in 1998 (quarterly from 2005), so earlier terms show "
-               "'Not available'. The economy also depends on the business cycle, Congress, the Federal Reserve "
-               "and world events, so these figures describe each period rather than credit or blame anyone. "
-               "Debt added is total public debt (nominal dollars, not adjusted for inflation) at the end of a "
-               "term minus at its start: Treasury's daily figures from April 1993, FRED's quarterly totals from "
-               "1966, and Treasury's fiscal-year totals before that (approximate, since fiscal years then ended "
-               "June 30). Debt as a share of GDP is FRED's quarterly ratio, from 1966. Interest rates are "
-               "averages over the months each president held office: the effective federal funds rate (from "
-               "July 1954), the 10-year Treasury yield (from April 1953) and the 30-year fixed mortgage rate "
-               "(Freddie Mac, from 1971); a term that starts before a series does is averaged over the months "
-               "that are covered. Unemployment is the BLS rate (from 1948), averaged over the months in office.")
+    st.subheader("The economy by presidential term")
+    st.caption("One row per four-year term; when a president left office mid-term, the rest of that term is the "
+               "successor's. These figures describe each period; the business cycle, Congress, the Federal Reserve "
+               "and world events all shape them, so they do not credit or blame anyone. Notes on every measure are "
+               "at the bottom of this tab.")
     pres = load(config.PROCESSED_DIR / "presidential_terms.csv")
     if pres is None or pres.empty:
         st.info("The presidential-terms history fills in after the next data run.")
     else:
         pres = pres.copy()
         pres["label"] = pres["president"] + " (" + pres["term"] + ")"
-        st.markdown("**Real GDP growth per year (annualized), by term**")
-        d3.hbar_chart(pres["label"], pres["annualized_growth_pct"], x_label="Percent per year", suffix="%")
-        if "inflation_annualized_pct" in pres:
-            st.markdown("**Inflation per year (annualized), by term**")
-            d3.hbar_chart(pres["label"], pres["inflation_annualized_pct"], x_label="Percent per year", suffix="%")
-        if "debt_added_t" in pres and pres["debt_added_t"].notna().any():
-            dd = pres.dropna(subset=["debt_added_t"])
-            st.markdown("**Debt added, by term (trillions of dollars, not adjusted for inflation)**")
-            st.caption("🟧 Orange: debt rose during the term. 🟦 Blue: debt fell.")
-            d3.hbar_chart(dd["label"], dd["debt_added_t"], x_label="Trillions of dollars", fmt=".2f",
-                          up_color=ORANGE, down_color=BLUE)
-            if "debt_gdp_change_pts" in dd and dd["debt_gdp_change_pts"].notna().any():
-                dg = dd.dropna(subset=["debt_gdp_change_pts"])
-                st.markdown("**Change in debt as a share of GDP, by term (percentage points)**")
-                st.caption("🟦 Blue (below zero) is the better direction: the economy grew faster than the debt, so "
-                           "debt took a smaller share of GDP. 🟧 Orange (above zero): debt grew faster than the economy.")
-                d3.hbar_chart(dg["label"], dg["debt_gdp_change_pts"], x_label="Percentage points", fmt=".1f",
-                              up_color=ORANGE, down_color=BLUE)
-        if "unemployment_avg_pct" in pres and pres["unemployment_avg_pct"].notna().any():
-            uu = pres.dropna(subset=["unemployment_avg_pct"])
-            st.markdown("**Average unemployment rate, by term (percent)**")
-            d3.hbar_chart(uu["label"], uu["unemployment_avg_pct"], x_label="Percent", suffix="%", fmt=".1f")
-            uc = uu.dropna(subset=["unemployment_change_pts"]) if "unemployment_change_pts" in uu else uu.iloc[0:0]
-            if len(uc):
-                st.markdown("**Change in the unemployment rate over the term (percentage points)**")
-                st.caption("From the month before the term began to its last month. 🟦 Blue (below zero) is the "
-                           "better direction: unemployment fell. 🟧 Orange (above zero): unemployment rose.")
-                d3.hbar_chart(uc["label"], uc["unemployment_change_pts"], x_label="Percentage points", fmt=".1f",
-                              up_color=ORANGE, down_color=BLUE)
-        if "afford_index_change" in pres and pres["afford_index_change"].notna().any():
-            af = pres.dropna(subset=["afford_index_change"])
-            st.markdown("**Change in housing affordability over the term (index points)**")
-            st.caption("From the quarter before the term to its last quarter, on the Affordability tab's index "
-                       "(from 1971). 🟦 Blue (above zero) is the better direction: homes became more affordable. "
-                       "🟧 Orange: less affordable. Terms ending in the latest quarters use estimated income.")
-            d3.hbar_chart(af["label"], af["afford_index_change"], x_label="Index points", fmt=".1f",
-                          up_color=BLUE, down_color=ORANGE)
-            st.markdown("**Housing affordability index at the end of each term** (100 = just affordable; higher is better)")
-            st.caption("Where affordability stood in the term's last quarter. Above 100, a median-income family "
-                       "could afford the median home's mortgage payment on 25% of income or less. For the term in "
-                       "progress, this is the latest quarter.")
-            d3.hbar_chart(af["label"], af["afford_index_end"], x_label="Index", fmt=".0f")
-            if "payment_share_end_pct" in af and af["payment_share_end_pct"].notna().any():
-                st.markdown("**Mortgage payment as a share of median family income, end of each term (percent)**")
-                st.caption("Monthly principal and interest with 20% down at that quarter's 30-year rate. Lower is "
-                           "more affordable; lenders and HUD treat 25% to 30% as the comfortable limit.")
-                d3.hbar_chart(af["label"], af["payment_share_end_pct"], x_label="Percent", suffix="%", fmt=".1f")
+        _short_term = {"1st term": "1st", "2nd term": "2nd", "Term": "", "Full term": "full term",
+                       "Term (to Nov 1963)": "to Nov 1963", "Rest of Kennedy term": "rest of JFK term",
+                       "2nd term (to Aug 1974)": "2nd, to Aug 1974", "Rest of Nixon term": "rest of Nixon term",
+                       "2nd term (in progress)": "2nd, so far"}
+        _short_name = {"George H. W. Bush": "G.H.W. Bush", "George W. Bush": "G.W. Bush",
+                       "Lyndon B. Johnson": "Johnson", "John F. Kennedy": "Kennedy"}
+
+        def _short(r):
+            n = _short_name.get(r["president"], r["president"].split()[-1])
+            t = _short_term.get(r["term"], r["term"])
+            return f"{n} {t}".strip()
+        pres["short"] = pres.apply(_short, axis=1)
+
+        def _has(c):
+            return c in pres and pres[c].notna().any()
+
+        # 1) Every key number at a glance
+        st.markdown("#### Scorecard: all key numbers at a glance")
+        st.caption("Each column is colored on its own scale: 🟦 blue leans toward the better end for that measure, "
+                   "🟧 orange toward the worse end. Interest-rate columns stay uncolored because neither direction is "
+                   "simply better. A dash means no data for that period. The bar charts below show each measure term by term, in time order.")
+        sc = [("annualized_growth_pct", "GDP growth per year", ".1f", "%", "high", False),
+              ("inflation_annualized_pct", "Inflation per year", ".1f", "%", "low", False),
+              ("debt_added_t", "Debt added ($ trillions)", ".2f", "", "low", False),
+              ("debt_gdp_change_pts", "Debt / GDP change (pts)", ".1f", "", "low", True),
+              ("unemployment_avg_pct", "Average unemployment", ".1f", "%", "low", False),
+              ("unemployment_change_pts", "Unemployment change (pts)", ".1f", "", "low", True),
+              ("afford_index_change", "Housing index change (pts)", ".1f", "", "high", True),
+              ("wages_change_pct", "Hourly wages change", ".1f", "%", "high", True),
+              ("fed_funds_avg_pct", "Average fed funds rate", ".2f", "%", None, False),
+              ("mortgage_30y_avg_pct", "Average 30-yr mortgage", ".2f", "%", None, False)]
+        d3.scorecard(pres["short"], [{"label": lab, "values": pres[c].tolist(), "fmt": f, "suffix": suf,
+                                      "better": b, "signed": sg}
+                                     for c, lab, f, suf, b, sg in sc if c in pres], row_height=25)
+
+        RH = 19  # compact rows for the ranked charts
+
+        def _chart(col, c, title, note=None, **kw):
+            with col:
+                st.markdown(f"**{title}**")
+                if note:
+                    st.caption(note)
+                dd = pres.dropna(subset=[c])
+                d3.hbar_chart(dd["short"], dd[c], row_height=RH, **kw)
+
+        # 2) Growth and prices
+        st.markdown("#### Growth and prices")
+        a, b = st.columns(2)
+        _chart(a, "annualized_growth_pct", "Real GDP growth per year (%)", "Higher is better.",
+               x_label="Percent per year", suffix="%")
+        if _has("inflation_annualized_pct"):
+            _chart(b, "inflation_annualized_pct", "Inflation per year (%)", "Lower is better.",
+                   x_label="Percent per year", suffix="%")
+
+        # 3) Debt
+        if _has("debt_added_t"):
+            st.markdown("#### Federal debt")
+            a, b = st.columns(2)
+            _chart(a, "debt_added_t", "Debt added ($ trillions, not inflation-adjusted)",
+                   "🟧 Debt rose. 🟦 Debt fell.", x_label="Trillions of dollars", fmt=".2f",
+                   up_color=ORANGE, down_color=BLUE)
+            if _has("debt_gdp_change_pts"):
+                _chart(b, "debt_gdp_change_pts", "Change in debt as a share of GDP (points)",
+                       "🟦 Below zero is better: the economy outgrew the debt.", x_label="Percentage points",
+                       fmt=".1f", up_color=ORANGE, down_color=BLUE)
+
+        # 4) Jobs and interest rates
+        if _has("unemployment_avg_pct") or _has("fed_funds_avg_pct"):
+            st.markdown("#### Jobs and interest rates")
+            a, b = st.columns(2)
+            if _has("unemployment_avg_pct"):
+                _chart(a, "unemployment_avg_pct", "Average unemployment rate (%)", "Lower is better.",
+                       x_label="Percent", suffix="%", fmt=".1f")
+            if _has("unemployment_change_pts"):
+                _chart(b, "unemployment_change_pts", "Change in unemployment over the term (points)",
+                       "🟦 Below zero is better: unemployment fell.", x_label="Percentage points", fmt=".1f",
+                       up_color=ORANGE, down_color=BLUE)
+            a, b = st.columns(2)
+            if _has("fed_funds_avg_pct"):
+                _chart(a, "fed_funds_avg_pct", "Average federal funds rate (%)", "Averaged over months in office.",
+                       x_label="Percent", suffix="%", fmt=".2f")
+            if _has("mortgage_30y_avg_pct"):
+                _chart(b, "mortgage_30y_avg_pct", "Average 30-year mortgage rate (%)", "Freddie Mac, from 1971.",
+                       x_label="Percent", suffix="%", fmt=".2f")
+
+        # 5) Housing affordability
+        if _has("afford_index_change"):
+            st.markdown("#### Housing affordability (from 1971)")
+            st.caption("Index: 100 means a median-income family can just afford the median home's mortgage payment "
+                       "on 25% of income; higher is more affordable. Terms ending in the latest quarters use "
+                       "estimated income.")
+            a, b, c = st.columns(3)
+            _chart(a, "afford_index_change", "Change over the term (index points)",
+                   "🟦 Above zero: more affordable.", x_label="Index points", fmt=".1f",
+                   up_color=BLUE, down_color=ORANGE)
+            _chart(b, "afford_index_end", "Index at end of term", "Higher is better.", x_label="Index", fmt=".0f")
+            if _has("payment_share_end_pct"):
+                _chart(c, "payment_share_end_pct", "Payment share of income at end (%)", "Lower is better.",
+                       x_label="Percent", suffix="%", fmt=".1f")
+
+        # 6) Everyday costs
         _items = [("cpi_rent", "Rent"), ("cpi_food_home", "Groceries"), ("cpi_gasoline", "Gasoline"),
                   ("cpi_electricity", "Electricity"), ("cpi_car_insurance", "Car insurance")]
         _cols = [(f"{k}_afford_pct", n) for k, n in _items if f"{k}_afford_pct" in pres]
         if _cols:
             ev = pres.dropna(subset=[c for c, _ in _cols], how="all")
             if len(ev):
-                st.markdown("**Everyday affordability by term: how much more an hour of wages bought (percent)**")
-                st.caption("For each item, wage growth compared with that item's price growth, from the month "
-                           "before the term began to its last month (latest month for the term in progress). "
-                           "+10 means an hour of pay bought 10% more of it at the end of the term. 🟦 Blue: wages "
-                           "outpaced the price (more affordable). 🟧 Orange: the price outpaced wages. Wages are "
-                           "average hourly earnings of production and nonsupervisory workers (BLS, from 1965); "
-                           "prices are BLS CPI items. Blank cells: that item's data starts later (rent 1981, car "
-                           "insurance 1987). Hover a cell for the value.")
-                d3.heatmap(ev["label"].tolist(), [n for _, n in _cols],
-                           [[r[c] for c, _ in _cols] for _, r in ev.iterrows()],
-                           fmt="+.1f", suffix="%", legend_label="Change in what an hour of pay buys",
-                           low_color=ORANGE, high_color=BLUE, show_values="all", signed=True,
-                           row_height=28)
-        if "fed_funds_avg_pct" in pres and pres["fed_funds_avg_pct"].notna().any():
-            rr = pres.dropna(subset=["fed_funds_avg_pct"])
-            st.markdown("**Average federal funds rate, by term (percent)**")
-            d3.hbar_chart(rr["label"], rr["fed_funds_avg_pct"], x_label="Percent", suffix="%", fmt=".2f")
-        if "mortgage_30y_avg_pct" in pres and pres["mortgage_30y_avg_pct"].notna().any():
-            mm = pres.dropna(subset=["mortgage_30y_avg_pct"])
-            st.markdown("**Average 30-year mortgage rate, by term (percent)**")
-            d3.hbar_chart(mm["label"], mm["mortgage_30y_avg_pct"], x_label="Percent", suffix="%", fmt=".2f")
+                st.markdown("#### Everyday costs: how much more an hour of pay bought by the end of the term")
+                st.caption("Wage growth compared with each item's price growth, from the month before the term to "
+                           "its last month (latest month for the term in progress). +10% means an hour of pay "
+                           "bought 10% more of it. 🟦 Wages outpaced the price. 🟧 The price outpaced wages. A dash: "
+                           "data starts later (wages 1965, rent 1981, car insurance 1987).")
+                d3.scorecard(ev["short"], [{"label": n, "values": ev[c].tolist(), "fmt": ".1f", "suffix": "%",
+                                            "better": "high", "signed": True, "center": 0} for c, n in _cols],
+                             row_height=23)
+
+        # 7) Full table and notes
+        st.markdown("#### Every figure, by term")
         cols = {"president": "President", "term": "Term", "first_quarter": "From", "last_quarter": "To",
                 "overall_growth_pct": "Real GDP growth, whole term (%)",
                 "annualized_growth_pct": "Real GDP growth per year (%)", "growth_type": "Growth type",
@@ -1309,3 +1345,20 @@ with tab_pres:
                 "type_basis": "Growth type based on", "debt_basis": "Debt based on"}
         view = pres[[c for c in cols if c in pres]].rename(columns=cols)
         st.dataframe(view, hide_index=True, key="t_presidents")
+        st.markdown("**How each figure is measured**")
+        st.caption("Each four-year term is its own row; when a president left office mid-term, the rest of that term "
+                   "is the successor's. Real GDP growth compares real GDP (chained dollars, BEA) in a term's last "
+                   "quarter with the quarter before its first, so a quarter counts for whoever was in office most of "
+                   "it. Inflation does the same with consumer prices (CPI-U, BLS via FRED) by month. Growth type adds "
+                   "up each of 22 industries' contributions over the term and applies this dashboard's broad / mixed "
+                   "/ narrow rule; BEA's industry detail starts in 1998 (quarterly from 2005), so earlier terms show "
+                   "'Not available'. The economy also depends on the business cycle, Congress, the Federal Reserve "
+                   "and world events, so these figures describe each period rather than credit or blame anyone. "
+                   "Debt added is total public debt (nominal dollars, not adjusted for inflation) at the end of a "
+                   "term minus at its start: Treasury's daily figures from April 1993, FRED's quarterly totals from "
+                   "1966, and Treasury's fiscal-year totals before that (approximate, since fiscal years then ended "
+                   "June 30). Debt as a share of GDP is FRED's quarterly ratio, from 1966. Interest rates are "
+                   "averages over the months each president held office: the effective federal funds rate (from "
+                   "July 1954), the 10-year Treasury yield (from April 1953) and the 30-year fixed mortgage rate "
+                   "(Freddie Mac, from 1971); a term that starts before a series does is averaged over the months "
+                   "that are covered. Unemployment is the BLS rate (from 1948), averaged over the months in office.")

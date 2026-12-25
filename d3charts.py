@@ -168,6 +168,21 @@ def heatmap(rows: Sequence[str], cols: Sequence, values, *, cols_are_dates: bool
     }, height)
 
 
+def scorecard(rows: Sequence[str], columns: Sequence[dict], *, row_height: int = 26) -> None:
+    """A table-like grid: one row per item, one column per measure, every value printed.
+
+    columns: [{"label", "values", "fmt", "suffix", "better": "high" | "low" | None, "note"}].
+    Each column is colored on its own scale: blue toward its better end, orange toward its
+    worse end, no color when neither direction is better (for example interest rates).
+    """
+    height = 74 + row_height * len(rows) + 34
+    _render("scorecard", {
+        "rows": [str(r) for r in rows],
+        "columns": [{**c, "values": _nums(c["values"])} for c in columns],
+        "low": ORANGE, "high": BLUE,
+    }, height)
+
+
 # ---------------------------------------------------------------------------
 # HTML + D3 template
 # ---------------------------------------------------------------------------
@@ -614,8 +629,66 @@ function drawHeatmap(spec, W, H) {
   }
 }
 
+// ---------- scorecard ----------
+function drawScorecard(spec, W, H) {
+  const rows = spec.rows, C = spec.columns;
+  const tmp = d3.select("#chart").append("svg").attr("width", 10).attr("height", 10);
+  const lw = d3.max(rows, l => { const t = tmp.append("text").attr("font-size", 12.5).text(l); const n = t.node().getComputedTextLength(); t.remove(); return n; }) || 60;
+  tmp.remove();
+  const m = {top: 62, right: 6, bottom: 30, left: lw + 12};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const svg = d3.select("#chart").append("svg").attr("width", W).attr("height", H);
+  const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+  const x = d3.scaleBand().domain(d3.range(C.length)).range([0, w]).paddingInner(0.05);
+  const y = d3.scaleBand().domain(d3.range(rows.length)).range([0, h]).paddingInner(0.1);
+  const interp = d3.piecewise(d3.interpolateLab, [spec.low, THEME.neutral, spec.high]);
+  // banded row backgrounds make a long row easy to follow across
+  g.selectAll(".band").data(rows).join("rect").attr("x", -m.left + 4).attr("width", W - 8)
+    .attr("y", (d, i) => y(i) - 1).attr("height", y.bandwidth() + 2).attr("rx", 3)
+    .attr("fill", (d, i) => i % 2 ? "transparent" : THEME.grid).attr("opacity", 0.35);
+  g.selectAll(".rl").data(rows).join("text").attr("x", -8).attr("y", (d, i) => y(i) + y.bandwidth() / 2)
+    .attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("fill", THEME.text).attr("font-size", 12.5).text(d => d);
+  C.forEach((col, j) => {
+    const f = (col.signed ? d3.format("+" + (col.fmt || ".1f")) : d3.format(col.fmt || ".1f"));
+    const show = v => v == null ? "–" : f(v) + (col.suffix || "");
+    const vs = col.values.filter(v => v != null);
+    const med = col.center != null ? col.center : (d3.median(vs) || 0);
+    const span = d3.quantile(vs.map(v => Math.abs(v - med)).sort(d3.ascending), 0.9) || 1;
+    const dir = col.better === "high" ? 1 : col.better === "low" ? -1 : 0;
+    const color = v => {
+      if (v == null || !dir) return "transparent";
+      const d = Math.max(-1, Math.min(1, dir * (v - med) / span));
+      return interp(0.5 + 0.5 * Math.sign(d) * Math.sqrt(Math.abs(d)));
+    };
+    // header: wrap the label over up to three lines
+    const words = String(col.label).split(" "), lines = [];
+    let cur = "";
+    const maxCh = Math.max(6, Math.floor(x.bandwidth() / 6.6));
+    words.forEach(wd => { if ((cur + " " + wd).trim().length > maxCh && cur) { lines.push(cur); cur = wd; } else cur = (cur + " " + wd).trim(); });
+    if (cur) lines.push(cur);
+    const ht = g.append("text").attr("x", x(j) + x.bandwidth() / 2).attr("text-anchor", "middle")
+      .attr("fill", THEME.text).attr("font-size", 11.5).attr("font-weight", 600);
+    lines.slice(0, 4).forEach((ln, k, arr) => ht.append("tspan").attr("x", x(j) + x.bandwidth() / 2)
+      .attr("y", -8 - (arr.length - 1 - k) * 13).text(ln));
+    if (dir) g.append("text").attr("x", x(j) + x.bandwidth() / 2).attr("y", h + 16).attr("text-anchor", "middle")
+      .attr("fill", THEME.muted).attr("font-size", 11).text(dir > 0 ? "higher is better" : "lower is better");
+    col.values.forEach((v, i) => {
+      const bg = color(v);
+      g.append("rect").attr("x", x(j)).attr("y", y(i)).attr("width", x.bandwidth()).attr("height", y.bandwidth()).attr("rx", 3)
+        .attr("fill", bg).attr("stroke", dir ? "none" : THEME.grid)
+        .on("mousemove", ev => showTip(`<b>${rows[i]}</b><br><span class="k">${col.label}</span><br><b>${show(v)}</b>` +
+              (col.note ? `<br><span class="k">${col.note}</span>` : ""), ev))
+        .on("mouseleave", hideTip);
+      g.append("text").attr("x", x(j) + x.bandwidth() / 2).attr("y", y(i) + y.bandwidth() / 2)
+        .attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("font-size", 12)
+        .attr("fill", bg === "transparent" ? THEME.text : (d3.lab(bg).l > 62 ? "#161616" : "#F4F4F4"))
+        .style("pointer-events", "none").text(show(v));
+    });
+  });
+}
+
 // ---------- boot ----------
-const DRAW = {line: drawLine, bar: drawBar, hbar: drawHBar, heatmap: drawHeatmap};
+const DRAW = {line: drawLine, bar: drawBar, hbar: drawHBar, heatmap: drawHeatmap, scorecard: drawScorecard};
 let lastW = 0;
 function render() {
   const el = document.getElementById("chart");
