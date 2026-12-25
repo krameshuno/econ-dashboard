@@ -111,7 +111,7 @@ AFFORD_SERIES = {   # FRED id -> key (all public U.S. government or Freddie Mac 
     "CUSR0000SAF11": "cpi_food_home",        # BLS CPI, food at home (groceries)
     "CUSR0000SETB01": "cpi_gasoline",        # BLS CPI, gasoline
     "CUSR0000SEHF01": "cpi_electricity",     # BLS CPI, electricity
-    "CUSR0000SETE": "cpi_car_insurance",     # BLS CPI, motor vehicle insurance
+    "CUUR0000SETE": "cpi_car_insurance",     # BLS CPI, motor vehicle insurance (not seasonally adjusted; used as year-over-year change)
 }
 
 
