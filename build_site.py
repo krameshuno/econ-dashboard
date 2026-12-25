@@ -276,7 +276,17 @@ def _chat(stamp: str) -> str:
     if not js:
         return ""
     import assistant
-    cfg = {"url": CHAT_URL, "system": assistant.SYSTEM, "app": APP_URL, "prefix": "", "built": stamp}
+    cfg = {"url": CHAT_URL, "system": assistant.SYSTEM, "app": APP_URL, "prefix": "", "built": stamp,
+           "title": "Ask about the U.S. economy",
+           "greeting": "Hi! Ask me anything about **the U.S. economy** in this dashboard: jobs, unemployment, "
+                       "inflation, GDP, interest rates, the national debt, wages, affordability or how presidential "
+                       "terms compare.",
+           "hints": ["What did the latest jobs report show?", "What is inflation over the last 12 months?",
+                     "Which president added the most jobs?", "Is the yield curve inverted?"],
+           "box_hints": ["What did the latest jobs report show?", "What is inflation right now?",
+                         "Which president added the most jobs?"],
+           "box_placeholder": "Ask a question about the economy, e.g. What is the unemployment rate?",
+           "box_after": "#live-status"}
     return f"<script>const CHAT={json.dumps(cfg)};\n{js}\ninitChat();</script><style>{css}</style>"
 
 
