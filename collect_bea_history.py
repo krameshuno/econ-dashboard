@@ -7,6 +7,8 @@ Writes, from the BEA API:
 and from FRED:
   data/raw/cpi_hist.csv                consumer prices (CPI-U, all items, seasonally adjusted), monthly from 1947
   data/raw/debt_q_hist.csv             total public debt (GFDEBTN, millions of dollars), quarterly from 1966
+  data/raw/rates_hist.csv              federal funds rate (FEDFUNDS, from 1954), 10-year Treasury yield (GS10,
+                                       from 1953), monthly; 30-year mortgage rate (MORTGAGE30US, weekly, from 1971)
 and from the U.S. Treasury (Fiscal Data, Historical Debt Outstanding):
   data/raw/debt_a_hist.csv             total debt at the end of each fiscal year, from 1790
 
@@ -84,8 +86,25 @@ def collect_debt_history() -> None:
     write_csv_if_changed(a[["record_date", "debt_dollars"]], DEBT_A_FILE)
 
 
+RATES_FILE = config.RAW_DIR / "rates_hist.csv"
+
+
+def collect_rates_history() -> None:
+    import fred
+    frames = []
+    for sid, key in (("FEDFUNDS", "fed_funds"), ("GS10", "treasury_10y"), ("MORTGAGE30US", "mortgage_30y")):
+        d = fred.parse_fred_csv(fred.fetch_series(sid, "1953-01-01"), sid, key)
+        print(f"{sid}: {len(d)} observations, {d['date'].min()} to {d['date'].max()}")
+        frames.append(d)
+    write_csv_if_changed(pd.concat(frames)[["key", "date", "value"]], RATES_FILE)
+
+
 def main() -> int:
     collect_cpi()   # FRED needs no key
+    try:
+        collect_rates_history()
+    except Exception as err:
+        print(f"Rates history skipped: {err}")
     try:
         collect_debt_history()
     except Exception as err:   # never block the GDP history over the debt history

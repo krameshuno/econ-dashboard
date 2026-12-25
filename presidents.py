@@ -15,6 +15,12 @@ the quarters around the term), or Treasury's fiscal-year totals (earlier; fiscal
 June 30 until 1976, so those terms are approximate). Debt as a share of GDP uses FRED's
 quarterly ratio (from 1966).
 
+Interest rates are simple averages over the months a president held office: the effective
+federal funds rate (FRED FEDFUNDS, from July 1954), the 10-year Treasury yield (GS10, from April
+1953) and the 30-year fixed mortgage rate (Freddie Mac via FRED, weekly from 1971, averaged by
+month). A term that starts before a series begins is averaged only over the months covered, and
+the coverage is recorded.
+
 Overall growth compares real GDP (chained dollars) in a term's last quarter with the quarter
 before its first. Growth type uses the dashboard's own broad / mixed / narrow rule
 (insights.classify_breadth) on the industry contributions added up over the term: quarterly
@@ -57,6 +63,33 @@ INDUSTRY_Q_FILE = config.RAW_DIR / "bea_industry_q_hist.csv"
 INDUSTRY_A_FILE = config.RAW_DIR / "bea_industry_a_hist.csv"
 CPI_FILE = config.RAW_DIR / "cpi_hist.csv"
 DEBT_Q_FILE = config.RAW_DIR / "debt_q_hist.csv"
+RATES_FILE = config.RAW_DIR / "rates_hist.csv"
+
+
+def _load_rates() -> dict:
+    if not RATES_FILE.exists():
+        return {}
+    r = pd.read_csv(RATES_FILE, parse_dates=["date"])
+    out = {}
+    for key, g in r.groupby("key"):
+        m = g.set_index("date")["value"].dropna().resample("MS").mean().dropna()
+        out[key] = m
+    return out
+
+
+def _rates(months: list[str], rates: dict) -> dict:
+    out = {}
+    for key in ("fed_funds", "treasury_10y", "mortgage_30y"):
+        s = rates.get(key)
+        if s is None:
+            continue
+        vals = s.reindex(pd.to_datetime(months)).dropna()
+        if len(vals) == 0:
+            continue
+        out[f"{key}_avg_pct"] = round(float(vals.mean()), 2)
+        if len(vals) < len(months):
+            out[f"{key}_months"] = f"{len(vals)} of {len(months)} months"
+    return out
 DEBT_A_FILE = config.RAW_DIR / "debt_a_hist.csv"
 
 
@@ -178,6 +211,7 @@ def build() -> pd.DataFrame | None:
     q_have, a_have = set(gq["quarter"].astype(str)), set(ga["quarter"].astype(str))
     cpi = pd.read_csv(CPI_FILE).set_index("date")["value"] if CPI_FILE.exists() else pd.Series(dtype=float)
     debt = _load_debt()
+    rates = _load_rates()
     rows = []
     for name, label, start, end in TERMS:
         qs = [q for q in _owner_quarters(start, end) if q in level.index]
@@ -201,6 +235,7 @@ def build() -> pd.DataFrame | None:
                         "inflation_overall_pct": round((r - 1) * 100, 2),
                         "inflation_annualized_pct": round((r ** (12 / len(ms)) - 1) * 100, 2)})
         row.update(_debt(start, end, qs, debt))
+        row.update(_rates(_owner_months(start, end), rates))
         b, source = None, ""
         if all(q in q_have for q in qs):
             b, source = _breadth(gq, qs), "quarterly industry data"

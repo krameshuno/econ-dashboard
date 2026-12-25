@@ -724,7 +724,7 @@ with tab_gdp:
 
 
     # Real GDP growth and inflation by presidential term (each four-year term on its own)
-    st.subheader("GDP growth, inflation and debt by presidential term")
+    st.subheader("GDP growth, inflation, debt and interest rates by presidential term")
     st.caption("Each four-year term is its own row; when a president left office mid-term, the rest of that term "
                "is the successor's. Real GDP growth compares real GDP (chained dollars, BEA) in a term's last "
                "quarter with the quarter before its first, so a quarter counts for whoever was in office most of "
@@ -736,7 +736,11 @@ with tab_gdp:
                "Debt added is total public debt (nominal dollars, not adjusted for inflation) at the end of a "
                "term minus at its start: Treasury's daily figures from April 1993, FRED's quarterly totals from "
                "1966, and Treasury's fiscal-year totals before that (approximate, since fiscal years then ended "
-               "June 30). Debt as a share of GDP is FRED's quarterly ratio, from 1966.")
+               "June 30). Debt as a share of GDP is FRED's quarterly ratio, from 1966. Interest rates are "
+               "averages over the months each president held office: the effective federal funds rate (from "
+               "July 1954), the 10-year Treasury yield (from April 1953) and the 30-year fixed mortgage rate "
+               "(Freddie Mac, from 1971); a term that starts before a series does is averaged over the months "
+               "that are covered.")
     pres = load(config.PROCESSED_DIR / "presidential_terms.csv")
     if pres is None or pres.empty:
         st.info("The presidential-terms history fills in after the next data run.")
@@ -756,6 +760,14 @@ with tab_gdp:
                 dg = dd.dropna(subset=["debt_gdp_change_pts"])
                 st.markdown("**Change in debt as a share of GDP, by term (percentage points)**")
                 d3.hbar_chart(dg["label"], dg["debt_gdp_change_pts"], x_label="Percentage points", fmt=".1f")
+        if "fed_funds_avg_pct" in pres and pres["fed_funds_avg_pct"].notna().any():
+            rr = pres.dropna(subset=["fed_funds_avg_pct"])
+            st.markdown("**Average federal funds rate, by term (percent)**")
+            d3.hbar_chart(rr["label"], rr["fed_funds_avg_pct"], x_label="Percent", suffix="%", fmt=".2f")
+        if "mortgage_30y_avg_pct" in pres and pres["mortgage_30y_avg_pct"].notna().any():
+            mm = pres.dropna(subset=["mortgage_30y_avg_pct"])
+            st.markdown("**Average 30-year mortgage rate, by term (percent)**")
+            d3.hbar_chart(mm["label"], mm["mortgage_30y_avg_pct"], x_label="Percent", suffix="%", fmt=".2f")
         cols = {"president": "President", "term": "Term", "first_quarter": "From", "last_quarter": "To",
                 "overall_growth_pct": "Real GDP growth, whole term (%)",
                 "annualized_growth_pct": "Real GDP growth per year (%)", "growth_type": "Growth type",
@@ -766,6 +778,8 @@ with tab_gdp:
                 "debt_added_t": "Debt added ($T)", "debt_increase_pct": "Debt increase (%)",
                 "debt_added_per_year_t": "Debt added per year ($T)",
                 "debt_gdp_start_pct": "Debt/GDP at start (%)", "debt_gdp_end_pct": "Debt/GDP at end (%)",
+                "fed_funds_avg_pct": "Avg. fed funds rate (%)", "treasury_10y_avg_pct": "Avg. 10-year yield (%)",
+                "mortgage_30y_avg_pct": "Avg. 30-year mortgage (%)",
                 "type_basis": "Growth type based on", "debt_basis": "Debt based on"}
         view = pres[[c for c in cols if c in pres]].rename(columns=cols)
         st.dataframe(view, hide_index=True, key="t_presidents")

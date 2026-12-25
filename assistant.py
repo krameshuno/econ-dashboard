@@ -115,12 +115,15 @@ def context() -> str:
                             "annualized_growth_pct", "growth_type", "industries_growing", "type_basis",
                             "inflation_overall_pct", "inflation_annualized_pct", "debt_start_t", "debt_end_t",
                             "debt_added_t", "debt_increase_pct", "debt_added_per_year_t", "debt_gdp_start_pct",
-                            "debt_gdp_end_pct", "debt_gdp_change_pts", "debt_basis"] if c in pt]
+                            "debt_gdp_end_pct", "debt_gdp_change_pts", "debt_basis", "fed_funds_avg_pct",
+                            "treasury_10y_avg_pct", "mortgage_30y_avg_pct", "fed_funds_months",
+                            "treasury_10y_months", "mortgage_30y_months"] if c in pt]
         parts.append(term_rankings(pt))
         parts.append("GDP growth and inflation by presidential term (each four-year term is its own row; "
                      "precomputed: overall_growth_pct is real GDP growth over the whole term, annualized_growth_pct "
                      "per year; inflation_* is CPI inflation; debt_*_t are total public debt in trillions of nominal dollars "
-                     "(debt_added_t = added during the term), debt_gdp_* is debt as a percent of GDP; growth_type is broad, mixed or narrow, not available "
+                     "(debt_added_t = added during the term), debt_gdp_* is debt as a percent of GDP; *_avg_pct are interest rates averaged over the "
+                     "term (fed funds, 10-year Treasury, 30-year mortgage; *_months notes partial coverage); growth_type is broad, mixed or narrow, not available "
                      "before 1998). Describe these neutrally: presidents do not control the economy alone:\n" +
                      _csv(pt[keep]))
     return "\n\n".join(parts)
@@ -162,6 +165,9 @@ def term_rankings(pt: pd.DataFrame) -> str:
     rank("inflation_annualized_pct", "Inflation per year", "%")
     rank("debt_added_t", "Debt added during the term", " trillion dollars", "{:.3f}")
     rank("debt_gdp_change_pts", "Change in debt as a share of GDP", " percentage points", "{:+.1f}")
+    rank("fed_funds_avg_pct", "Average federal funds rate", "%")
+    rank("treasury_10y_avg_pct", "Average 10-year Treasury yield", "%")
+    rank("mortgage_30y_avg_pct", "Average 30-year mortgage rate", "%")
     if "growth_type" in pt:
         g = pt[pt["growth_type"] != "Not available"].groupby("growth_type")["label"].apply(list)
         lines.append("Growth type by term (from 1998): " + "; ".join(f"{k}: {', '.join(v)}" for k, v in g.items()) + ".")
