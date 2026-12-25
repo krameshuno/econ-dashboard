@@ -1251,6 +1251,8 @@ with tab_pres:
               ("inflation_annualized_pct", "Inflation per year", ".1f", "%", "low", False),
               ("debt_added_t", "Debt added ($ trillions)", ".2f", "", "low", False),
               ("debt_gdp_change_pts", "Debt / GDP change (pts)", ".1f", "", "low", True),
+              ("jobs_added_m", "Jobs added (millions)", ".2f", "", "high", True),
+              ("jobs_per_month_k", "Jobs added per month (thousands)", ".0f", "", "high", True),
               ("unemployment_avg_pct", "Average unemployment", ".1f", "%", "low", False),
               ("unemployment_change_pts", "Unemployment change (pts)", ".1f", "", "low", True),
               ("afford_index_change", "Housing index change (pts)", ".1f", "", "high", True),
@@ -1293,8 +1295,22 @@ with tab_pres:
                        fmt=".1f", up_color=ORANGE, down_color=BLUE)
 
         # 4) Jobs and interest rates
-        if _has("unemployment_avg_pct") or _has("fed_funds_avg_pct"):
+        if _has("unemployment_avg_pct") or _has("fed_funds_avg_pct") or _has("jobs_added_m"):
             st.markdown("#### Jobs and interest rates")
+            if _has("jobs_added_m"):
+                st.caption("New jobs: change in total nonfarm payroll jobs from the month before each term to its "
+                           "last month (latest month published for the term in progress). Source: U.S. Bureau of "
+                           "Labor Statistics, Current Employment Statistics (seasonally adjusted), via FRED series "
+                           "PAYEMS. Jobs per month divides by the months counted, so short and long terms compare "
+                           "fairly. Job counts also reflect the business cycle, the Federal Reserve and world events, "
+                           "not just the president.")
+                a, b = st.columns(2)
+                _chart(a, "jobs_added_m", "New jobs added over the term (millions)",
+                       "🟦 Jobs added. 🟧 Jobs lost.", x_label="Millions of jobs", fmt=".2f",
+                       up_color=BLUE, down_color=ORANGE)
+                _chart(b, "jobs_per_month_k", "New jobs per month in office (thousands)",
+                       "🟦 Jobs added. 🟧 Jobs lost.", x_label="Thousands of jobs per month", fmt=".0f",
+                       up_color=BLUE, down_color=ORANGE)
             a, b = st.columns(2)
             if _has("unemployment_avg_pct"):
                 _chart(a, "unemployment_avg_pct", "Average unemployment rate (%)", "Lower is better.",
@@ -1354,6 +1370,9 @@ with tab_pres:
                 "debt_added_t": "Debt added ($T)", "debt_increase_pct": "Debt increase (%)",
                 "debt_added_per_year_t": "Debt added per year ($T)",
                 "debt_gdp_start_pct": "Debt/GDP at start (%)", "debt_gdp_end_pct": "Debt/GDP at end (%)",
+                "jobs_start_m": "Payroll jobs at start (millions)", "jobs_end_m": "Payroll jobs at end (millions)",
+                "jobs_added_m": "Jobs added (millions)", "jobs_per_month_k": "Jobs added per month (thousands)",
+                "jobs_change_pct": "Jobs change (%)", "jobs_from": "Jobs counted from", "jobs_to": "Jobs counted to",
                 "unemployment_avg_pct": "Avg. unemployment (%)", "unemployment_start_pct": "Unemployment at start (%)",
                 "unemployment_end_pct": "Unemployment at end (%)",
                 "wages_change_pct": "Hourly wages change (%)",
@@ -1384,4 +1403,7 @@ with tab_pres:
                    "averages over the months each president held office: the effective federal funds rate (from "
                    "July 1954), the 10-year Treasury yield (from April 1953) and the 30-year fixed mortgage rate "
                    "(Freddie Mac, from 1971); a term that starts before a series does is averaged over the months "
-                   "that are covered. Unemployment is the BLS rate (from 1948), averaged over the months in office.")
+                   "that are covered. Unemployment is the BLS rate (from 1948), averaged over the months in office. "
+                   "Jobs added is total nonfarm payroll employment (BLS Current Employment Statistics, seasonally "
+                   "adjusted, FRED PAYEMS) in a term's last month minus the month before it began, by the same "
+                   "month rule as inflation.")

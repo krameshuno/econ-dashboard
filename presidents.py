@@ -24,6 +24,12 @@ the coverage is recorded.
 Unemployment (BLS, via FRED UNRATE, monthly from 1948) is averaged over the months in office, and
 also given for the month before the term began and the term's last month.
 
+Jobs added is total nonfarm payroll employment (BLS Current Employment Statistics, seasonally
+adjusted, via FRED PAYEMS, monthly from 1939) in a term's last month minus the month before its
+first; a month counts toward whoever was in office for most of it, the same rule as inflation. For
+the term in progress it runs to the latest month BLS has published. Jobs per month divides by the
+months counted, so short and long terms compare fairly.
+
 Overall growth compares real GDP (chained dollars) in a term's last quarter with the quarter
 before its first. Growth type uses the dashboard's own broad / mixed / narrow rule
 (insights.classify_breadth) on the industry contributions added up over the term: quarterly
@@ -274,6 +280,17 @@ def build() -> pd.DataFrame | None:
         so_far = [m for m in _owner_months(start, end)                # months so far for a term in progress
                   if pd.Timestamp(m) < pd.Timestamp.now().normalize().replace(day=1)]
         row.update(_rates(so_far, rates))
+        pay = rates.get("payrolls")
+        if pay is not None and so_far:
+            got = [m for m in so_far if pd.Timestamp(m) in pay.index]
+            base = pd.Timestamp(so_far[0]) - pd.DateOffset(months=1)
+            if got and base in pay.index:
+                j0, j1 = float(pay[base]), float(pay[pd.Timestamp(got[-1])])
+                row.update({"jobs_start_m": round(j0 / 1000, 2), "jobs_end_m": round(j1 / 1000, 2),
+                            "jobs_added_m": round((j1 - j0) / 1000, 2),
+                            "jobs_per_month_k": round((j1 - j0) / len(got), 0),
+                            "jobs_change_pct": round((j1 / j0 - 1) * 100, 1),
+                            "jobs_from": base.strftime("%Y-%m"), "jobs_to": got[-1][:7], "jobs_months": len(got)})
         un = rates.get("unemployment")
         if un is not None and so_far:
             vals = un.reindex(pd.to_datetime(so_far)).dropna()
