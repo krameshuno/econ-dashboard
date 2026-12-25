@@ -38458,7 +38458,82 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
       <td>62.40</td>
     </tr>
   </tbody>
-</table></div></details></section><section class="pane"><h3>Can a typical family afford a typical home?</h3><div class="info"><p><strong>About these numbers.</strong> They are national, computed here from public data: the median price of houses sold (Census/HUD, quarterly), Freddie Mac's average 30-year fixed mortgage rate, and median family income (Census). The payment is principal and interest with 20% down; property taxes, insurance and mortgage insurance are left out, so real costs are higher. <strong>Delay:</strong> Census publishes median income once a year, about nine months after the year ends, so the most recent quarters carry income forward with the growth in average hourly earnings (BLS) and are marked as estimates; they are revised when Census releases the next year. Home prices are quarterly and are also revised. Local affordability can differ a lot from the national figure.</p></div><div class="cols"><div class="col"><div class="metric" title="100 means a median-income family can just afford the mortgage payment on the median-priced home while spending 25% of income on it. Higher is more affordable."><div class="ml">Affordability index, 2026Q3</div><div class="mv">117</div><div class="delta off">estimate</div></div></div><div class="col"><div class="metric"><div class="ml">Payment as a share of income</div><div class="mv">21.3%</div><div class="delta off">$2,026 a month</div></div></div><div class="col"><div class="metric"><div class="ml">Home price to income</div><div class="mv">3.4×</div><div class="delta off">$393,300 median price</div></div></div><div class="col"><div class="metric"><div class="ml">30-year mortgage rate</div><div class="mv">6.68%</div><div class="delta off">quarterly average</div></div></div></div><div class="md"><p><strong>Housing affordability index</strong> (100 = just affordable; higher is better)</p></div><iframe loading="lazy" style="height:328px" srcdoc="&lt;!DOCTYPE html&gt;
+</table></div></details></section><section class="pane"><h3>Can a typical family afford a typical home?</h3><div class="info"><p><strong>Not real-time.</strong> Every number on this tab comes from official releases that come out weeks or months after the period they describe. <strong>Housing figures are valid through 2026Q3</strong> (income for the latest quarters is estimated until Census publishes it). <strong>Everyday-cost and wage comparisons are valid through November 2026.</strong> The table below lists each source, the latest period it covers and when it is usually published. This dashboard last checked for new data on 2026-12-24 22:15 UTC.</p></div><div class="tbl"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Measure</th>
+      <th>Source</th>
+      <th>How often</th>
+      <th>Latest period covered</th>
+      <th>Usually published</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Median price of houses sold</td>
+      <td>U.S. Census Bureau and HUD, New Residential Sales (FRED MSPUS)</td>
+      <td>Quarterly</td>
+      <td>2026Q3</td>
+      <td>About 4 weeks after the quarter ends; revised later</td>
+    </tr>
+    <tr>
+      <td>30-year fixed mortgage rate</td>
+      <td>Freddie Mac Primary Mortgage Market Survey (FRED MORTGAGE30US)</td>
+      <td>Weekly</td>
+      <td>Dec 24, 2026</td>
+      <td>Every Thursday</td>
+    </tr>
+    <tr>
+      <td>Median family income</td>
+      <td>U.S. Census Bureau, Income in the United States (FRED MEFAINUSA646N)</td>
+      <td>Yearly</td>
+      <td>2025</td>
+      <td>September of the following year (about 9 months late)</td>
+    </tr>
+    <tr>
+      <td>Average hourly earnings (production and nonsupervisory workers)</td>
+      <td>BLS, Employment Situation (FRED AHETPI)</td>
+      <td>Monthly</td>
+      <td>Nov 2026</td>
+      <td>First Friday of the next month</td>
+    </tr>
+    <tr>
+      <td>Rent prices</td>
+      <td>BLS Consumer Price Index, rent of primary residence (FRED CUSR0000SEHA)</td>
+      <td>Monthly</td>
+      <td>Nov 2026</td>
+      <td>About 2 weeks after the month ends</td>
+    </tr>
+    <tr>
+      <td>Grocery prices</td>
+      <td>BLS Consumer Price Index, food at home (FRED CUSR0000SAF11)</td>
+      <td>Monthly</td>
+      <td>Nov 2026</td>
+      <td>About 2 weeks after the month ends</td>
+    </tr>
+    <tr>
+      <td>Gasoline prices</td>
+      <td>BLS Consumer Price Index, gasoline (FRED CUSR0000SETB01)</td>
+      <td>Monthly</td>
+      <td>Nov 2026</td>
+      <td>About 2 weeks after the month ends</td>
+    </tr>
+    <tr>
+      <td>Electricity prices</td>
+      <td>BLS Consumer Price Index, electricity (FRED CUSR0000SEHF01)</td>
+      <td>Monthly</td>
+      <td>Nov 2026</td>
+      <td>About 2 weeks after the month ends</td>
+    </tr>
+    <tr>
+      <td>Car insurance prices</td>
+      <td>BLS Consumer Price Index, motor vehicle insurance (BLS CUUR0000SETE)</td>
+      <td>Monthly</td>
+      <td>not available</td>
+      <td>About 2 weeks after the month ends</td>
+    </tr>
+  </tbody>
+</table></div><div class="info"><p><strong>About these numbers.</strong> They are national, computed here from public data: the median price of houses sold (Census/HUD, quarterly), Freddie Mac's average 30-year fixed mortgage rate, and median family income (Census). The payment is principal and interest with 20% down; property taxes, insurance and mortgage insurance are left out, so real costs are higher. <strong>Delay:</strong> Census publishes median income once a year, about nine months after the year ends, so the most recent quarters carry income forward with the growth in average hourly earnings (BLS) and are marked as estimates; they are revised when Census releases the next year. Home prices are quarterly and are also revised. Local affordability can differ a lot from the national figure.</p></div><div class="cols"><div class="col"><div class="metric" title="100 means a median-income family can just afford the mortgage payment on the median-priced home while spending 25% of income on it. Higher is more affordable."><div class="ml">Affordability index, 2026Q3</div><div class="mv">117</div><div class="delta off">estimate</div></div></div><div class="col"><div class="metric"><div class="ml">Payment as a share of income</div><div class="mv">21.3%</div><div class="delta off">$2,026 a month</div></div></div><div class="col"><div class="metric"><div class="ml">Home price to income</div><div class="mv">3.4×</div><div class="delta off">$393,300 median price</div></div></div><div class="col"><div class="metric"><div class="ml">30-year mortgage rate</div><div class="mv">6.68%</div><div class="delta off">quarterly average</div></div></div></div><div class="md"><p><strong>Housing affordability index</strong> (100 = just affordable; higher is better), 1971 to 2026Q3</p></div><iframe loading="lazy" style="height:328px" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;style&gt;
   html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;
@@ -39856,7 +39931,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
   setInterval(render, 500);
 });
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
-"></iframe></div></div><div class="cap"><p>Quarters from 2025Q4 on use estimated income (published income grown with hourly earnings) until Census releases the next annual figure.</p></div><h3>Everyday costs compared with wages</h3><div class="cap"><p>Year-over-year price change (BLS consumer price index) next to the year-over-year change in average hourly earnings of production and nonsupervisory workers (BLS). When a price line is above the wage line, that cost is taking a bigger bite of pay. Last 10 years shown.</p></div><div class="md"><p><strong>Rent and wages</strong></p></div><iframe loading="lazy" style="height:308px" srcdoc="&lt;!DOCTYPE html&gt;
+"></iframe></div></div><div class="cap"><p>Quarters from 2025Q4 on use estimated income (published income grown with hourly earnings) until Census releases the next annual figure.</p></div><h3>Everyday costs compared with wages, through November 2026</h3><div class="cap"><p>Year-over-year price change (BLS consumer price index) next to the year-over-year change in average hourly earnings of production and nonsupervisory workers (BLS). When a price line is above the wage line, that cost is taking a bigger bite of pay. Last 10 years shown.</p></div><div class="md"><p><strong>Rent and wages</strong></p></div><iframe loading="lazy" style="height:308px" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;style&gt;
   html, body { margin: 0; padding: 0; background: #161616; color: #F4F4F4;

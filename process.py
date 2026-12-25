@@ -96,6 +96,23 @@ def build_rates(raw: pd.DataFrame) -> pd.DataFrame:
         if key not in wide:
             wide[key] = np.nan
     out = wide[list(config.RATE_SERIES)].copy()
+    # FRED posts Treasury yields a business day or more after Treasury does (longer around holidays).
+    # Fill the days FRED has not posted yet from Treasury's own daily par yield curve, which is the
+    # source of FRED's series; FRED's values replace these once they arrive.
+    curve = read_csv_or_none(config.TREASURY_CURVE_RAW_FILE)
+    if curve is not None and not curve.empty:
+        cmap = {"1 Mo": "y1m", "3 Mo": "y3m", "6 Mo": "y6m", "1 Yr": "y1", "2 Yr": "y2", "5 Yr": "y5",
+                "10 Yr": "y10", "20 Yr": "y20", "30 Yr": "y30"}
+        c = curve.rename(columns=cmap).set_index("date")[[v for v in cmap.values() if v in curve.rename(columns=cmap)]]
+        c = c.apply(pd.to_numeric, errors="coerce")
+        last_fred = out[list(config.TREASURY_SERIES)].dropna(how="all").index.max()
+        newer = c[c.index > last_fred] if isinstance(last_fred, str) else c
+        if len(newer):
+            out = out.reindex(out.index.union(newer.index))
+            for col in newer.columns:
+                out.loc[newer.index, col] = out.loc[newer.index, col].fillna(newer[col])
+            for key in config.FED_SERIES:     # the Fed's rates carry forward to those days
+                out[key] = out[key].ffill()
     # The target range is published for every calendar day; Treasury yields only for
     # trading days. Keep the trading days so weekends and bond-market holidays do not
     # break the yield lines.

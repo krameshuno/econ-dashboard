@@ -1,0 +1,10 @@
+measure,source,frequency,latest_period,published
+Median price of houses sold,"U.S. Census Bureau and HUD, New Residential Sales (FRED MSPUS)",Quarterly,2026Q3,About 4 weeks after the quarter ends; revised later
+30-year fixed mortgage rate,Freddie Mac Primary Mortgage Market Survey (FRED MORTGAGE30US),Weekly,"Dec 24, 2026",Every Thursday
+Median family income,"U.S. Census Bureau, Income in the United States (FRED MEFAINUSA646N)",Yearly,2025,September of the following year (about 9 months late)
+Average hourly earnings (production and nonsupervisory workers),"BLS, Employment Situation (FRED AHETPI)",Monthly,Nov 2026,First Friday of the next month
+Rent prices,"BLS Consumer Price Index, rent of primary residence (FRED CUSR0000SEHA)",Monthly,Nov 2026,About 2 weeks after the month ends
+Grocery prices,"BLS Consumer Price Index, food at home (FRED CUSR0000SAF11)",Monthly,Nov 2026,About 2 weeks after the month ends
+Gasoline prices,"BLS Consumer Price Index, gasoline (FRED CUSR0000SETB01)",Monthly,Nov 2026,About 2 weeks after the month ends
+Electricity prices,"BLS Consumer Price Index, electricity (FRED CUSR0000SEHF01)",Monthly,Nov 2026,About 2 weeks after the month ends
+Car insurance prices,"BLS Consumer Price Index, motor vehicle insurance (BLS CUUR0000SETE)",Monthly,not available,About 2 weeks after the month ends

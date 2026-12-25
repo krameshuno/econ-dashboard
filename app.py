@@ -1088,6 +1088,20 @@ with tab_afford:
     aq = load(config.PROCESSED_DIR / "affordability_quarterly.csv")
     am = load(config.PROCESSED_DIR / "affordability_monthly.csv")
     st.subheader("Can a typical family afford a typical home?")
+    src = load(config.PROCESSED_DIR / "affordability_sources.csv")
+    _hq = aq["quarter"].iloc[-1] if aq is not None and not aq.empty else "n/a"
+    _mm = (pd.to_datetime(am["date"]).max().strftime("%B %Y") if am is not None and not am.empty else "n/a")
+    _checked = max((v.get("updated_at", "") for v in meta.values() if isinstance(v, dict)), default="")
+    st.warning(f"**Not real-time.** Every number on this tab comes from official releases that come out weeks "
+               f"or months after the period they describe. **Housing figures are valid through {_hq}** "
+               f"(income for the latest quarters is estimated until Census publishes it). **Everyday-cost "
+               f"and wage comparisons are valid through {_mm}.** The table below lists each source, the latest "
+               f"period it covers and when it is usually published."
+               + (f" This dashboard last checked for new data on {_checked}." if _checked else ""))
+    if src is not None and not src.empty:
+        st.dataframe(src.rename(columns={"measure": "Measure", "source": "Source", "frequency": "How often",
+                                         "latest_period": "Latest period covered", "published": "Usually published"}),
+                     hide_index=True, width="stretch")
     st.info("**About these numbers.** They are national, computed here from public data: the median price of "
             "houses sold (Census/HUD, quarterly), Freddie Mac's average 30-year fixed mortgage rate, and median "
             "family income (Census). The payment is principal and interest with 20% down; property taxes, "
@@ -1114,7 +1128,7 @@ with tab_afford:
                   f"${last['median_home_price']:,.0f} median price", delta_color="off")
         c4.metric("30-year mortgage rate", f"{last['mortgage_rate_pct']:.2f}%", "quarterly average",
                   delta_color="off")
-        st.markdown("**Housing affordability index** (100 = just affordable; higher is better)")
+        st.markdown(f"**Housing affordability index** (100 = just affordable; higher is better), 1971 to {last['quarter']}")
         d3.line_chart(aq["date"], [{"label": "Affordability index", "color": BLUE,
                                     "values": aq["affordability_index"]}],
                       y_label="Index", fmt=".0f", ref_line={"value": 100, "label": "Just affordable (100)"},
@@ -1139,7 +1153,7 @@ with tab_afford:
         am = am.copy()
         am["date"] = pd.to_datetime(am["date"])
         rec = am[am["date"] >= am["date"].max() - pd.DateOffset(years=10)]
-        st.subheader("Everyday costs compared with wages")
+        st.subheader(f"Everyday costs compared with wages, through {am['date'].max():%B %Y}")
         st.caption("Year-over-year price change (BLS consumer price index) next to the year-over-year change in "
                    "average hourly earnings of production and nonsupervisory workers (BLS). When a price line is "
                    "above the wage line, that cost is taking a bigger bite of pay. Last 10 years shown.")

@@ -111,7 +111,6 @@ AFFORD_SERIES = {   # FRED id -> key (all public U.S. government or Freddie Mac 
     "CUSR0000SAF11": "cpi_food_home",        # BLS CPI, food at home (groceries)
     "CUSR0000SETB01": "cpi_gasoline",        # BLS CPI, gasoline
     "CUSR0000SEHF01": "cpi_electricity",     # BLS CPI, electricity
-    "CUUR0000SETE": "cpi_car_insurance",     # BLS CPI, motor vehicle insurance (not seasonally adjusted; used as year-over-year change)
 }
 
 
@@ -125,6 +124,23 @@ def collect_affordability() -> None:
             frames.append(d)
         except Exception as err:          # one missing series must not stop the rest
             print(f"{sid} skipped: {err}")
+    # Car insurance prices are not on FRED, so they come straight from the BLS API (CPI motor vehicle
+    # insurance, not seasonally adjusted; the dashboard uses it only as a year-over-year change).
+    try:
+        from collect_bls import fetch_bls, parse_bls_response
+        key = os.environ.get("BLS_API_KEY")
+        span = 19 if key else 9                      # BLS allows 20 years a request with a key, 10 without
+        end = pd.Timestamp.now().year
+        rows = []
+        for stop in (end, end - span - 1):
+            data = fetch_bls(["CUUR0000SETE"], stop - span, stop, key)
+            rows.append(parse_bls_response(data))
+        ins = pd.concat(rows).dropna(subset=["value"]).drop_duplicates("date")
+        ins = ins.assign(key="cpi_car_insurance")[["key", "date", "value"]].sort_values("date")
+        print(f"BLS car insurance: {len(ins)} months, {ins['date'].min()} to {ins['date'].max()}")
+        frames.append(ins)
+    except Exception as err:
+        print(f"BLS car insurance skipped: {err}")
     if frames:
         write_csv_if_changed(pd.concat(frames)[["key", "date", "value"]], AFFORD_FILE)
 

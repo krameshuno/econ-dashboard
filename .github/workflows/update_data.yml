@@ -139,6 +139,7 @@ jobs:
         continue-on-error: true
         env:
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
         run: python collect_bea_history.py
 
       - name: Process data

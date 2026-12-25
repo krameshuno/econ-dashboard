@@ -30,6 +30,28 @@ RAW = config.RAW_DIR / "affordability_raw.csv"
 RATES = config.RAW_DIR / "rates_hist.csv"
 OUT_Q = config.PROCESSED_DIR / "affordability_quarterly.csv"
 OUT_M = config.PROCESSED_DIR / "affordability_monthly.csv"
+OUT_SRC = config.PROCESSED_DIR / "affordability_sources.csv"
+# key -> (what, source, how often, when it is usually published)
+SOURCES = {
+    "median_home_price": ("Median price of houses sold", "U.S. Census Bureau and HUD, New Residential Sales "
+                          "(FRED MSPUS)", "Quarterly", "About 4 weeks after the quarter ends; revised later"),
+    "mortgage_30y": ("30-year fixed mortgage rate", "Freddie Mac Primary Mortgage Market Survey (FRED MORTGAGE30US)",
+                     "Weekly", "Every Thursday"),
+    "median_family_income": ("Median family income", "U.S. Census Bureau, Income in the United States "
+                             "(FRED MEFAINUSA646N)", "Yearly", "September of the following year (about 9 months late)"),
+    "hourly_earnings": ("Average hourly earnings (production and nonsupervisory workers)", "BLS, Employment "
+                        "Situation (FRED AHETPI)", "Monthly", "First Friday of the next month"),
+    "cpi_rent": ("Rent prices", "BLS Consumer Price Index, rent of primary residence (FRED CUSR0000SEHA)", "Monthly",
+                 "About 2 weeks after the month ends"),
+    "cpi_food_home": ("Grocery prices", "BLS Consumer Price Index, food at home (FRED CUSR0000SAF11)", "Monthly",
+                      "About 2 weeks after the month ends"),
+    "cpi_gasoline": ("Gasoline prices", "BLS Consumer Price Index, gasoline (FRED CUSR0000SETB01)", "Monthly",
+                     "About 2 weeks after the month ends"),
+    "cpi_electricity": ("Electricity prices", "BLS Consumer Price Index, electricity (FRED CUSR0000SEHF01)",
+                        "Monthly", "About 2 weeks after the month ends"),
+    "cpi_car_insurance": ("Car insurance prices", "BLS Consumer Price Index, motor vehicle insurance "
+                          "(BLS CUUR0000SETE)", "Monthly", "About 2 weeks after the month ends"),
+}
 COSTS = {"cpi_rent": "Rent", "cpi_food_home": "Groceries", "cpi_gasoline": "Gasoline",
          "cpi_electricity": "Electricity", "cpi_car_insurance": "Car insurance"}
 
@@ -99,6 +121,19 @@ def build() -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
         m.insert(0, "date", m.index.strftime("%Y-%m-%d"))
         m = m.reset_index(drop=True)
         m.to_csv(OUT_M, index=False)
+    # What each input covers, so the page can say exactly which period every number is valid for.
+    rows = []
+    rates = pd.read_csv(RATES, parse_dates=["date"]) if RATES.exists() else pd.DataFrame(columns=["key", "date"])
+    for key, (what, src, freq, pub) in SOURCES.items():
+        sr = rates[rates["key"] == key]["date"] if key == "mortgage_30y" else _series(raw, key).index
+        if len(sr) == 0:
+            latest = "not available"
+        else:
+            d = pd.Timestamp(max(sr))
+            latest = (f"{d.year}" if freq == "Yearly" else f"{d.to_period('Q')}" if freq == "Quarterly"
+                      else d.strftime("%b %-d, %Y") if freq == "Weekly" else d.strftime("%b %Y"))
+        rows.append({"measure": what, "source": src, "frequency": freq, "latest_period": latest, "published": pub})
+    pd.DataFrame(rows).to_csv(OUT_SRC, index=False)
     print(f"affordability: {0 if q is None else len(q)} quarters, {0 if m is None else len(m)} months")
     return q, m
 
