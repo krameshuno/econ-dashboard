@@ -209,6 +209,24 @@ def _fake_streamlit() -> types.ModuleType:
     return st
 
 
+
+# "● Data last checked …" under the title: the last successful data update, read live from GitHub
+# Actions. Green when it ran within its schedule (a weekday update allows the weekend), gray otherwise.
+LIVE_LINE = ('<p class="live" id="live-status" role="status">Data last checked …</p>'
+             '<style>.live{margin:-6px 0 10px;color:#A8A8A8;font-size:.85rem}'
+             '.live.on::before{content:"●";color:#24a148;margin-right:6px}'
+             '.live.off::before{content:"●";color:#6f6f6f;margin-right:6px}</style>'
+             """<script>(async function live(){const el=document.getElementById("live-status");if(!el)return;
+const ny=d=>new Date(d).toLocaleString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const allowed=()=>{const n=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));const d=n.getDay();
+return (d===0||d===6||(d===1&&n.getHours()<11))?74:26;};
+try{const r=await fetch("https://api.github.com/repos/krameshuno/econ-dashboard/actions/workflows/update_data.yml/runs?per_page=1&status=success");
+const run=(await r.json()).workflow_runs?.[0];if(!run)throw 0;const ok=(Date.now()-new Date(run.updated_at))<allowed()*3600e3;
+el.textContent=`Data last checked ${ny(run.updated_at)} · updates weekdays at 9:15 AM and 6:05 PM`;el.className="live "+(ok?"on":"off");
+el.title=ok?"The last data update ran on schedule":"No successful data update on schedule; the page may show older data";}
+catch(e){el.textContent="Data: updates weekdays at 9:15 AM and 6:05 PM";el.className="live off";}
+setTimeout(live,5*60*1000);})();</script>""")
+
 CSS = """
 :root{color-scheme:dark}
 body{margin:0;background:#0e1117;color:#e6e6e6;font:15px/1.5 "Source Sans Pro","IBM Plex Sans",system-ui,sans-serif}
@@ -282,7 +300,7 @@ def build() -> Path:
     doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
            f"<title>U.S. Jobs, Inflation, and GDP</title><style>{CSS}</style></head><body><main>"
-           f"{_page.render()}"
+           f"{_page.render().replace('</h1>', '</h1>' + LIVE_LINE, 1)}"
            f'<div class="side">{"".join(side)}<p>Data last updated {stamp}. Data: BLS, BEA, U.S. Treasury, '
            f"Department of Labor and FRED. The date range is the last few years, the dashboard's default.</p></div>"
            f"</main><script>{JS}</script>{_chat(stamp)}</body></html>")
