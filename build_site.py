@@ -222,7 +222,8 @@ const allowed=()=>{const n=new Date(new Date().toLocaleString("en-US",{timeZone:
 return 2;};
 try{const r=await fetch("https://api.github.com/repos/krameshuno/econ-dashboard/actions/workflows/update_data.yml/runs?per_page=1&status=success");
 const run=(await r.json()).workflow_runs?.[0];if(!run)throw 0;const ok=(Date.now()-new Date(run.updated_at))<allowed()*3600e3;
-el.textContent=`Data last checked ${ny(run.updated_at)} · checks every hour`;el.className="live "+(ok?"on":"off");
+const nx=new Date();nx.setSeconds(0,0);if(nx.getMinutes()>=15)nx.setHours(nx.getHours()+1);nx.setMinutes(15);
+el.textContent=`Data last checked ${ny(run.updated_at)} · next check about ${nx.toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"})} (every hour)`;el.className="live "+(ok?"on":"off");
 el.title=ok?"Checked within the last two hours":"No successful check in the last two hours";}
 catch(e){el.textContent="Data: checked for new data every hour";el.className="live off";}
 setTimeout(live,5*60*1000);})();</script>""")
