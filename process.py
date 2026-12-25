@@ -96,6 +96,7 @@ def build_rates(raw: pd.DataFrame) -> pd.DataFrame:
         if key not in wide:
             wide[key] = np.nan
     out = wide[list(config.RATE_SERIES)].copy()
+    out["yield_source"] = "FRED"
     # FRED posts Treasury yields a business day or more after Treasury does (longer around holidays).
     # Fill the days FRED has not posted yet from Treasury's own daily par yield curve, which is the
     # source of FRED's series; FRED's values replace these once they arrive.
@@ -111,6 +112,7 @@ def build_rates(raw: pd.DataFrame) -> pd.DataFrame:
             out = out.reindex(out.index.union(newer.index))
             for col in newer.columns:
                 out.loc[newer.index, col] = out.loc[newer.index, col].fillna(newer[col])
+            out.loc[newer.index, "yield_source"] = "Treasury"
             for key in config.FED_SERIES:     # the Fed's rates carry forward to those days
                 out[key] = out[key].ffill()
     # The target range is published for every calendar day; Treasury yields only for

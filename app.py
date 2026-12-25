@@ -511,8 +511,17 @@ with tab_rates:
     if rates is None or rates.empty:
         st.info("Interest-rate data is not loaded yet. Run the workflow to collect it.")
     else:
+        def _tsy(when):
+            """' (Treasury published Dec 24)' when that day's yields came straight from Treasury.gov."""
+            if when is None or "yield_source" not in rates:
+                return ""
+            hit = rates.loc[pd.to_datetime(rates["date"]) == when, "yield_source"]
+            return f" (Treasury published {when:%b} {when.day})" if len(hit) and hit.iloc[-1] == "Treasury" else ""
+
         st.caption("Daily data from the Federal Reserve and the Treasury market, refreshed twice each weekday. "
-                   "Treasury yields post the next business day, so the newest yield is usually one day old.")
+                   "FRED posts Treasury yields a business day or more after Treasury does (longer around "
+                   "holidays), so days FRED has not posted yet come straight from Treasury.gov's daily yield "
+                   "curve and are marked \"(Treasury published …)\". FRED's figures replace them once they arrive.")
         t1 = st.columns(3) + st.columns(4)
         lo_v, _, when = latest(rates, "fed_lower")
         hi_v, _, _ = latest(rates, "fed_upper")
@@ -530,7 +539,7 @@ with tab_rates:
                      delta=rate_delta(val, prev), delta_color="gray",
                      help="The rate banks actually charge each other overnight, published by the New York Fed.")
         val, prev, when = latest(rates, "spread_10y2y")
-        t1[2].metric(f"10-year minus 2-year, {when:%b} {when.day}" if when is not None else "10-year minus 2-year",
+        t1[2].metric(f"10-year minus 2-year, {when:%b} {when.day}{_tsy(when)}" if when is not None else "10-year minus 2-year",
                      f"{val:+.2f} pts" if val is not None else "n/a",
                      delta="Inverted curve" if val is not None and val < 0 else "Normal curve",
                      delta_color="orange" if val is not None and val < 0 else "blue", delta_arrow="off",
@@ -539,7 +548,7 @@ with tab_rates:
         for col, key, name in ((t1[3], "y2", "2-year"), (t1[4], "y10", "10-year"), (t1[5], "y20", "20-year"),
                                (t1[6], "y30", "30-year")):
             val, prev, when = latest(rates, key)
-            col.metric(f"{name} Treasury yield, {when:%b} {when.day}" if when is not None else f"{name} Treasury yield",
+            col.metric(f"{name} Treasury yield, {when:%b} {when.day}{_tsy(when)}" if when is not None else f"{name} Treasury yield",
                        f"{val:.2f}%" if val is not None else "n/a",
                        delta=rate_delta(val, prev), delta_color="gray",
                        help="Change from the previous trading day.")
