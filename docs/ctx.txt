@@ -5,7 +5,7 @@ Average hourly earnings $38.1.
 CPI inflation over 12 months: 3.7%.
 Core CPI inflation over 12 months: 2.9%.
 Hourly earnings growth over 12 months: 3.0%.
-Rates on 2026-12-22: fed funds target 4.0-4.25%, 2-year 4.85%, 10-year 5.02%, 10y-2y spread 0.17 points, 10y-3m spread 0.57 points.
+Rates on 2026-12-24: fed funds target 4.0-4.25%, 2-year 4.85%, 10-year 5.04%, 10y-2y spread 0.19 points, 10y-3m spread 0.58 points.
 Yield curve: NOT inverted; both spreads are positive, so 10-year yields are above short-term yields. An inversion means a negative spread.
 GDP growth in 2026Q3: 4.3% annualized.
 
@@ -286,12 +286,12 @@ date,fed_upper,fed_lower,effr,y1m,y3m,y6m,y1,y2,y5,y10,y20,y30,spread_10y2y,spre
 2026-12-04,4.0,3.75,3.89,4.28,4.34,4.51,4.67,4.79,4.85,5.01,5.42,5.37,0.22,0.67
 2026-12-11,4.25,4.0,4.14,4.29,4.37,4.55,4.69,4.74,4.73,4.88,5.3,5.26,0.14,0.51
 2026-12-18,4.25,4.0,4.14,4.31,4.42,4.61,4.74,4.81,4.82,4.98,5.41,5.37,0.17,0.56
-2026-12-25,4.25,4.0,4.14,4.34,4.45,4.65,4.74,4.85,4.86,5.02,5.44,5.41,0.17,0.57
+2026-12-25,4.25,4.0,4.14,4.35,4.46,4.66,4.77,4.85,4.86,5.04,5.46,5.43,0.19,0.58
 
 
 Latest daily rates:
 date,fed_upper,fed_lower,effr,y1m,y3m,y6m,y1,y2,y5,y10,y20,y30,spread_10y2y,spread_10y3m
-2026-12-22,4.25,4.0,4.14,4.34,4.45,4.65,4.74,4.85,4.86,5.02,5.44,5.41,0.17,0.57
+2026-12-24,4.25,4.0,4.14,4.35,4.46,4.66,4.77,4.85,4.86,5.04,5.46,5.43,0.19,0.58
 
 
 National debt summary (billions of dollars):
@@ -383,7 +383,7 @@ quarter,affordability_index,payment_share_pct,price_to_income,mortgage_rate_pct,
 
 Affordability index, yearly average since 1971: 1971 150.0, 1972 151.0, 1973 129.8, 1974 113.2, 1975 112.0, 1976 109.6, 1977 107.0, 1978 95.8, 1979 83.0, 1980 72.1, 1981 60.3, 1982 65.1, 1983 75.3, 1984 72.6, 1985 80.4, 1986 92.9, 1987 86.3, 1988 82.6, 1989 81.4, 1990 84.5, 1991 94.8, 1992 102.9, 1993 110.9, 1994 101.7, 1995 108.2, 1996 108.7, 1997 112.8, 1998 120.4, 1999 114.0, 2000 106.3, 2001 116.5, 2002 114.3, 2003 121.2, 2004 109.4, 2005 104.3, 2006 99.3, 2007 104.2, 2008 115.9, 2009 135.3, 2010 135.9, 2011 140.3, 2012 144.8, 2013 133.7, 2014 124.7, 2015 132.4, 2016 135.3, 2017 128.2, 2018 123.7, 2019 145.3, 2020 157.6, 2021 143.2, 2022 100.9, 2023 93.3, 2024 100.8, 2025 107.9, 2026 116.5.
 
-Everyday costs vs wages, change over the year to 2026-11: wages 3.4%, rent 3.0%, groceries 3.1%, gasoline 22.2%, electricity 3.7%.
+Everyday costs vs wages, change over the year to 2026-11: wages 3.4%, rent 3.0%, groceries 3.1%, gasoline 22.2%, electricity 3.7%, car insurance nan%.
 
 PRESIDENTIAL TERMS, PRECOMPUTED RANKINGS (use these for highest, lowest, best, worst, most or least questions about presidents or terms; 'GDP' or 'GDP growth' for a president means real GDP growth per year over the term unless the question says whole term). A president with two terms has a row per term; when asked about a president overall, give each of their terms.
 Real GDP growth per year, highest to lowest: Harry S. Truman (2nd term, 1949Q1-1952Q4) 5.54%; John F. Kennedy (Term (to Nov 1963), 1961Q1-1963Q4) 5.29%; Lyndon B. Johnson (Rest of Kennedy term, 1964Q1-1964Q4) 5.16%; Lyndon B. Johnson (Full term, 1965Q1-1968Q4) 5.13%; Bill Clinton (2nd term, 1997Q1-2000Q4) 4.27%; Ronald Reagan (2nd term, 1985Q1-1988Q4) 3.84%; Bill Clinton (1st term, 1993Q1-1996Q4) 3.33%; Ronald Reagan (1st term, 1981Q1-1984Q4) 3.27%; Joe Biden (Term, 2021Q1-2024Q4) 3.26%; Richard Nixon (1st term, 1969Q1-1972Q4) 3.25%; Jimmy Carter (Term, 1977Q1-1980Q4) 3.19%; Dwight D. Eisenhower (1st term, 1953Q1-1956Q4) 2.93%; Barack Obama (2nd term, 2013Q1-2016Q4) 2.50%; Donald Trump (2nd term (in progress), 2025Q1-2026Q3) 2.45%; George W. Bush (1st term, 2001Q1-2004Q4) 2.44%; Richard Nixon (2nd term (to Aug 1974), 1973Q1-1974Q2) 2.24%; George H. W. Bush (Term, 1989Q1-1992Q4) 2.21%; Gerald Ford (Rest of Nixon term, 1974Q3-1976Q4) 2.19%; Dwight D. Eisenhower (2nd term, 1957Q1-1960Q4) 2.11%; Donald Trump (1st term, 2017Q1-2020Q4) 1.87%; Barack Obama (1st term, 2009Q1-2012Q4) 1.49%; George W. Bush (2nd term, 2005Q1-2008Q4) 1.27%.
