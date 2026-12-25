@@ -4,13 +4,13 @@
       "site": "useconomy",
       "public": "docs",
       "ignore": ["firebase.json", "**/.*"],
-      "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "public, max-age=300"}]}]
+      "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}]
     },
     {
       "site": "econ-dashboard-8320",
       "public": "docs",
       "ignore": ["firebase.json", "**/.*"],
-      "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "public, max-age=300"}]}]
+      "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}]
     }
   ]
 }
