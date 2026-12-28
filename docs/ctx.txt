@@ -5,7 +5,7 @@ Average hourly earnings $38.1.
 CPI inflation over 12 months: 3.7%.
 Core CPI inflation over 12 months: 2.9%.
 Hourly earnings growth over 12 months: 3.0%.
-Rates on 2026-12-24: fed funds target 4.0-4.25%, 2-year 4.85%, 10-year 5.04%, 10y-2y spread 0.19 points, 10y-3m spread 0.58 points.
+Rates on 2026-12-28: fed funds target 4.0-4.25%, 2-year 4.85%, 10-year 5.04%, 10y-2y spread 0.19 points, 10y-3m spread 0.54 points.
 Yield curve: NOT inverted; both spreads are positive, so 10-year yields are above short-term yields. An inversion means a negative spread.
 GDP growth in 2026Q3: 4.3% annualized.
 
@@ -261,7 +261,6 @@ date,initial_claims,continued_claims,initial_claims_4wk
 
 Interest rates and Treasury yields (percent), weekly for the last 26 weeks:
 date,fed_upper,fed_lower,effr,y1m,y3m,y6m,y1,y2,y5,y10,y20,y30,yield_source,spread_10y2y,spread_10y3m
-2026-07-03,3.75,3.5,3.63,3.7,3.82,3.98,3.96,4.14,4.23,4.49,4.99,4.98,FRED,0.35,0.67
 2026-07-10,3.75,3.5,3.62,3.71,3.85,3.99,4.06,4.21,4.3,4.56,5.08,5.06,FRED,0.35,0.71
 2026-07-17,3.75,3.5,3.63,3.73,3.85,3.96,4.01,4.18,4.28,4.55,5.07,5.06,FRED,0.37,0.7
 2026-07-24,3.75,3.5,3.63,3.8,3.96,4.08,4.14,4.33,4.43,4.69,5.18,5.16,FRED,0.36,0.73
@@ -287,11 +286,12 @@ date,fed_upper,fed_lower,effr,y1m,y3m,y6m,y1,y2,y5,y10,y20,y30,yield_source,spre
 2026-12-11,4.25,4.0,4.14,4.29,4.37,4.55,4.69,4.74,4.73,4.88,5.3,5.26,FRED,0.14,0.51
 2026-12-18,4.25,4.0,4.14,4.31,4.42,4.61,4.74,4.81,4.82,4.98,5.41,5.37,FRED,0.17,0.56
 2026-12-25,4.25,4.0,4.14,4.35,4.46,4.66,4.77,4.85,4.86,5.04,5.46,5.43,Treasury,0.19,0.58
+2027-01-01,4.25,4.0,4.14,4.36,4.5,4.64,4.75,4.85,4.87,5.04,5.47,5.44,Treasury,0.19,0.54
 
 
 Latest daily rates:
 date,fed_upper,fed_lower,effr,y1m,y3m,y6m,y1,y2,y5,y10,y20,y30,yield_source,spread_10y2y,spread_10y3m
-2026-12-24,4.25,4.0,4.14,4.35,4.46,4.66,4.77,4.85,4.86,5.04,5.46,5.43,Treasury,0.19,0.58
+2026-12-28,4.25,4.0,4.14,4.36,4.5,4.64,4.75,4.85,4.87,5.04,5.47,5.44,Treasury,0.19,0.54
 
 
 National debt summary (billions of dollars):
