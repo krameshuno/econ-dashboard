@@ -287,6 +287,97 @@ date,info_openings,info_hires,emp_compsys,emp_info,softdev_postings_avg,all_post
 2026-12-01,,,,,81.973,107.3,,,,,22.448
 
 
+Job postings on Indeed by job type, latest week (index 100 = Feb 1, 2020; changes in percent; is_tech marks tech job types):
+category,is_tech,date,total,new,total_vs_year_ago_pct,new_vs_year_ago_pct,total_vs_feb2020_pct
+Mechanical Engineering,False,2026-12-04,178.2,125.6,45.588,25.475,78.2
+Industrial Engineering,False,2026-12-04,130.2,100.5,43.867,10.197,30.2
+Electrical Engineering,False,2026-12-04,163.2,118.5,37.489,15.049,63.2
+Software development,True,2026-12-04,82.0,76.5,23.308,10.39,-18.0
+Scientific Research & Development,False,2026-12-04,86.6,83.4,22.144,9.881,-13.4
+Production & Manufacturing,False,2026-12-04,135.0,110.8,20.643,5.123,35.0
+Project Management,False,2026-12-04,121.8,92.1,18.713,-2.229,21.8
+Human Resources,False,2026-12-04,102.1,83.2,16.42,0.605,2.1
+Aviation,False,2026-12-04,119.4,90.8,16.148,0.554,19.4
+IT systems and solutions,True,2026-12-04,79.0,74.2,14.993,4.802,-21.0
+Banking & Finance,False,2026-12-04,109.5,90.0,13.589,4.773,9.5
+IT operations and support,True,2026-12-04,72.7,67.8,13.24,1.649,-27.3
+Cleaning & Sanitation,False,2026-12-04,109.8,81.4,11.927,-3.21,9.8
+Logistic Support,False,2026-12-04,125.4,89.0,11.864,-2.944,25.4
+Personal Care & Home Health,False,2026-12-04,164.6,104.8,10.396,-24.223,64.6
+Arts & Entertainment,False,2026-12-04,87.8,68.5,9.34,-16.054,-12.2
+Loading & Stocking,False,2026-12-04,109.6,92.9,8.838,-2.416,9.6
+Architecture,False,2026-12-04,95.6,66.1,8.145,-18.496,-4.4
+Physicians & Surgeons,False,2026-12-04,199.5,132.4,7.721,7.033,99.5
+Management,False,2026-12-04,106.4,89.7,7.042,-18.306,6.4
+Construction,False,2026-12-04,137.7,74.2,6.91,-27.68,37.7
+Therapy,False,2026-12-04,197.6,109.7,6.753,-33.716,97.6
+Installation & Maintenance,False,2026-12-04,122.4,95.0,6.527,-7.856,22.4
+Legal,False,2026-12-04,126.9,100.4,5.927,-8.727,26.9
+Civil Engineering,False,2026-12-04,159.2,79.1,5.781,-23.649,59.2
+Driving,False,2026-12-04,89.9,122.9,5.023,31.867,-10.1
+Security & Public Safety,False,2026-12-04,119.8,111.6,4.265,-6.767,19.8
+Customer Service,False,2026-12-04,92.1,72.4,3.833,-13.397,-7.9
+Pharmacy,False,2026-12-04,126.1,167.6,3.445,21.449,26.1
+Insurance,False,2026-12-04,126.6,88.1,3.347,-6.871,26.6
+Data and analytics,True,2026-12-04,62.3,62.0,3.146,-2.973,-37.7
+Retail,False,2026-12-04,89.4,76.2,2.641,-11.189,-10.6
+Sales,False,2026-12-04,95.3,72.6,2.034,-15.483,-4.7
+Nursing,False,2026-12-04,112.4,82.3,1.627,-17.946,12.4
+Media & Communications,False,2026-12-04,66.4,52.2,1.065,-15.534,-33.6
+Medical Technician,False,2026-12-04,127.6,96.4,0.631,-11.07,27.6
+Food Preparation & Service,False,2026-12-04,99.5,59.8,0.302,-17.403,-0.5
+Marketing,False,2026-12-04,79.8,76.9,0.0,1.585,-20.2
+Social Science,False,2026-12-04,129.6,72.2,-1.52,-29.216,29.6
+Community & Social Service,False,2026-12-04,108.9,80.1,-1.803,-13.778,8.9
+Accounting,False,2026-12-04,107.5,60.7,-1.916,-10.604,7.5
+Hospitality & Tourism,False,2026-12-04,88.7,64.2,-2.527,-14.286,-11.3
+Administrative Assistance,False,2026-12-04,92.8,72.6,-2.725,-10.701,-7.2
+Childcare,False,2026-12-04,96.2,56.8,-2.73,-20.225,-3.8
+Medical Information,False,2026-12-04,92.5,85.7,-2.734,-2.614,-7.5
+Dental,False,2026-12-04,127.2,96.1,-3.343,-14.654,27.2
+Education & Instruction,False,2026-12-04,111.9,75.0,-4.604,-19.528,11.9
+
+
+Job openings by industry (BLS JOLTS, thousands; openings_yoy is the percent change from a year earlier), last three months:
+date,industry,openings,openings_yoy
+2026-08-01,Construction,262,23.005
+2026-09-01,Construction,310,50.485
+2026-10-01,Construction,259,32.143
+2026-08-01,Private education and health,1634,8.069
+2026-09-01,Private education and health,1588,2.584
+2026-10-01,Private education and health,1694,14.77
+2026-08-01,Financial activities,383,14.671
+2026-09-01,Financial activities,366,-6.154
+2026-10-01,Financial activities,527,71.661
+2026-08-01,Government,782,8.611
+2026-09-01,Government,871,14.005
+2026-10-01,Government,864,9.924
+2026-08-01,Information (tech and media),91,-35.461
+2026-09-01,Information (tech and media),92,-22.689
+2026-10-01,Information (tech and media),81,-30.769
+2026-08-01,Leisure and hospitality,797,-24.095
+2026-09-01,Leisure and hospitality,751,-34.809
+2026-10-01,Leisure and hospitality,746,-30.99
+2026-08-01,Manufacturing,530,27.404
+2026-09-01,Manufacturing,570,46.53
+2026-10-01,Manufacturing,543,27.465
+2026-08-01,Mining and logging,26,23.81
+2026-09-01,Mining and logging,25,13.636
+2026-10-01,Mining and logging,29,52.632
+2026-08-01,Other services,244,-11.913
+2026-09-01,Other services,261,1.163
+2026-10-01,Other services,264,10.46
+2026-08-01,Professional and business services,1204,9.954
+2026-09-01,Professional and business services,1333,5.209
+2026-10-01,Professional and business services,1441,13.644
+2026-08-01,All industries,7190,3.917
+2026-09-01,All industries,7525,4.966
+2026-10-01,All industries,7739,7.936
+2026-08-01,"Trade, transportation, utilities",1238,8.596
+2026-09-01,"Trade, transportation, utilities",1357,28.748
+2026-10-01,"Trade, transportation, utilities",1292,2.784
+
+
 Interest rates and Treasury yields (percent), weekly for the last 26 weeks:
 date,fed_upper,fed_lower,effr,y1m,y3m,y6m,y1,y2,y5,y10,y20,y30,yield_source,spread_10y2y,spread_10y3m
 2026-07-10,3.75,3.5,3.62,3.71,3.85,3.99,4.06,4.21,4.3,4.56,5.08,5.06,FRED,0.35,0.71
