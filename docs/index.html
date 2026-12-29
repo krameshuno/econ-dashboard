@@ -47172,7 +47172,7 @@ loadD3([&quot;https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js&quot;, &quot;
 const $=id=>document.getElementById(id),inp=$("pvIn"),list=$("pvList"),back=$("pvBack");
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=(v,d,s,sg)=>{if(v===null||v===undefined||v==="")return"–";if(d===null)return String(v);const n=+v;
- if(isNaN(n))return String(v);const t=Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+ if(isNaN(n))return String(v);const t=Number(Math.abs(n).toFixed(d)).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
  return(n<0?"−":sg&&n>0?"+":"")+t+s;};
 const rank=(c,b,v)=>{if(!b||v===null||v===undefined||isNaN(+v))return null;const vals=PV.rows.map(r=>r[c]).filter(x=>x!==null&&x!==undefined&&!isNaN(+x)).map(Number);
  const k=vals.filter(x=>b==="high"?x>+v:x<+v).length+1;return[k,vals.length];};
