@@ -127,8 +127,12 @@ debt_gdp = load(config.DEBT_GDP_FILE)
 debt_sum = load(config.DEBT_SUMMARY_FILE)
 tech_m = load(config.TECH_MONTHLY_FILE)
 tech_d = load(config.TECH_POSTINGS_FILE)
-tech_types = load(config.TECH_TYPES_FILE)
-tech_latest = load(config.TECH_TYPES_LATEST_FILE)
+job_types = load(config.JOB_TYPES_FILE)
+job_latest = load(config.JOB_TYPES_LATEST_FILE)
+jolts = load(config.JOLTS_FILE)
+for _df in (job_types, job_latest):
+    if _df is not None and "is_tech" in _df:
+        _df["is_tech"] = _df["is_tech"].astype(str).str.lower().eq("true")
 meta = load_metadata()
 
 st.title("U.S. Jobs, Inflation, and GDP")
@@ -183,7 +187,7 @@ with st.sidebar:
     for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("rates", "Interest rates (FRED)"),
                           ("bea_gdp", "BEA GDP"),
                           ("bea_industry", "BEA GDP by industry"), ("debt", "Federal debt"),
-                          ("treasury_curve", "Treasury yield curve"), ("tech", "Tech jobs (Indeed postings)")):
+                          ("treasury_curve", "Treasury yield curve"), ("tech", "Job openings (Indeed postings)")):
         if source in meta:
             period = meta[source]["latest_period"]
             period = (f"week ending {period}" if source == "claims"
@@ -212,7 +216,7 @@ if rates is not None:
 
 (tab_overview, tab_insights, tab_jobs, tab_sectors, tab_tech, tab_inflation, tab_rates, tab_gdp, tab_debt,
  tab_wages, tab_afford, tab_pres) = st.tabs(
-    ["Overview", "Insights", "Jobs and claims", "Sectors", "Tech jobs", "Inflation", "Interest rates",
+    ["Overview", "Insights", "Jobs and claims", "Sectors", "Job openings", "Inflation", "Interest rates",
      "GDP growth", "Federal debt", "Wages and slack", "Affordability", "Presidential terms"]
 )
 
@@ -507,19 +511,17 @@ def year_ago(df: pd.DataFrame, col: str):
 
 
 with tab_tech:
-    st.caption("Tech job openings and new tech jobs. Openings posted come from Indeed Hiring Lab's index of "
-               "software development job postings (updated weekly). Openings and hires come from the BLS Job "
-               "Openings and Labor Turnover Survey (JOLTS) for the information sector, and new jobs from BLS "
-               "payroll data for computer systems design and related services. All series are seasonally "
-               "adjusted. JOLTS comes from the BLS API, the rest from FRED.")
+    st.caption("Where the job openings are: how many positions are open in each industry (BLS Job Openings and "
+               "Labor Turnover Survey, JOLTS), which types of jobs employers are posting more or fewer of "
+               "(Indeed Hiring Lab), and a closer look at tech jobs. All series are seasonally adjusted.")
     st.caption("**Reading the Indeed numbers:** Indeed reports postings as an index, not a count. 100 is the number "
                "of postings on Feb 1, 2020, so 82 means 18% fewer postings than then and 120 means 20% more. "
-               "**How often each updates:** Indeed postings once a week (a few days behind); BLS tech jobs "
-               "monthly, with the jobs report on the first Friday; JOLTS openings and hires monthly, about five "
-               "weeks after the month ends. The dashboard checks every source every hour and adds new data "
-               "as soon as it appears.")
+               "**How often each updates:** Indeed postings once a week (a few days behind); JOLTS openings and "
+               "hires monthly, about five weeks after the month ends; BLS jobs monthly, with the jobs report on "
+               "the first Friday. The dashboard checks every source every hour and adds new data as soon as it "
+               "appears.")
     if tech_m is None or tech_m.empty:
-        st.info("Tech job data is not loaded yet. Run `python collect_tech.py` and `python process.py`, "
+        st.info("Job openings data is not loaded yet. Run `python collect_tech.py` and `python process.py`, "
                 "or run the workflow once.")
     else:
         tech_end = tech_m["date"].max() if end == last else pd.Timestamp(end)
@@ -529,6 +531,88 @@ with tab_tech:
             tp_end = tech_d["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
             tp = tech_d[(tech_d["date"] >= pd.Timestamp(start)) & (tech_d["date"] <= tp_end)].reset_index(drop=True)
 
+        # ---- All job openings ------------------------------------------------
+        st.header("All job openings")
+        cols = st.columns(4)
+        jt = jolts[jolts["key"] == "total"] if jolts is not None else None
+        if jt is not None and not jt.empty:
+            val, prev, when = latest(jt, "openings")
+            chg = val - prev if prev is not None else None
+            cols[0].metric(f"Job openings, {month_label(when)}", f"{val / 1000:,.2f}M",
+                           delta=f"{chg:+,.0f}K from the month before" if chg is not None else None,
+                           delta_color=tone(chg, True),
+                           help="Unfilled positions on the last business day of the month, all industries (BLS JOLTS).")
+        else:
+            cols[0].metric("Job openings", "n/a")
+        if tech_d is not None and tech_d["all_postings"].notna().any():
+            val, _, when = latest(tech_d, "all_postings")
+            ago = year_ago(tech_d, "all_postings")
+            chg = (val / ago - 1) * 100 if ago else None
+            cols[1].metric(f"All job postings vs. Feb 2020, week of {when:%b} {when.day}", f"{val - 100:+.0f}%",
+                           delta=f"{chg:+.0f}% from a year ago" if chg is not None else None,
+                           delta_color=tone(chg, True),
+                           help=f"Indeed's index of all job postings is {val:.0f}, where 100 is the number of postings "
+                                "on Feb 1, 2020.")
+        if job_latest is not None and not job_latest.empty:
+            jl = job_latest.dropna(subset=["total_vs_year_ago_pct"])
+            grew = int((jl["total_vs_year_ago_pct"] > 0).sum())
+            top = jl.sort_values("total_vs_year_ago_pct", ascending=False).iloc[0]
+            cols[2].metric("Job types with growing demand", f"{grew} of {len(jl)}",
+                           delta="more postings than a year ago", delta_color="off", delta_arrow="off",
+                           help="Indeed job types with more postings than in the same week a year earlier.")
+            cols[3].metric("Fastest-growing job type", str(top["category"]),
+                           delta=f"{top['total_vs_year_ago_pct']:+.0f}% from a year ago", delta_color="normal",
+                           help="The Indeed job type whose postings grew most over the last year.")
+
+            ranked = jl.sort_values("total_vs_year_ago_pct", ascending=False)
+            name = lambda r: f"{r['category']} (tech)" if r["is_tech"] else r["category"]   # noqa: E731
+            asof = jl["date"].max()
+            left, right = st.columns(2)
+            with left:
+                st.subheader("Where demand grew the most")
+                st.caption(f"The 12 job types with the biggest rise in Indeed postings from a year earlier, week of "
+                           f"{asof:%b} {asof.day}, {asof.year}. Tech job types are marked.")
+                hot = ranked.head(12)
+                d3.hbar_chart([name(r) for _, r in hot.iterrows()], hot["total_vs_year_ago_pct"],
+                              x_label="Percent change from a year earlier", fmt="+.0f", suffix="%", row_height=26)
+            with right:
+                st.subheader("Where demand fell or grew least")
+                st.caption("The 12 job types at the bottom of the same ranking. Orange bars mean fewer postings "
+                           "than a year earlier. The full list is in the table at the bottom of this tab.")
+                cold = ranked.tail(12).iloc[::-1]
+                d3.hbar_chart([name(r) for _, r in cold.iterrows()], cold["total_vs_year_ago_pct"],
+                              x_label="Percent change from a year earlier", fmt="+.0f", suffix="%", row_height=26)
+
+        if jolts is not None and not jolts.empty:
+            ji = jolts[jolts["key"] != "total"]
+            last_m = ji.dropna(subset=["openings"])["date"].max()
+            snap = ji[ji["date"] == last_m].sort_values("openings", ascending=False)
+            order = list(snap["industry"])
+            left, right = st.columns(2)
+            with left:
+                st.subheader("Open positions by industry")
+                st.caption(f"Unfilled job openings, thousands, {month_label(last_m)} (BLS JOLTS). This is the official "
+                           "count of open positions; BLS counts openings by industry, not by job title.")
+                d3.hbar_chart(order, snap["openings"], x_label="Thousands of openings", fmt=",.0f", suffix="K",
+                              row_height=26)
+            with right:
+                st.subheader("Openings by industry vs. a year earlier")
+                st.caption("Each cell is an industry's openings compared with the same month a year earlier: blue "
+                           "means more open positions, orange fewer.")
+                jr = ji[(ji["date"] >= pd.Timestamp(start)) & (ji["date"] <= tech_end)]
+                months = sorted(jr["date"].unique())
+                grid = jr.pivot_table(index="industry", columns="date", values="openings_yoy", aggfunc="last")
+                grid = grid.reindex(index=order, columns=months)
+                d3.heatmap(order, months, [[None if pd.isna(v) else v for v in row] for row in grid.values.tolist()],
+                           cols_are_dates=True, fmt="+.0f", suffix="%", signed=True, row_height=26,
+                           legend_label="Openings vs. a year earlier")
+
+        # ---- Tech jobs ------------------------------------------------------
+        st.divider()
+        st.header("Tech jobs")
+        st.caption("Tech here means four Indeed job types (software development, data and analytics, IT systems and "
+                   "solutions, and IT operations and support), plus BLS counts for the information sector and for "
+                   "computer systems design firms (software and IT services).")
         cols = st.columns(4)
         if tech_d is not None and tech_d["softdev_postings"].notna().any():
             val, _, when = latest(tech_d, "softdev_postings")
@@ -552,8 +636,8 @@ with tab_tech:
             f"{val:,.0f}K" if val is not None else "n/a",
             delta=f"{chg:+,.0f}K from the month before" if chg is not None else None,
             delta_color=tone(chg, True),
-            help="Unfilled job openings in the information sector (software publishing, data processing "
-                 "and hosting, telecommunications, internet and media), BLS JOLTS.",
+            help="Unfilled job openings in the information sector (software publishing, data processing and "
+                 "hosting, telecommunications, internet and media), BLS JOLTS.",
         )
         val, _, when = latest(tech_m, "compsys_change")
         avg3, _, _ = latest(tech_m, "compsys_change_3mo")
@@ -592,52 +676,55 @@ with tab_tech:
         with right:
             st.subheader("Open tech positions and hires")
             st.caption("How many jobs are open on the last business day of each month, and how many people "
-                       "were hired, information sector, in thousands (BLS JOLTS). This is the only official count "
-                       "of open positions; BLS does not count openings by job title.")
+                       "were hired, information sector, in thousands (BLS JOLTS).")
             d3.line_chart(tm["date"], [
                 {"label": "Job openings", "color": MAGENTA, "values": tm["info_openings"]},
                 {"label": "Hires", "color": PURPLE, "values": tm["info_hires"]},
             ], y_label="Thousands", fmt=",.0f", suffix="K", height=300)
 
-        if tech_latest is not None and not tech_latest.empty:
-            lt = tech_latest.sort_values("total_vs_year_ago_pct", ascending=False)
+        if job_latest is not None and job_latest["is_tech"].any():
+            lt = job_latest[job_latest["is_tech"]].sort_values("total_vs_year_ago_pct", ascending=False)
             asof = lt["date"].max()
             left, right = st.columns(2)
             with left:
-                st.subheader("Which tech jobs are hot")
-                st.caption(f"Change in job postings on Indeed from a year earlier, by type of tech job, week of "
-                           f"{asof:%b} {asof.day}, {asof.year}. Longer blue bars mean demand is growing fastest.")
+                st.subheader("Which tech jobs are in demand")
+                st.caption(f"Change in Indeed postings from a year earlier for each tech job type, week of "
+                           f"{asof:%b} {asof.day}, {asof.year}.")
                 d3.hbar_chart(lt["category"], lt["total_vs_year_ago_pct"], x_label="Percent change from a year earlier",
                               fmt="+.0f", suffix="%", row_height=30)
             with right:
-                st.subheader("Demand compared with before the pandemic")
-                st.caption("Job postings for each type compared with Feb 1, 2020. Orange means fewer postings than "
-                           "then, blue more.")
+                st.subheader("Tech demand compared with before the pandemic")
+                st.caption("Postings for each tech job type compared with Feb 1, 2020: orange means fewer postings "
+                           "than then, blue more.")
                 d3.hbar_chart(lt["category"], lt["total_vs_feb2020_pct"], x_label="Percent above or below Feb 2020",
                               fmt="+.0f", suffix="%", row_height=30)
-            if tech_types is not None and not tech_types.empty:
-                tt = tech_types[(tech_types["date"] >= pd.Timestamp(start)) & (tech_types["date"] <= tech_end)]
-                months = sorted(tt["date"].unique())
-                order = list(lt["category"])
-                grid = tt.pivot_table(index="category", columns="date", values="new_yoy", aggfunc="last")
-                grid = grid.reindex(index=order, columns=months)
-                st.subheader("New tech job postings by type")
-                st.caption("Postings first seen in each month compared with the same month a year earlier: blue "
-                           "means more new openings than a year before, orange fewer. Sorted by the hottest job "
-                           "type now. The latest month is partial. Data: Indeed Hiring Lab (CC BY 4.0).")
-                d3.heatmap(order, months, [[None if pd.isna(v) else v for v in row] for row in grid.values.tolist()],
-                           cols_are_dates=True, fmt="+.0f", suffix="%", signed=True, row_height=30,
-                           legend_label="New postings vs. a year earlier")
 
         left, right = st.columns(2)
         with left:
+            st.subheader("New tech job postings by type")
+            st.caption("Postings first seen each month compared with the same month a year earlier: blue means more "
+                       "new openings than a year before, orange fewer. The latest month is partial.")
+            if job_types is not None and job_latest is not None and job_types["is_tech"].any():
+                order = list(job_latest[job_latest["is_tech"]].sort_values("total_vs_year_ago_pct",
+                                                                            ascending=False)["category"])
+                tt = job_types[job_types["is_tech"] & (job_types["date"] >= pd.Timestamp(start))
+                               & (job_types["date"] <= tech_end)]
+                months = sorted(tt["date"].unique())
+                grid = tt.pivot_table(index="category", columns="date", values="new_yoy", aggfunc="last")
+                grid = grid.reindex(index=order, columns=months)
+                d3.heatmap(order, months, [[None if pd.isna(v) else v for v in row] for row in grid.values.tolist()],
+                           cols_are_dates=True, fmt="+.0f", suffix="%", signed=True, row_height=30,
+                           legend_label="New postings vs. a year earlier")
+        with right:
             st.subheader("New tech jobs each month")
             st.caption("Net jobs added at computer systems design and related services firms, thousands, "
                        "with the three-month average (BLS).")
             d3.bar_chart(tm["date"], tm["compsys_change"], fmt=",.1f", suffix="K", y_label="Thousands of jobs",
                          value_label="New tech jobs", height=300,
                          overlay={"label": "Three-month average", "color": GOLD, "values": tm["compsys_change_3mo"]})
-        with right:
+
+        left, right = st.columns(2)
+        with left:
             st.subheader("Tech hiring calendar")
             st.caption("Each cell is one month's net tech job gain (blue) or loss (orange).")
             tj = tm.dropna(subset=["compsys_change"])
@@ -645,18 +732,6 @@ with tab_tech:
                 years, grid, hide = calendar_grid(tj, "compsys_change")
                 d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.1f", suffix="K", signed=True, calendar=True,
                            legend_label="Tech jobs added (thousands)", row_height=30)
-
-        left, right = st.columns(2)
-        with left:
-            st.subheader("Software postings calendar")
-            st.caption("Monthly average of the software development postings index: blue above the "
-                       "Feb 2020 level, orange below it.")
-            tpm = tm.dropna(subset=["softdev_postings_avg"])
-            if not tpm.empty:
-                years, grid, hide = calendar_grid(tpm, "softdev_postings_avg")
-                d3.heatmap(years, MONTHS, grid, hide=hide, fmt=".0f", calendar=True, center=100.0,
-                           low_color=ORANGE, high_color=BLUE, legend_label="Postings index vs. Feb 2020 (100)",
-                           row_height=30)
         with right:
             st.subheader("Tech openings calendar")
             st.caption("Information sector job openings each month, compared with the period's typical "
@@ -669,14 +744,23 @@ with tab_tech:
                            legend_label="Openings vs. typical (thousands)", row_height=30)
 
         st.caption("What counts as tech: JOLTS publishes openings by industry, and the information sector is the "
-                   "closest one to tech, though it also includes publishing, broadcasting, and telecom. "
-                   "Computer systems design and related services (NAICS 5415) covers software and IT services "
-                   "firms. Tech workers at banks, retailers, and other industries are not in either series. "
-                   "Indeed's index counts postings, not unique jobs.")
+                   "closest one to tech, though it also includes publishing, broadcasting, and telecom. Computer "
+                   "systems design and related services (NAICS 5415) covers software and IT services firms. Tech "
+                   "workers at banks, retailers, and other industries are not in either series. Indeed's index counts "
+                   "postings, not unique jobs. Data: Indeed Hiring Lab (CC BY 4.0), BLS.")
         table_view(tm, {"info_openings": "Openings, info sector (K)", "info_hires": "Hires, info sector (K)",
                         "emp_compsys": "Computer systems design jobs (K)",
                         "compsys_change": "New tech jobs (K)", "softdev_postings_avg": "Software postings index"},
                    "t_tech")
+        if job_latest is not None and not job_latest.empty:
+            with st.expander("All Indeed job types, latest week"):
+                view = job_latest.rename(columns={
+                    "category": "Job type", "total": "Postings index", "total_vs_year_ago_pct": "Change from a year ago (%)",
+                    "total_vs_feb2020_pct": "Change from Feb 2020 (%)", "new_vs_year_ago_pct": "New postings vs. a year ago (%)"})
+                view["Tech"] = view["is_tech"].map({True: "Yes", False: ""})
+                st.dataframe(view[["Job type", "Tech", "Postings index", "Change from a year ago (%)",
+                                   "Change from Feb 2020 (%)", "New postings vs. a year ago (%)"]],
+                             hide_index=True, key="t_jobtypes")
 
 # ---------------------------------------------------------------------------
 # Inflation

@@ -1,11 +1,13 @@
 """Clean the raw API data and compute the measures the dashboard shows.
 
 Inputs  (data/raw):       bls_raw.csv, claims_raw.csv, rates_raw.csv, valuation_raw.csv,
-                          bea_gdp_raw.csv, bea_industry_raw.csv, tech_raw.csv
+                          bea_gdp_raw.csv, bea_industry_raw.csv, tech_raw.csv,
+                          jolts_raw.csv, job_types_raw.csv
 Outputs (data/processed): monthly.csv, claims_weekly.csv, rates_daily.csv,
                           buffett_quarterly.csv, buffett_estimate.csv,
                           gdp_quarterly.csv, gdp_contributions.csv,
-                          tech_monthly.csv, tech_postings_daily.csv, tech_types_*.csv
+                          tech_monthly.csv, tech_postings_daily.csv,
+                          job_types_*.csv, jolts_industry_monthly.csv
 
 Run:  python process.py
 """
@@ -124,9 +126,9 @@ def build_tech(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return out, daily
 
 
-def build_tech_types(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Indeed postings by tech job type: monthly averages with year-over-year change, and
-    the latest week with its change from a year earlier and from Feb 2020."""
+def build_job_types(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Indeed postings for every job type: monthly averages with year-over-year change, and the
+    latest week with its change from a year earlier and from Feb 2020. Tech types are flagged."""
     raw = raw.copy()
     raw["date"] = pd.to_datetime(raw["date"])
     wide = raw.pivot_table(index=["category", "date"], columns="variable", values="value",
@@ -137,18 +139,22 @@ def build_tech_types(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     rows, latest = [], []
     for cat, g in wide.groupby("category"):
         g = g.set_index("date").sort_index()
+        label = config.TECH_TYPES.get(cat, cat)
         m = g[["total", "new"]].resample("MS").mean()
         m = m.reindex(pd.date_range(m.index.min(), m.index.max(), freq="MS"))
         m["total_yoy"] = yoy(m["total"])
         m["new_yoy"] = yoy(m["new"])
-        m["category"] = config.TECH_TYPES.get(cat, cat)
+        m["category"] = label
+        m["is_tech"] = cat in config.TECH_TYPES
         rows.append(m)
-        last = g.dropna(subset=["total"]).iloc[-1]
-        when = g.dropna(subset=["total"]).index[-1]
+        have = g.dropna(subset=["total"])
+        if have.empty:
+            continue
+        when, last = have.index[-1], have.iloc[-1]
         ago = g.loc[:when - pd.Timedelta(days=364), "total"].dropna()
         new_ago = g.loc[:when - pd.Timedelta(days=364), "new"].dropna()
         latest.append({
-            "category": config.TECH_TYPES.get(cat, cat), "date": when.strftime("%Y-%m-%d"),
+            "category": label, "is_tech": cat in config.TECH_TYPES, "date": when.strftime("%Y-%m-%d"),
             "total": last["total"], "new": last["new"],
             "total_vs_year_ago_pct": (last["total"] / ago.iloc[-1] - 1) * 100 if len(ago) else np.nan,
             "new_vs_year_ago_pct": (last["new"] / new_ago.iloc[-1] - 1) * 100 if len(new_ago) else np.nan,
@@ -156,9 +162,25 @@ def build_tech_types(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         })
     monthly = pd.concat(rows).rename_axis("date").reset_index()
     monthly["date"] = monthly["date"].dt.strftime("%Y-%m-%d")
-    monthly = monthly[["date", "category", "total", "new", "total_yoy", "new_yoy"]].round(3)
+    monthly = monthly[["date", "category", "is_tech", "total", "new", "total_yoy", "new_yoy"]].round(3)
     latest = pd.DataFrame(latest).round(3).sort_values("total_vs_year_ago_pct", ascending=False)
     return monthly.reset_index(drop=True), latest.reset_index(drop=True)
+
+
+def build_jolts(raw: pd.DataFrame) -> pd.DataFrame:
+    """Job openings by industry (thousands), with the change from a year earlier."""
+    raw = raw.copy()
+    raw["date"] = pd.to_datetime(raw["date"])
+    labels = {k: lbl for k, (_, lbl) in config.JOLTS_INDUSTRIES.items()}
+    out = []
+    for key, g in raw.dropna(subset=["value"]).groupby("key"):
+        s = g.set_index("date")["value"].sort_index()
+        s = s.reindex(pd.date_range(s.index.min(), s.index.max(), freq="MS"))
+        out.append(pd.DataFrame({"date": s.index, "key": key, "industry": labels.get(key, key),
+                                 "openings": s.values, "openings_yoy": yoy(s).values}))
+    df = pd.concat(out, ignore_index=True)
+    df["date"] = df["date"].dt.strftime("%Y-%m-%d")
+    return df.round(3).sort_values(["key", "date"]).reset_index(drop=True)
 
 
 # ---------------------------------------------------------------------------
@@ -481,12 +503,17 @@ def main() -> int:
         write_csv_if_changed(tech_d, config.TECH_POSTINGS_FILE)
         print(f"tech files: monthly through {tech_m['date'].max()}, "
               f"postings through {tech_d['date'].max() if not tech_d.empty else 'n/a'}")
-    types_raw = read_csv_or_none(config.TECH_TYPES_RAW_FILE)
+    types_raw = read_csv_or_none(config.JOB_TYPES_RAW_FILE)
     if types_raw is not None and not types_raw.empty:
-        types_m, types_l = build_tech_types(types_raw)
-        write_csv_if_changed(types_m, config.TECH_TYPES_FILE)
-        write_csv_if_changed(types_l, config.TECH_TYPES_LATEST_FILE)
-        print(f"tech job types: {len(types_l)} types, latest week {types_l['date'].max()}")
+        types_m, types_l = build_job_types(types_raw)
+        write_csv_if_changed(types_m, config.JOB_TYPES_FILE)
+        write_csv_if_changed(types_l, config.JOB_TYPES_LATEST_FILE)
+        print(f"job types: {len(types_l)} types, latest week {types_l['date'].max()}")
+    jolts_raw = read_csv_or_none(config.JOLTS_RAW_FILE)
+    if jolts_raw is not None and not jolts_raw.empty:
+        jolts = build_jolts(jolts_raw)
+        write_csv_if_changed(jolts, config.JOLTS_FILE)
+        print(f"jolts_industry_monthly.csv: {jolts['key'].nunique()} industries through {jolts['date'].max()}")
 
     val_raw = read_csv_or_none(config.VALUATION_RAW_FILE)
     if val_raw is not None and not val_raw.empty:

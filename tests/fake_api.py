@@ -224,11 +224,16 @@ def fred_tech_csv(series_id: str, start: str = "2019-01-01") -> str:
     return "\n".join(lines) + "\n"
 
 
-def bls_jolts_response(series_ids, start_year: int = 2019, end_year: int = 2026, end_month: int = 10) -> dict:
-    """JOLTS-shaped BLS API payload: monthly values through October 2026 plus an annual row."""
+def bls_jolts_response(series_ids, start_year: int = 2019, end_year: int = 2026, end_month: int = 10,
+                       skip=()) -> dict:
+    """JOLTS-shaped BLS API payload: monthly values through October 2026 plus an annual row.
+    Total openings are 7,000K; each industry 100K plus its position in the list."""
     out = []
-    for sid in series_ids:
-        base = 120 if sid.endswith("JOL") else 90
+    for n, sid in enumerate(series_ids):
+        if sid in skip:
+            continue
+        base = 7000 if sid.startswith("JTS000000") else (120 if sid == "JTS510000000000000JOL" else
+                                                          90 if sid.endswith("HIL") else 100 + n)
         data = []
         for y in range(start_year, end_year + 1):
             for m in range(1, (end_month if y == end_year else 12) + 1):
@@ -244,7 +249,8 @@ def indeed_types_csv(end: str = "2026-12-04") -> str:
     import pandas as pd
     lines = ["date,jobcountry,indeed_job_postings_index,variable,display_name"]
     days = pd.date_range("2020-02-01", end, freq="D")
-    for name, growth in (("Software Development", 0.10), ("Data & Analytics", 0.0), ("Nursing", 0.5)):
+    for name, growth in (("Software Development", 0.10), ("Data & Analytics", 0.0), ("Nursing", 0.5),
+                         ("Retail", -0.2)):
         for i, d in enumerate(days):
             v = 100 * (1 + growth) ** (i / 365)
             for var in ("total postings", "new postings"):

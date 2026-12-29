@@ -380,7 +380,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     charts = at.get("iframe")
     assert len(charts) >= 25
     html = " ".join(c.proto.srcdoc for c in charts)
-    assert html.count('const KIND = "heatmap"') == 12                # borrowing calendar and four tech heat maps
+    assert html.count('const KIND = "heatmap"') == 12                # borrowing calendar, industry openings, three tech heat maps
     assert '"band": {' in html and '"xType": "point"' in html   # Fed range band and yield curve
     labels = [m.label for m in at.metric]
     assert "Fed funds target range" in labels
@@ -395,11 +395,13 @@ def test_dashboard_renders_every_tab(monkeypatch):
     assert "Highest" not in ttable.columns
     assert {"Last auction", "Next auction (announced)", "Predicted next auction"} <= set(ttable.columns)
 
-    tech_tab = next(t for t in at.tabs if t.label == "Tech jobs")
+    tech_tab = next(t for t in at.tabs if t.label == "Job openings")
     tech_metrics = {m.label: m.value for m in tech_tab.metric}
     assert tech_metrics["New tech jobs, Nov 2026"] == "+2.0K"
     assert tech_metrics["Tech jobs added, last 12 months"] == "+24K"
     assert tech_metrics["Tech job openings, Oct 2026"].endswith("K")
+    assert tech_metrics["Job openings, Oct 2026"] == "7.00M"
+    assert tech_metrics["Job types with growing demand"] == "2 of 4"
     soft = next(v for k, v in tech_metrics.items() if k.startswith("Software job postings vs. Feb 2020, week of Dec 19"))
     assert soft.endswith("%") and soft[0] in "+-"
 
@@ -500,16 +502,35 @@ def test_tech_keeps_going_when_one_series_fails(monkeypatch):
     assert monthly["info_change"].isna().all()
 
 
-def test_tech_job_types(monkeypatch):
+def test_job_types_and_industry_openings(monkeypatch):
     assert run_tech(monkeypatch) == 0
-    raw = pd.read_csv(config.TECH_TYPES_RAW_FILE)
-    assert set(raw["category"]) == {"Software Development", "Data & Analytics"}     # non-tech types dropped
-    assert raw["date"].max() == "2026-12-04"
+    raw = pd.read_csv(config.JOB_TYPES_RAW_FILE)
+    assert set(raw["category"]) == {"Software Development", "Data & Analytics", "Nursing", "Retail"}
+    assert raw["date"].min() >= config.JOB_TYPES_START and raw["date"].max() == "2026-12-04"
     assert raw.groupby(["category", "variable"]).size().max() < 400                   # one row a week
-    monthly, latest = process.build_tech_types(raw)
-    top = latest.iloc[0]
-    assert top["category"] == "Software development"                                   # hottest first
-    assert top["total_vs_year_ago_pct"] == pytest.approx(10.0, abs=0.3)
-    assert latest.iloc[1]["total_vs_year_ago_pct"] == pytest.approx(0.0, abs=0.1)
-    sd = monthly[monthly["category"] == "Software development"].set_index("date")
-    assert sd.loc["2026-11-01", "new_yoy"] == pytest.approx(10.0, abs=0.5)
+    monthly, latest = process.build_job_types(raw)
+    assert list(latest["category"]) == ["Nursing", "Software development", "Data and analytics", "Retail"]
+    assert latest.set_index("category")["is_tech"].to_dict() == {
+        "Nursing": False, "Software development": True, "Data and analytics": True, "Retail": False}
+    sd = latest.set_index("category").loc["Software development"]
+    assert sd["total_vs_year_ago_pct"] == pytest.approx(10.0, abs=0.3)
+    assert latest.set_index("category").loc["Retail", "total_vs_year_ago_pct"] < 0
+    m = monthly[monthly["category"] == "Software development"].set_index("date")
+    assert m.loc["2026-11-01", "new_yoy"] == pytest.approx(10.0, abs=0.5)
+
+    jolts = process.build_jolts(pd.read_csv(config.JOLTS_RAW_FILE))
+    assert set(jolts["key"]) == set(config.JOLTS_INDUSTRIES)
+    total = jolts[jolts["key"] == "total"].set_index("date")
+    assert total.loc["2026-10-01", "openings"] == pytest.approx(7000 + 10 % 6)
+    assert jolts.loc[jolts["key"] == "information", "industry"].iloc[0] == "Information (tech and media)"
+
+
+def test_jolts_keeps_going_without_one_industry(monkeypatch):
+    monkeypatch.setattr(collect_tech, "fetch_series", lambda sid, start: fake_api.fred_tech_csv(sid))
+    monkeypatch.setattr(collect_tech, "fetch_bls", lambda ids, s, e, k: fake_api.bls_jolts_response(
+        ids, skip=("JTS110099000000000JOL",)))
+    monkeypatch.setattr(collect_tech, "fetch_types_csv", fake_api.indeed_types_csv)
+    monkeypatch.setattr(collect_tech.time, "sleep", lambda s: None)
+    assert collect_tech.main() == 1                                     # flagged, rest saved
+    keys = set(pd.read_csv(config.JOLTS_RAW_FILE)["key"])
+    assert "mining" not in keys and "total" in keys

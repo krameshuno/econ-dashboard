@@ -23,7 +23,7 @@ SYSTEM = (
     "Quote numbers with their date or quarter. Explain what the figures show; don't forecast or give "
     "investment advice. Be concise. SCOPE: anything about this "
     "dashboard's data is in scope and must be answered from the data: jobs, payrolls, unemployment, wages, "
-    "inflation and CPI, GDP and industries, jobless claims, tech job openings and new tech jobs, the Fed rate, Treasury yields and the yield curve, "
+    "inflation and CPI, GDP and industries, jobless claims, job openings by industry and job type, tech jobs, the Fed rate, Treasury yields and the yield curve, "
     "the national debt, debt to GDP and the Buffett indicator, presidential terms (jobs added, GDP growth, "
     "inflation, debt, unemployment, interest rates and affordability for each president), including trends, comparisons and short or casual "
     "questions. When unsure whether a question is about the dashboard, assume it is and answer. Only refuse "
@@ -97,10 +97,16 @@ def context() -> str:
                      "index, 100 = Feb 1, 2020; info_* is the information sector from BLS JOLTS and CES; "
                      "emp_compsys and compsys_change are jobs and net new jobs at computer systems design firms), "
                      "last 24 months:\n" + _csv(t.tail(24)))
-    tl = _read("tech_types_latest.csv")
+    tl = _read("job_types_latest.csv")
     if len(tl):
-        parts.append("Tech job postings on Indeed by job type, latest week (index 100 = Feb 1, 2020; changes in "
-                     "percent):\n" + _csv(tl))
+        parts.append("Job postings on Indeed by job type, latest week (index 100 = Feb 1, 2020; changes in "
+                     "percent; is_tech marks tech job types):\n" + _csv(tl))
+    jo = _read("jolts_industry_monthly.csv")
+    if len(jo):
+        last = sorted(jo["date"].unique())[-3:]
+        parts.append("Job openings by industry (BLS JOLTS, thousands; openings_yoy is the percent change from a "
+                     "year earlier), last three months:\n" + _csv(jo[jo["date"].isin(last)][["date", "industry",
+                                                                                                  "openings", "openings_yoy"]]))
     r = _read("rates_daily.csv")
     if len(r):
         r = r.assign(date=pd.to_datetime(r["date"]))

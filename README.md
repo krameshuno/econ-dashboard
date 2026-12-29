@@ -31,7 +31,7 @@ Treasury Fiscal Data ─┘          commits only when a new or revised period a
 | `fred.py` | Shared download and parsing for FRED's keyless CSV endpoint |
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
 | `process.py` | Cleans the raw data and computes the dashboard measures |
-| `app.py` | The Streamlit dashboard (twelve tabs) |
+| `app.py` | The Streamlit dashboard (twelve tabs, including Job openings) |
 | `collect_valuation.py` | Pulls corporate equity market value (Fed Z.1), nominal GDP, and the S&P 500 from FRED for the Buffett Indicator |
 | `collect_treasury.py` | Pulls the Treasury's daily par yield curve (all 14 maturities, 1 month to 30 years, keyless CSV) and the bill, note, and bond auction calendar from the Fiscal Data API and TreasuryDirect's announced auctions (both keyless), for the yield table on the Interest rates tab |
 | `collect_debt.py` | Pulls total federal debt for every business day since 1993 from the Treasury's Debt to the Penny (keyless), and the official debt-to-GDP ratios from FRED |
@@ -52,7 +52,8 @@ Treasury Fiscal Data ─┘          commits only when a new or revised period a
 | Stock market valuation | Market value of nonfinancial corporate equities (NCBEILQ027S), nominal GDP (GDP), S&P 500 (SP500) | Federal Reserve Z.1, BEA, S&P Dow Jones Indices, via FRED |
 | Interest rates | Federal funds target range (DFEDTARU, DFEDTARL), effective federal funds rate (EFFR), Treasury constant-maturity yields (DGS1MO, DGS3MO, DGS6MO, DGS1, DGS2, DGS5, DGS10, DGS30) | Federal Reserve Board, New York Fed, and H.15, via FRED |
 | Tech jobs | Software development job postings on Indeed (IHLIDXUSTPSOFTDEVE) and all postings (IHLIDXUS), daily 7-day average, Feb 1, 2020 = 100; job openings (JTS510000000000000JOL) and hires (JTS510000000000000HIL) in the information sector, from the BLS API since FRED has only the unadjusted versions; employment in computer systems design and related services (CES6054150001) and the information sector (USINFO) | Indeed Hiring Lab (CC BY 4.0) and BLS JOLTS and CES, via FRED |
-| Tech jobs by type | Indeed postings index (total and new postings) for software development, data and analytics, IT systems, IT operations, scientific research, and electrical, industrial, and mechanical engineering, kept weekly | Indeed Hiring Lab data repository (job_postings_tracker, CC BY 4.0) |
+| Job openings by industry | Job openings (level, thousands) for all industries and 11 supersectors, JTS000000000000000JOL and the like | BLS JOLTS API |
+| Demand by job type | Indeed postings index (total and new postings) for every job type Indeed tracks, kept weekly since 2021; tech = software development, data and analytics, IT systems and solutions, IT operations and support | Indeed Hiring Lab data repository (job_postings_tracker, CC BY 4.0) |
 | Unemployment claims | Weekly initial claims (ICSA) and continuing claims (CCSA), seasonally adjusted | U.S. Department of Labor, via FRED |
 | Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
 | Sector hiring | Manufacturing, construction, retail trade, financial activities, education and health, leisure and hospitality | BLS |

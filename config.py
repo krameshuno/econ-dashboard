@@ -25,7 +25,8 @@ BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
 DEBT_RAW_FILE = RAW_DIR / "debt_raw.csv"
 DEBT_GDP_RAW_FILE = RAW_DIR / "debt_gdp_raw.csv"
 TECH_RAW_FILE = RAW_DIR / "tech_raw.csv"
-TECH_TYPES_RAW_FILE = RAW_DIR / "tech_types_raw.csv"
+JOB_TYPES_RAW_FILE = RAW_DIR / "job_types_raw.csv"
+JOLTS_RAW_FILE = RAW_DIR / "jolts_raw.csv"
 METADATA_FILE = DATA_DIR / "metadata.json"
 DASHBOARD_URL = "https://us-jobs-inflation-gdp.streamlit.app"
 
@@ -42,8 +43,9 @@ DEBT_GDP_FILE = PROCESSED_DIR / "debt_gdp_quarterly.csv"
 DEBT_SUMMARY_FILE = PROCESSED_DIR / "debt_summary.csv"
 TECH_MONTHLY_FILE = PROCESSED_DIR / "tech_monthly.csv"
 TECH_POSTINGS_FILE = PROCESSED_DIR / "tech_postings_daily.csv"
-TECH_TYPES_FILE = PROCESSED_DIR / "tech_types_monthly.csv"
-TECH_TYPES_LATEST_FILE = PROCESSED_DIR / "tech_types_latest.csv"
+JOB_TYPES_FILE = PROCESSED_DIR / "job_types_monthly.csv"
+JOB_TYPES_LATEST_FILE = PROCESSED_DIR / "job_types_latest.csv"
+JOLTS_FILE = PROCESSED_DIR / "jolts_industry_monthly.csv"
 
 # ---------------------------------------------------------------------------
 # History to keep
@@ -115,7 +117,7 @@ TREASURY_SERIES = {
 RATE_SERIES = {**FED_SERIES, **TREASURY_SERIES}
 
 # ---------------------------------------------------------------------------
-# Tech jobs (Tech jobs tab), all from FRED's keyless CSV download.
+# Job openings tab: broad openings and demand by job type, with a Tech section.
 #   Openings posted:  Indeed Hiring Lab job postings indexes (Feb 1, 2020 = 100, 7-day average,
 #                     seasonally adjusted, updated weekly; CC BY 4.0, credit Indeed Hiring Lab)
 #   Openings, hires:  BLS JOLTS, information sector (thousands, monthly, seasonally adjusted). FRED
@@ -141,21 +143,35 @@ TECH_DAILY_KEYS = ["softdev_postings", "all_postings"]
 TECH_MONTHLY_KEYS = ["info_openings", "info_hires", "emp_compsys", "emp_info"]
 TECH_ALL_KEYS = [*TECH_SERIES, *TECH_BLS_SERIES]
 TECH_HISTORY_START = "2019-01-01"
-# Indeed Hiring Lab's postings index by job type (occupational category), from its public data
-# repository (CC BY 4.0; refreshed weekly). "total postings" counts every open posting, "new
-# postings" only those first seen in the last 7 days. Kept once a week to keep the file small.
-TECH_TYPES_URL = ("https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/"
-                  "job_postings_by_sector_US.csv")
-# Indeed category name -> short label on the dashboard
+# Indeed Hiring Lab's postings index for every job type (occupational category) it tracks, from
+# its public data repository (CC BY 4.0; refreshed weekly). "total postings" counts every open
+# posting, "new postings" only those first seen in the last 7 days. Kept once a week, since 2021.
+JOB_TYPES_URL = ("https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/"
+                 "job_postings_by_sector_US.csv")
+JOB_TYPES_START = "2021-01-01"
+# The job types counted as tech (Indeed category -> short label on the dashboard).
 TECH_TYPES = {
     "Software Development": "Software development",
     "Data & Analytics": "Data and analytics",
     "IT Systems & Solutions": "IT systems and solutions",
     "IT Infrastructure, Operations & Support": "IT operations and support",
-    "Scientific Research & Development": "Scientific research",
-    "Electrical Engineering": "Electrical engineering",
-    "Industrial Engineering": "Industrial and systems engineering",
-    "Mechanical Engineering": "Mechanical engineering",
+}
+
+# BLS JOLTS job openings (level, thousands, seasonally adjusted) by industry, from the BLS API.
+# key -> (series id, label). JT + S + industry code + all areas and sizes + JO + L.
+JOLTS_INDUSTRIES = {
+    "total": ("JTS000000000000000JOL", "All industries"),
+    "mining": ("JTS110099000000000JOL", "Mining and logging"),
+    "construction": ("JTS230000000000000JOL", "Construction"),
+    "manufacturing": ("JTS300000000000000JOL", "Manufacturing"),
+    "trade": ("JTS400000000000000JOL", "Trade, transportation, utilities"),
+    "information": ("JTS510000000000000JOL", "Information (tech and media)"),
+    "financial": ("JTS510099000000000JOL", "Financial activities"),
+    "professional": ("JTS540099000000000JOL", "Professional and business services"),
+    "eduhealth": ("JTS600000000000000JOL", "Private education and health"),
+    "leisure": ("JTS700000000000000JOL", "Leisure and hospitality"),
+    "other": ("JTS810000000000000JOL", "Other services"),
+    "government": ("JTS900000000000000JOL", "Government"),
 }
 
 # ---------------------------------------------------------------------------

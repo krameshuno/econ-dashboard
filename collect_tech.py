@@ -1,17 +1,19 @@
-"""Collect tech job openings and tech employment and save them to data/raw/tech_raw.csv.
+"""Collect job openings data for the Job openings tab.
 
-Series (FRED's keyless CSV download, config.TECH_SERIES, and the BLS API, config.TECH_BLS_SERIES):
-    IHLIDXUSTPSOFTDEVE  software development job postings on Indeed (Indeed Hiring Lab; daily
-                        7-day average, Feb 1, 2020 = 100, seasonally adjusted, updated weekly)
-    IHLIDXUS            all job postings on Indeed, for comparison
-    JTS510000000000000JOL  job openings, information sector (BLS JOLTS API; monthly, seasonally adjusted)
-    JTS510000000000000HIL  hires, information sector (BLS JOLTS API; monthly, seasonally adjusted)
-    CES6054150001       employment in computer systems design and related services (BLS CES; monthly)
-    USINFO              employment in the information sector (BLS CES; monthly)
+Writes three raw files:
+    data/raw/tech_raw.csv       tech series (FRED's keyless CSV download and the BLS API):
+        IHLIDXUSTPSOFTDEVE  software development job postings on Indeed (Indeed Hiring Lab; daily
+                            7-day average, Feb 1, 2020 = 100, seasonally adjusted, updated weekly)
+        IHLIDXUS            all job postings on Indeed
+        CES6054150001       employment in computer systems design and related services (BLS CES)
+        USINFO              employment in the information sector (BLS CES)
+        JTS510000000000000JOL / HIL  information-sector openings and hires (BLS JOLTS API)
+    data/raw/jolts_raw.csv      job openings by industry (BLS JOLTS API, config.JOLTS_INDUSTRIES)
+    data/raw/job_types_raw.csv  Indeed postings for every job type it tracks (Indeed Hiring Lab
+                                data repository, weekly; config.JOB_TYPES_URL)
 
-Indeed revises its whole index when it updates its seasonal adjustment, and BLS revises
-recent months, so every run downloads the full history since TECH_HISTORY_START (a few
-thousand rows) and the file changes only when a value does.
+Indeed revises its whole index when it updates its seasonal adjustment, and BLS revises recent
+months, so every run downloads the full history and a file changes only when a value does.
 
 Run:  python collect_tech.py
 Env:  BLS_API_KEY (optional but recommended, as for collect_bls.py)
@@ -19,6 +21,7 @@ Env:  BLS_API_KEY (optional but recommended, as for collect_bls.py)
 
 from __future__ import annotations
 
+import io
 import os
 import sys
 import time
@@ -26,10 +29,8 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-import io
-
-import collect_bls
 import config
+import collect_bls
 import fred
 from pipeline_utils import (read_csv_or_none, request_with_retry, update_metadata, upsert,
                             write_csv_if_changed)
@@ -40,22 +41,41 @@ parse_fred_csv = fred.parse_fred_csv
 fetch_bls = collect_bls.fetch_bls
 
 
-def bls_frames() -> pd.DataFrame:
-    """JOLTS openings and hires for the information sector, from the BLS API."""
-    ids = {sid: key for key, (sid, _) in config.TECH_BLS_SERIES.items()}
+def fetch_types_csv() -> str:
+    return request_with_retry("GET", config.JOB_TYPES_URL, headers=fred.HEADERS).text
+
+
+def parse_bls(data: dict, ids: dict[str, str]) -> pd.DataFrame:
+    """Monthly rows (series_id, key, date, value) for the requested ids. Series BLS does not
+    return are left out, so one bad id does not lose the rest."""
+    if data.get("status") != "REQUEST_SUCCEEDED":
+        raise RuntimeError(f"BLS request failed ({data.get('status')}): {data.get('message')}")
+    rows = []
+    for series in data.get("Results", {}).get("series", []):
+        sid = series.get("seriesID")
+        if sid not in ids:
+            continue
+        for obs in series.get("data", []):
+            period = obs.get("period", "")
+            if not period.startswith("M") or period == "M13":
+                continue
+            rows.append({"series_id": sid, "key": ids[sid], "date": f"{obs['year']}-{period[1:]}-01",
+                         "value": pd.to_numeric(str(obs.get("value", "")).replace(",", ""), errors="coerce")})
+    return pd.DataFrame(rows, columns=fred.COLUMNS)
+
+
+def bls_rows() -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+    """Information-sector openings and hires, and openings in every JOLTS industry."""
+    tech_ids = {sid: key for key, (sid, _) in config.TECH_BLS_SERIES.items()}
+    ind_ids = {sid: key for key, (sid, _) in config.JOLTS_INDUSTRIES.items()}
     start = int(config.TECH_HISTORY_START[:4])
     end = datetime.now(timezone.utc).year
-    rows = collect_bls.parse_bls_response(fetch_bls(list(ids), start, end, os.environ.get("BLS_API_KEY")))
-    rows = rows[rows["series_id"].isin(ids)].copy()
-    rows["key"] = rows["series_id"].map(ids)
-    missing = set(ids) - set(rows["series_id"])
-    if missing:
-        raise RuntimeError(f"BLS returned no data for {sorted(missing)}")
-    return rows[fred.COLUMNS]
-
-
-def fetch_types_csv() -> str:
-    return request_with_retry("GET", config.TECH_TYPES_URL, headers=fred.HEADERS).text
+    data = fetch_bls(sorted(set(tech_ids) | set(ind_ids)), start, end, os.environ.get("BLS_API_KEY"))
+    tech = parse_bls(data, tech_ids)
+    ind = parse_bls(data, ind_ids)
+    returned = set(tech["series_id"]) | set(ind["series_id"])
+    missing = sorted((set(tech_ids) | set(ind_ids)) - returned)
+    return tech, ind, missing
 
 
 def parse_types(text: str) -> pd.DataFrame:
@@ -67,9 +87,9 @@ def parse_types(text: str) -> pd.DataFrame:
     need = {"date", "display_name", "variable", "indeed_job_postings_index"}
     if not need <= set(df.columns):
         raise RuntimeError(f"Unexpected Indeed columns: {list(df.columns)}")
-    df = df[df["display_name"].isin(config.TECH_TYPES)].copy()
+    df = df[df["date"] >= config.JOB_TYPES_START].copy()
     if df.empty:
-        raise RuntimeError("Indeed file has none of the tech job types.")
+        raise RuntimeError("Indeed file has no job type data.")
     df["date"] = pd.to_datetime(df["date"])
     last = df["date"].max()
     df = df[((last - df["date"]).dt.days % 7) == 0]          # one day a week, ending on the latest
@@ -82,20 +102,19 @@ def parse_types(text: str) -> pd.DataFrame:
     return out.sort_values(["category", "variable", "date"]).reset_index(drop=True)
 
 
-def collect_types() -> str | None:
+def collect_types() -> None:
     """Replace the job-type file with Indeed's latest (it revises its whole history weekly)."""
     new = parse_types(fetch_types_csv())
-    if write_csv_if_changed(new, config.TECH_TYPES_RAW_FILE):
-        print(f"Tech job types updated through {new['date'].max()}.")
+    if write_csv_if_changed(new, config.JOB_TYPES_RAW_FILE):
+        print(f"Job types updated through {new['date'].max()} ({new['category'].nunique()} types).")
     else:
-        print(f"No new tech job type data (through {new['date'].max()}).")
-    return new["date"].max()
+        print(f"No new job type data (through {new['date'].max()}).")
 
 
 def main() -> int:
     existing = read_csv_or_none(config.TECH_RAW_FILE)
     start = config.TECH_HISTORY_START
-    print(f"Requesting {len(config.TECH_SERIES)} FRED and {len(config.TECH_BLS_SERIES)} BLS tech job series since {start}")
+    print(f"Requesting {len(config.TECH_SERIES)} FRED series and BLS JOLTS openings since {start}")
 
     frames, failed = [], []
     for key, (series_id, _) in config.TECH_SERIES.items():
@@ -106,7 +125,16 @@ def main() -> int:
             print(f"Warning: {err}")
         time.sleep(0.3)                      # be gentle with FRED
     try:
-        frames.append(bls_frames())
+        tech_bls, industries, missing = bls_rows()
+        frames.append(tech_bls)
+        if missing:
+            failed.extend(missing)
+            print(f"Warning: BLS returned no data for {missing}")
+        if not industries.empty:
+            old = read_csv_or_none(config.JOLTS_RAW_FILE)
+            both = upsert(old, industries, keys=["series_id", "date"])
+            if write_csv_if_changed(both[fred.COLUMNS], config.JOLTS_RAW_FILE):
+                print(f"JOLTS openings by industry updated through {industries.dropna()['date'].max()}.")
     except RuntimeError as err:
         failed.append("BLS JOLTS")
         print(f"Warning: {err}")
@@ -115,7 +143,7 @@ def main() -> int:
     except RuntimeError as err:
         failed.append("Indeed job types")
         print(f"Warning: {err}")
-    if len(failed) == len(config.TECH_SERIES) + 2:
+    if not frames:
         raise RuntimeError("Every tech job download failed.")
     new = pd.concat(frames, ignore_index=True)
     # Indeed's indexes come with five decimals and shift slightly each week as its seasonal

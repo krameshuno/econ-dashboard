@@ -58,7 +58,7 @@ SOURCES = {          # metadata key -> (step id in the workflow, plain name)
     "debt": ("debt", "Federal debt (Treasury, daily)"),
     "debt_gdp": ("debt", "Debt-to-GDP (quarterly)"),
     "treasury_curve": ("treasury", "Treasury yield curve and auctions"),
-    "tech": ("tech", "Tech job openings and tech employment"),
+    "tech": ("tech", "Job openings (JOLTS, Indeed) and tech employment"),
 }
 
 
@@ -230,7 +230,8 @@ def describe_changes(before: dict, after: dict) -> list[str]:
     if new_period("bea_gdp"):
         explained.add("gdp_contributions.csv")
     if new_period("tech"):
-        explained |= {"tech_postings_daily.csv", "tech_types_monthly.csv", "tech_types_latest.csv"}
+        explained |= {"tech_postings_daily.csv", "job_types_monthly.csv", "job_types_latest.csv",
+                     "jolts_industry_monthly.csv"}
     for name in revised:
         if name not in explained:
             lines.append(f"Revised earlier figures in {name} (no new period).")
@@ -391,7 +392,7 @@ def build_update(before: dict, after: dict, site_status: str) -> tuple[str, str]
     labels = {"bls": "jobs report", "claims": "jobless claims", "rates": "interest rates",
               "bea_gdp": "GDP", "bea_industry": "GDP by industry", "valuation": "Buffett Indicator",
               "debt": "federal debt", "debt_gdp": "debt-to-GDP", "treasury_curve": "Treasury yield table",
-              "tech": "tech jobs"}
+              "tech": "job openings"}
     for key, label in labels.items():
         if la.get(key) and la.get(key) != lb.get(key):
             names.append(label)
