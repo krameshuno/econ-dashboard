@@ -54,7 +54,7 @@ def main() -> int:
     combined = upsert(existing, new, keys=["series_id", "date"])
     monthly = combined[combined["key"] == "adp_total"].dropna(subset=["value"])
     weekly = combined[combined["key"] == "adp_weekly"].dropna(subset=["value"])
-    latest = max(monthly["date"].max(), weekly["date"].max())
+    latest = monthly["date"].max()          # the headline monthly report
     if write_csv_if_changed(combined[fred.COLUMNS], config.ADP_RAW_FILE):
         update_metadata("adp", latest)
         print(f"ADP data updated; latest month {monthly['date'].max()}, latest week {weekly['date'].max()}.")

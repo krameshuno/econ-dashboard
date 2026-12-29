@@ -27,7 +27,7 @@ SOURCES = {
     "debt": ("Federal debt", ["Federal debt"], "day"),
     "debt_gdp": ("Debt to GDP", ["Federal debt"], "quarter"),
     "valuation": ("Buffett Indicator", ["Insights"], "quarter"),
-    "adp": ("ADP private payrolls", ["Jobs and claims"], "week"),
+    "adp": ("ADP private payrolls", ["Jobs and claims"], "month"),
 }
 
 

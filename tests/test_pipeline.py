@@ -555,7 +555,7 @@ def test_adp_collects_and_shapes(monkeypatch):
     import adp
     assert run_adp(monkeypatch, missing={"ADPMINDOTHSRVNERSA"}) == 0     # an optional series may be gone
     meta = json.loads(config.METADATA_FILE.read_text())
-    assert meta["adp"]["latest_period"] == "2026-12-19"
+    assert meta["adp"]["latest_period"] == "2026-11-01"
     raw = adp.load()
     m, w = adp.monthly(raw), adp.weekly(raw)
     assert m["adp_change"].iloc[-1] == pytest.approx(40)                 # thousands

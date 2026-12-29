@@ -192,7 +192,7 @@ with st.sidebar:
         if source in meta:
             period = meta[source]["latest_period"]
             period = (f"week ending {period}" if source == "claims"
-                      else period if source in ("rates", "debt", "treasury_curve", "tech", "adp") else period[:7])
+                      else period if source in ("rates", "debt", "treasury_curve", "tech") else period[:7])
             extra = ""
             if source == "rates" and "treasury_curve" in meta and meta["treasury_curve"]["latest_period"] > period:
                 extra = (f"; yields after that come from Treasury.gov, through "
