@@ -230,7 +230,7 @@ def describe_changes(before: dict, after: dict) -> list[str]:
     if new_period("bea_gdp"):
         explained.add("gdp_contributions.csv")
     if new_period("tech"):
-        explained.add("tech_postings_daily.csv")
+        explained |= {"tech_postings_daily.csv", "tech_types_monthly.csv", "tech_types_latest.csv"}
     for name in revised:
         if name not in explained:
             lines.append(f"Revised earlier figures in {name} (no new period).")

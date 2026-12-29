@@ -25,6 +25,7 @@ BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
 DEBT_RAW_FILE = RAW_DIR / "debt_raw.csv"
 DEBT_GDP_RAW_FILE = RAW_DIR / "debt_gdp_raw.csv"
 TECH_RAW_FILE = RAW_DIR / "tech_raw.csv"
+TECH_TYPES_RAW_FILE = RAW_DIR / "tech_types_raw.csv"
 METADATA_FILE = DATA_DIR / "metadata.json"
 DASHBOARD_URL = "https://us-jobs-inflation-gdp.streamlit.app"
 
@@ -41,6 +42,8 @@ DEBT_GDP_FILE = PROCESSED_DIR / "debt_gdp_quarterly.csv"
 DEBT_SUMMARY_FILE = PROCESSED_DIR / "debt_summary.csv"
 TECH_MONTHLY_FILE = PROCESSED_DIR / "tech_monthly.csv"
 TECH_POSTINGS_FILE = PROCESSED_DIR / "tech_postings_daily.csv"
+TECH_TYPES_FILE = PROCESSED_DIR / "tech_types_monthly.csv"
+TECH_TYPES_LATEST_FILE = PROCESSED_DIR / "tech_types_latest.csv"
 
 # ---------------------------------------------------------------------------
 # History to keep
@@ -138,6 +141,22 @@ TECH_DAILY_KEYS = ["softdev_postings", "all_postings"]
 TECH_MONTHLY_KEYS = ["info_openings", "info_hires", "emp_compsys", "emp_info"]
 TECH_ALL_KEYS = [*TECH_SERIES, *TECH_BLS_SERIES]
 TECH_HISTORY_START = "2019-01-01"
+# Indeed Hiring Lab's postings index by job type (occupational category), from its public data
+# repository (CC BY 4.0; refreshed weekly). "total postings" counts every open posting, "new
+# postings" only those first seen in the last 7 days. Kept once a week to keep the file small.
+TECH_TYPES_URL = ("https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/"
+                  "job_postings_by_sector_US.csv")
+# Indeed category name -> short label on the dashboard
+TECH_TYPES = {
+    "Software Development": "Software development",
+    "Data & Analytics": "Data and analytics",
+    "IT Systems & Solutions": "IT systems and solutions",
+    "IT Infrastructure, Operations & Support": "IT operations and support",
+    "Scientific Research & Development": "Scientific research",
+    "Electrical Engineering": "Electrical engineering",
+    "Industrial Engineering": "Industrial and systems engineering",
+    "Mechanical Engineering": "Mechanical engineering",
+}
 
 # ---------------------------------------------------------------------------
 # BEA (quarterly)

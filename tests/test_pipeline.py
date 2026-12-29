@@ -62,6 +62,7 @@ def run_tech(monkeypatch, fail=()):
         return fake_api.fred_tech_csv(sid)
     monkeypatch.setattr(collect_tech, "fetch_series", fake)
     monkeypatch.setattr(collect_tech, "fetch_bls", lambda ids, start, end, key: fake_api.bls_jolts_response(ids))
+    monkeypatch.setattr(collect_tech, "fetch_types_csv", fake_api.indeed_types_csv)
     monkeypatch.setattr(collect_tech.time, "sleep", lambda s: None)
     return collect_tech.main()
 
@@ -379,7 +380,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     charts = at.get("iframe")
     assert len(charts) >= 25
     html = " ".join(c.proto.srcdoc for c in charts)
-    assert html.count('const KIND = "heatmap"') == 11                # borrowing calendar and three tech calendars
+    assert html.count('const KIND = "heatmap"') == 12                # borrowing calendar and four tech heat maps
     assert '"band": {' in html and '"xType": "point"' in html   # Fed range band and yield curve
     labels = [m.label for m in at.metric]
     assert "Fed funds target range" in labels
@@ -496,3 +497,18 @@ def test_tech_keeps_going_when_one_series_fails(monkeypatch):
     assert "emp_info" not in set(raw["key"]) and "emp_compsys" in set(raw["key"])
     monthly, _ = process.build_tech(raw)
     assert monthly["info_change"].isna().all()
+
+
+def test_tech_job_types(monkeypatch):
+    assert run_tech(monkeypatch) == 0
+    raw = pd.read_csv(config.TECH_TYPES_RAW_FILE)
+    assert set(raw["category"]) == {"Software Development", "Data & Analytics"}     # non-tech types dropped
+    assert raw["date"].max() == "2026-12-04"
+    assert raw.groupby(["category", "variable"]).size().max() < 400                   # one row a week
+    monthly, latest = process.build_tech_types(raw)
+    top = latest.iloc[0]
+    assert top["category"] == "Software development"                                   # hottest first
+    assert top["total_vs_year_ago_pct"] == pytest.approx(10.0, abs=0.3)
+    assert latest.iloc[1]["total_vs_year_ago_pct"] == pytest.approx(0.0, abs=0.1)
+    sd = monthly[monthly["category"] == "Software development"].set_index("date")
+    assert sd.loc["2026-11-01", "new_yoy"] == pytest.approx(10.0, abs=0.5)

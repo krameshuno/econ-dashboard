@@ -97,6 +97,10 @@ def context() -> str:
                      "index, 100 = Feb 1, 2020; info_* is the information sector from BLS JOLTS and CES; "
                      "emp_compsys and compsys_change are jobs and net new jobs at computer systems design firms), "
                      "last 24 months:\n" + _csv(t.tail(24)))
+    tl = _read("tech_types_latest.csv")
+    if len(tl):
+        parts.append("Tech job postings on Indeed by job type, latest week (index 100 = Feb 1, 2020; changes in "
+                     "percent):\n" + _csv(tl))
     r = _read("rates_daily.csv")
     if len(r):
         r = r.assign(date=pd.to_datetime(r["date"]))

@@ -26,10 +26,13 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
+import io
+
 import collect_bls
 import config
 import fred
-from pipeline_utils import read_csv_or_none, update_metadata, upsert, write_csv_if_changed
+from pipeline_utils import (read_csv_or_none, request_with_retry, update_metadata, upsert,
+                            write_csv_if_changed)
 
 # Module attributes so tests can swap in fake downloads.
 fetch_series = fred.fetch_series
@@ -51,6 +54,44 @@ def bls_frames() -> pd.DataFrame:
     return rows[fred.COLUMNS]
 
 
+def fetch_types_csv() -> str:
+    return request_with_retry("GET", config.TECH_TYPES_URL, headers=fred.HEADERS).text
+
+
+def parse_types(text: str) -> pd.DataFrame:
+    """Indeed postings by job type -> weekly rows: date, category, variable, value."""
+    try:
+        df = pd.read_csv(io.StringIO(text))
+    except Exception as err:
+        raise RuntimeError(f"Unexpected Indeed response: {text[:200]!r}") from err
+    need = {"date", "display_name", "variable", "indeed_job_postings_index"}
+    if not need <= set(df.columns):
+        raise RuntimeError(f"Unexpected Indeed columns: {list(df.columns)}")
+    df = df[df["display_name"].isin(config.TECH_TYPES)].copy()
+    if df.empty:
+        raise RuntimeError("Indeed file has none of the tech job types.")
+    df["date"] = pd.to_datetime(df["date"])
+    last = df["date"].max()
+    df = df[((last - df["date"]).dt.days % 7) == 0]          # one day a week, ending on the latest
+    out = pd.DataFrame({
+        "date": df["date"].dt.strftime("%Y-%m-%d"),
+        "category": df["display_name"],
+        "variable": df["variable"].str.replace(" postings", "", regex=False),   # total / new
+        "value": pd.to_numeric(df["indeed_job_postings_index"], errors="coerce").round(1),
+    })
+    return out.sort_values(["category", "variable", "date"]).reset_index(drop=True)
+
+
+def collect_types() -> str | None:
+    """Replace the job-type file with Indeed's latest (it revises its whole history weekly)."""
+    new = parse_types(fetch_types_csv())
+    if write_csv_if_changed(new, config.TECH_TYPES_RAW_FILE):
+        print(f"Tech job types updated through {new['date'].max()}.")
+    else:
+        print(f"No new tech job type data (through {new['date'].max()}).")
+    return new["date"].max()
+
+
 def main() -> int:
     existing = read_csv_or_none(config.TECH_RAW_FILE)
     start = config.TECH_HISTORY_START
@@ -69,7 +110,12 @@ def main() -> int:
     except RuntimeError as err:
         failed.append("BLS JOLTS")
         print(f"Warning: {err}")
-    if len(failed) == len(config.TECH_SERIES) + 1:
+    try:
+        collect_types()
+    except RuntimeError as err:
+        failed.append("Indeed job types")
+        print(f"Warning: {err}")
+    if len(failed) == len(config.TECH_SERIES) + 2:
         raise RuntimeError("Every tech job download failed.")
     new = pd.concat(frames, ignore_index=True)
     # Indeed's indexes come with five decimals and shift slightly each week as its seasonal

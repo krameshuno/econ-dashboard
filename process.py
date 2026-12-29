@@ -5,7 +5,7 @@ Inputs  (data/raw):       bls_raw.csv, claims_raw.csv, rates_raw.csv, valuation_
 Outputs (data/processed): monthly.csv, claims_weekly.csv, rates_daily.csv,
                           buffett_quarterly.csv, buffett_estimate.csv,
                           gdp_quarterly.csv, gdp_contributions.csv,
-                          tech_monthly.csv, tech_postings_daily.csv
+                          tech_monthly.csv, tech_postings_daily.csv, tech_types_*.csv
 
 Run:  python process.py
 """
@@ -122,6 +122,43 @@ def build_tech(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     daily.columns.name = None
     daily["date"] = daily["date"].dt.strftime("%Y-%m-%d")
     return out, daily
+
+
+def build_tech_types(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Indeed postings by tech job type: monthly averages with year-over-year change, and
+    the latest week with its change from a year earlier and from Feb 2020."""
+    raw = raw.copy()
+    raw["date"] = pd.to_datetime(raw["date"])
+    wide = raw.pivot_table(index=["category", "date"], columns="variable", values="value",
+                           aggfunc="last").reset_index()
+    for col in ("total", "new"):
+        if col not in wide:
+            wide[col] = np.nan
+    rows, latest = [], []
+    for cat, g in wide.groupby("category"):
+        g = g.set_index("date").sort_index()
+        m = g[["total", "new"]].resample("MS").mean()
+        m = m.reindex(pd.date_range(m.index.min(), m.index.max(), freq="MS"))
+        m["total_yoy"] = yoy(m["total"])
+        m["new_yoy"] = yoy(m["new"])
+        m["category"] = config.TECH_TYPES.get(cat, cat)
+        rows.append(m)
+        last = g.dropna(subset=["total"]).iloc[-1]
+        when = g.dropna(subset=["total"]).index[-1]
+        ago = g.loc[:when - pd.Timedelta(days=364), "total"].dropna()
+        new_ago = g.loc[:when - pd.Timedelta(days=364), "new"].dropna()
+        latest.append({
+            "category": config.TECH_TYPES.get(cat, cat), "date": when.strftime("%Y-%m-%d"),
+            "total": last["total"], "new": last["new"],
+            "total_vs_year_ago_pct": (last["total"] / ago.iloc[-1] - 1) * 100 if len(ago) else np.nan,
+            "new_vs_year_ago_pct": (last["new"] / new_ago.iloc[-1] - 1) * 100 if len(new_ago) else np.nan,
+            "total_vs_feb2020_pct": last["total"] - 100,
+        })
+    monthly = pd.concat(rows).rename_axis("date").reset_index()
+    monthly["date"] = monthly["date"].dt.strftime("%Y-%m-%d")
+    monthly = monthly[["date", "category", "total", "new", "total_yoy", "new_yoy"]].round(3)
+    latest = pd.DataFrame(latest).round(3).sort_values("total_vs_year_ago_pct", ascending=False)
+    return monthly.reset_index(drop=True), latest.reset_index(drop=True)
 
 
 # ---------------------------------------------------------------------------
@@ -444,6 +481,12 @@ def main() -> int:
         write_csv_if_changed(tech_d, config.TECH_POSTINGS_FILE)
         print(f"tech files: monthly through {tech_m['date'].max()}, "
               f"postings through {tech_d['date'].max() if not tech_d.empty else 'n/a'}")
+    types_raw = read_csv_or_none(config.TECH_TYPES_RAW_FILE)
+    if types_raw is not None and not types_raw.empty:
+        types_m, types_l = build_tech_types(types_raw)
+        write_csv_if_changed(types_m, config.TECH_TYPES_FILE)
+        write_csv_if_changed(types_l, config.TECH_TYPES_LATEST_FILE)
+        print(f"tech job types: {len(types_l)} types, latest week {types_l['date'].max()}")
 
     val_raw = read_csv_or_none(config.VALUATION_RAW_FILE)
     if val_raw is not None and not val_raw.empty:

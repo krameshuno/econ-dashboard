@@ -236,3 +236,17 @@ def bls_jolts_response(series_ids, start_year: int = 2019, end_year: int = 2026,
             data.append({"year": str(y), "period": "M13", "value": "999", "footnotes": [{}]})
         out.append({"seriesID": sid, "data": list(reversed(data))})
     return {"status": "REQUEST_SUCCEEDED", "message": [], "Results": {"series": out}}
+
+
+def indeed_types_csv(end: str = "2026-12-04") -> str:
+    """Indeed postings by job type: daily rows for two tech types and one non-tech type.
+    Software development postings grow 10% a year; data and analytics stay flat."""
+    import pandas as pd
+    lines = ["date,jobcountry,indeed_job_postings_index,variable,display_name"]
+    days = pd.date_range("2020-02-01", end, freq="D")
+    for name, growth in (("Software Development", 0.10), ("Data & Analytics", 0.0), ("Nursing", 0.5)):
+        for i, d in enumerate(days):
+            v = 100 * (1 + growth) ** (i / 365)
+            for var in ("total postings", "new postings"):
+                lines.append(f"{d:%Y-%m-%d},US,{v:.2f},{var},{name}")
+    return "\n".join(lines) + "\n"

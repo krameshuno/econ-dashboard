@@ -127,6 +127,8 @@ debt_gdp = load(config.DEBT_GDP_FILE)
 debt_sum = load(config.DEBT_SUMMARY_FILE)
 tech_m = load(config.TECH_MONTHLY_FILE)
 tech_d = load(config.TECH_POSTINGS_FILE)
+tech_types = load(config.TECH_TYPES_FILE)
+tech_latest = load(config.TECH_TYPES_LATEST_FILE)
 meta = load_metadata()
 
 st.title("U.S. Jobs, Inflation, and GDP")
@@ -580,13 +582,44 @@ with tab_tech:
             else:
                 st.info("Indeed postings are not loaded yet.")
         with right:
-            st.subheader("Tech job openings and hires")
-            st.caption("Information sector, thousands per month (BLS JOLTS). Openings above hires means "
-                       "employers are trying to fill more jobs than they fill.")
+            st.subheader("Open tech positions and hires")
+            st.caption("How many jobs are open on the last business day of each month, and how many people "
+                       "were hired, information sector, in thousands (BLS JOLTS). This is the only official count "
+                       "of open positions; BLS does not count openings by job title.")
             d3.line_chart(tm["date"], [
                 {"label": "Job openings", "color": MAGENTA, "values": tm["info_openings"]},
                 {"label": "Hires", "color": PURPLE, "values": tm["info_hires"]},
             ], y_label="Thousands", fmt=",.0f", suffix="K", height=300)
+
+        if tech_latest is not None and not tech_latest.empty:
+            lt = tech_latest.sort_values("total_vs_year_ago_pct", ascending=False)
+            asof = lt["date"].max()
+            left, right = st.columns(2)
+            with left:
+                st.subheader("Which tech jobs are hot")
+                st.caption(f"Change in job postings on Indeed from a year earlier, by type of tech job, week of "
+                           f"{asof:%b} {asof.day}, {asof.year}. Longer blue bars mean demand is growing fastest.")
+                d3.hbar_chart(lt["category"], lt["total_vs_year_ago_pct"], x_label="Percent change from a year earlier",
+                              fmt="+.0f", suffix="%", row_height=30)
+            with right:
+                st.subheader("Demand compared with before the pandemic")
+                st.caption("Job postings for each type compared with Feb 1, 2020. Orange means fewer postings than "
+                           "then, blue more.")
+                d3.hbar_chart(lt["category"], lt["total_vs_feb2020_pct"], x_label="Percent above or below Feb 2020",
+                              fmt="+.0f", suffix="%", row_height=30)
+            if tech_types is not None and not tech_types.empty:
+                tt = tech_types[(tech_types["date"] >= pd.Timestamp(start)) & (tech_types["date"] <= tech_end)]
+                months = sorted(tt["date"].unique())
+                order = list(lt["category"])
+                grid = tt.pivot_table(index="category", columns="date", values="new_yoy", aggfunc="last")
+                grid = grid.reindex(index=order, columns=months)
+                st.subheader("New tech job postings by type")
+                st.caption("Postings first seen in each month compared with the same month a year earlier: blue "
+                           "means more new openings than a year before, orange fewer. Sorted by the hottest job "
+                           "type now. The latest month is partial. Data: Indeed Hiring Lab (CC BY 4.0).")
+                d3.heatmap(order, months, [[None if pd.isna(v) else v for v in row] for row in grid.values.tolist()],
+                           cols_are_dates=True, fmt="+.0f", suffix="%", signed=True, row_height=30,
+                           legend_label="New postings vs. a year earlier")
 
         left, right = st.columns(2)
         with left:
