@@ -24,14 +24,14 @@ function initChat() {
   </div>
   <div class="ai-log" id="aiLog"></div>
   <form class="ai-comp" id="aiForm"><textarea id="aiQ" rows="1" placeholder="${CHAT.placeholder || "Type your question…"}" aria-label="Your question"></textarea><button id="aiSend" title="Send" aria-label="Send">${ICON_SEND}</button></form>
-  <div class="ai-foot"><label>Model <select id="aiModel"><option>checking which models work…</option></select></label><span>Free AI from the <a href="https://nationalresearchplatform.org/" target="_blank" rel="noopener">National Research Platform</a>. ${CHAT.foot || "Answers can be wrong; check key numbers on the page."}</span></div>
+  <div class="ai-foot"><label>Model <select id="aiModel"><option>checking which models work…</option></select></label><span class="ai-note">Gemma and GPT-OSS can take longer to answer, but they reason more carefully, which helps with comparisons and harder questions.</span><span>Free AI from the <a href="https://nationalresearchplatform.org/" target="_blank" rel="noopener">National Research Platform</a>. ${CHAT.foot || "Answers can be wrong; check key numbers on the page."}</span></div>
 </div>`);
   if (!CHAT.url) return;
   const $ = id => document.getElementById(id), pop = $("aiPop"), log = $("aiLog"), q = $("aiQ");
   const HINTS = CHAT.hints || [];
   let chat = [], busy = false, models = null;
-  const PREF = ["gemma4-12b", "qwen3-small", "gpt-oss"];
-  const NAMES = {"gemma4-12b": "Gemma 4 12B (recommended)", "qwen3-small": "Qwen 3 (fastest)", "gpt-oss": "GPT-OSS"};
+  const PREF = ["qwen3-small", "gemma4-12b", "gpt-oss"];
+  const NAMES = {"qwen3-small": "Qwen 3 (fastest, recommended)", "gemma4-12b": "Gemma 4 12B", "gpt-oss": "GPT-OSS"};
   function esc(t) { return String(t).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
   function md(t) {
     let h = esc(t);
