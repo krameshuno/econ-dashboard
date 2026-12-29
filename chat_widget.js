@@ -19,15 +19,26 @@ function initChat() {
   <div class="ai-head">
     <div class="ai-av" aria-hidden="true">${ICON_CHAT}</div>
     <div class="ai-ht"><b>${CHAT.title}</b><div class="ai-sub"><span class="ai-on"></span>${CHAT.sub || "Answers from this page's data"}</div></div>
+    <button id="aiBig" class="ai-hb" type="button" title="Bigger chat window" aria-label="Bigger chat window" aria-pressed="false">⤢</button>
     <button id="aiNew" class="ai-hb" title="Start a new chat" aria-label="Start a new chat">↻</button>
     <button id="aiX" class="ai-hb" title="Close (Esc)" aria-label="Close">${ICON_X}</button>
   </div>
   <div class="ai-log" id="aiLog"></div>
+  <button type="button" class="ai-down" id="aiDown" hidden>↓ Newest</button>
   <form class="ai-comp" id="aiForm"><textarea id="aiQ" rows="1" placeholder="${CHAT.placeholder || "Type your question…"}" aria-label="Your question"></textarea><button id="aiSend" title="Send" aria-label="Send">${ICON_SEND}</button></form>
   <div class="ai-foot"><label>Model <select id="aiModel"><option>checking which models work…</option></select></label><span class="ai-note">Gemma and GPT-OSS can take longer to answer, but they reason more carefully, which helps with comparisons and harder questions.</span><span>Free AI from the <a href="https://nationalresearchplatform.org/" target="_blank" rel="noopener">National Research Platform</a>. ${CHAT.foot || "Answers can be wrong; check key numbers on the page."}</span></div>
 </div>`);
   if (!CHAT.url) return;
   const $ = id => document.getElementById(id), pop = $("aiPop"), log = $("aiLog"), q = $("aiQ");
+  // Reading: a bigger window on request (remembered), and the log follows a new answer only while the reader is at the bottom
+  const near = () => log.scrollHeight - log.scrollTop - log.clientHeight < 90, down = $("aiDown");
+  const showDown = () => { down.style.bottom = (pop.clientHeight - log.offsetTop - log.clientHeight + 10) + "px"; down.hidden = false; };
+  log.addEventListener("scroll", () => { if (near()) down.hidden = true; }, {passive: true});
+  down.onclick = () => { log.scrollTo({top: log.scrollHeight, behavior: "smooth"}); down.hidden = true; };
+  const setBig = () => { const b = pop.classList.contains("big"); $("aiBig").setAttribute("aria-pressed", b); $("aiBig").title = b ? "Smaller chat window" : "Bigger chat window"; };
+  try { if (localStorage.getItem("aiBig") === "1") pop.classList.add("big"); } catch (e) {}
+  setBig();
+  $("aiBig").onclick = () => { pop.classList.toggle("big"); try { localStorage.setItem("aiBig", pop.classList.contains("big") ? "1" : "0"); } catch (e) {} setBig(); };
   const HINTS = CHAT.hints || [];
   let chat = [], busy = false, models = null;
   const PREF = ["qwen3-small", "gemma4-12b", "gpt-oss"];
@@ -46,7 +57,7 @@ function initChat() {
     const d = document.createElement("div");
     d.className = "ai-msg " + (role === "user" ? "me" : "bot");
     d.innerHTML = role === "user" ? esc(text) : md(text);
-    log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+    log.appendChild(d); log.scrollTop = log.scrollHeight; down.hidden = true; return d;
   }
   function hints() {
     // Suggestions sit in the conversation under the greeting and scroll with it, so the greeting is never squeezed
@@ -100,13 +111,13 @@ function initChat() {
         for (const l of lines) {
           if (!l.startsWith("data:")) continue;
           const p = l.slice(5).trim(); if (p === "[DONE]") continue;
-          try { const dl = JSON.parse(p).choices?.[0]?.delta?.content; if (dl) { answer += dl; out.innerHTML = md(answer); log.scrollTop = log.scrollHeight; } } catch (e) {}
+          try { const dl = JSON.parse(p).choices?.[0]?.delta?.content; if (dl) { answer += dl; const s = near(); out.innerHTML = md(answer); if (s) log.scrollTop = log.scrollHeight; else showDown(); } } catch (e) {}
         }
       }
       if (!answer) answer = "_The model returned no answer. Try another model._";
     } catch (e) { answer = "Sorry, I couldn't reach the model (" + e.message + "). Try again or pick another model."; }
-    out.innerHTML = md(answer); chat.push({ role: "assistant", content: answer });
-    busy = false; $("aiSend").disabled = false; log.scrollTop = log.scrollHeight; q.focus();
+    const stick = near(); out.innerHTML = md(answer); chat.push({ role: "assistant", content: answer });
+    busy = false; $("aiSend").disabled = false; if (stick) log.scrollTop = log.scrollHeight; else showDown(); q.focus();
   }
   // Where a chat started (the corner button, or an "Ask AI about this" button), counted by the relay with no personal data
   let src = "tab";
