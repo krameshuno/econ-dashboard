@@ -214,11 +214,21 @@ if rates is not None:
     rates_end = rates["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
     r = rates[(rates["date"] >= pd.Timestamp(start)) & (rates["date"] <= rates_end)].reset_index(drop=True)
 
+# What is new: a one-row strip of the data that arrived in the last 10 days, and a mark on the tabs that show it
+import recent_updates as ru
+_TAB_NAMES = ["Overview", "Insights", "Jobs and claims", "Sectors", "Job openings", "Inflation", "Interest rates",
+              "GDP growth", "Federal debt", "Wages and slack", "Affordability", "Presidential terms"]
+if os.environ.get("BUILDING_STATIC_SITE"):
+    st.html(ru.static_html(meta))          # the page counts the 10 days and badges the tabs itself
+    _tab_labels = _TAB_NAMES
+else:
+    if ru.streamlit_html(meta):
+        st.html(ru.streamlit_html(meta))
+    st.html(ru.streamlit_tab_css(meta, _TAB_NAMES, "main_tabs"))   # a "New" pill on the tabs with fresh data
+    _tab_labels = _TAB_NAMES
+_tabs_box = st if os.environ.get("BUILDING_STATIC_SITE") else st.container(key="main_tabs")
 (tab_overview, tab_insights, tab_jobs, tab_sectors, tab_tech, tab_inflation, tab_rates, tab_gdp, tab_debt,
- tab_wages, tab_afford, tab_pres) = st.tabs(
-    ["Overview", "Insights", "Jobs and claims", "Sectors", "Job openings", "Inflation", "Interest rates",
-     "GDP growth", "Federal debt", "Wages and slack", "Affordability", "Presidential terms"]
-)
+ tab_wages, tab_afford, tab_pres) = _tabs_box.tabs(_tab_labels)
 
 # ---------------------------------------------------------------------------
 # Overview

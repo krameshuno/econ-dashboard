@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
     paths: ["app.py", "build_site.py", "d3charts.py", "insights.py", "config.py", "treasury.py", "firebase.json",
-            "assistant.py", "chat_widget.js", "chat_widget.css", "president_view.py"]
+            "assistant.py", "chat_widget.js", "chat_widget.css", "president_view.py", "recent_updates.py"]
 
 permissions:
   contents: write
