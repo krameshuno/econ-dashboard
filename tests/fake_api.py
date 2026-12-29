@@ -204,3 +204,22 @@ def treasury_auctions_response() -> dict:
         rec("2026-12-16", "Bill", "42-Day", cmb="Yes") | {"cash_management_bill_cmb": "Yes"},            # cash management bill: left out
         rec("2026-11-19", "Bond", "20-Year"),
     ], "meta": {"total-pages": 1}}
+
+
+def fred_tech_csv(series_id: str, start: str = "2019-01-01") -> str:
+    """Fake tech job series. Indeed indexes are daily (Feb 2020 onward) through 2026-12-19;
+    JOLTS runs through October 2026 and CES through November 2026. Computer systems design
+    employment rises 2 thousand a month, so every month adds +2.0K."""
+    import pandas as pd
+    lines = [f"observation_date,{series_id}"]
+    if series_id.startswith("IHLIDX"):
+        for i, d in enumerate(pd.date_range("2020-02-01", "2026-12-19", freq="D")):
+            v = (100 + 0.02 * i) if series_id == "IHLIDXUS" else (100 + 60 * (i < 900) - 0.01 * i)
+            lines.append(f"{d:%Y-%m-%d},{v:.5f}")
+        return "\n".join(lines) + "\n"
+    end = "2026-10-01" if series_id.startswith("JTS") else "2026-11-01"
+    base = {"JTS5100JOL": 120.0, "JTS5100HIL": 90.0, "CES6054150001": 2500.0, "USINFO": 2950.0}[series_id]
+    for i, d in enumerate(pd.date_range(start, end, freq="MS")):
+        v = base + 2.0 * i if series_id == "CES6054150001" else base + (i % 6)
+        lines.append(f"{d:%Y-%m-%d},{v:.1f}")
+    return "\n".join(lines) + "\n"

@@ -13,7 +13,9 @@ SYSTEM = (
     "You answer questions about the U.S. Jobs, Inflation, and GDP dashboard. Its data come from BLS (jobs, "
     "unemployment, wages, CPI), BEA (GDP growth and which industries drove it), the Department of Labor "
     "(weekly jobless claims), the U.S. Treasury (national debt, interest rates and the yield curve) and FRED "
-    "(the Buffett indicator: stock market value relative to GDP). Use only the data provided below. Units: "
+    "(the Buffett indicator: stock market value relative to GDP; tech jobs: Indeed Hiring Lab software development "
+    "job postings index where 100 = Feb 1, 2020, BLS JOLTS information-sector openings and hires, and jobs at "
+    "computer systems design firms). Use only the data provided below. Units: "
     "nonfarm and emp_* columns are thousands of jobs; the *_yoy columns are already 12-month percent changes; unemployment, u6 and participation are percent; ahe is "
     "average hourly earnings in dollars; cpi columns are index levels (compute year-over-year percent change "
     "from the row 12 months earlier when asked about inflation); claims are people; debt *_b columns are "
@@ -21,7 +23,7 @@ SYSTEM = (
     "Quote numbers with their date or quarter. Explain what the figures show; don't forecast or give "
     "investment advice. Be concise. SCOPE: anything about this "
     "dashboard's data is in scope and must be answered from the data: jobs, payrolls, unemployment, wages, "
-    "inflation and CPI, GDP and industries, jobless claims, the Fed rate, Treasury yields and the yield curve, "
+    "inflation and CPI, GDP and industries, jobless claims, tech job openings and new tech jobs, the Fed rate, Treasury yields and the yield curve, "
     "the national debt, debt to GDP and the Buffett indicator, presidential terms (jobs added, GDP growth, "
     "inflation, debt, unemployment, interest rates and affordability for each president), including trends, comparisons and short or casual "
     "questions. When unsure whether a question is about the dashboard, assume it is and answer. Only refuse "
@@ -89,6 +91,12 @@ def context() -> str:
     c = _read("claims_weekly.csv")
     if len(c):
         parts.append("Weekly jobless claims (Department of Labor), last 52 weeks:\n" + _csv(c.tail(52)))
+    t = _read("tech_monthly.csv")
+    if len(t):
+        parts.append("Tech jobs by month (thousands; softdev_postings_avg is Indeed's software development postings "
+                     "index, 100 = Feb 1, 2020; info_* is the information sector from BLS JOLTS and CES; "
+                     "emp_compsys and compsys_change are jobs and net new jobs at computer systems design firms), "
+                     "last 24 months:\n" + _csv(t.tail(24)))
     r = _read("rates_daily.csv")
     if len(r):
         r = r.assign(date=pd.to_datetime(r["date"]))

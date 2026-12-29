@@ -1,10 +1,11 @@
 """Clean the raw API data and compute the measures the dashboard shows.
 
 Inputs  (data/raw):       bls_raw.csv, claims_raw.csv, rates_raw.csv, valuation_raw.csv,
-                          bea_gdp_raw.csv, bea_industry_raw.csv
+                          bea_gdp_raw.csv, bea_industry_raw.csv, tech_raw.csv
 Outputs (data/processed): monthly.csv, claims_weekly.csv, rates_daily.csv,
                           buffett_quarterly.csv, buffett_estimate.csv,
-                          gdp_quarterly.csv, gdp_contributions.csv
+                          gdp_quarterly.csv, gdp_contributions.csv,
+                          tech_monthly.csv, tech_postings_daily.csv
 
 Run:  python process.py
 """
@@ -84,6 +85,43 @@ def build_claims(raw: pd.DataFrame) -> pd.DataFrame:
     out.columns.name = None
     out["date"] = out["date"].dt.strftime("%Y-%m-%d")
     return out
+
+
+# ---------------------------------------------------------------------------
+# Tech jobs
+# ---------------------------------------------------------------------------
+def build_tech(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Monthly tech table (JOLTS openings and hires, CES jobs, monthly averages of the
+    Indeed postings indexes) and the daily Indeed postings indexes."""
+    raw = raw.copy()
+    raw["date"] = pd.to_datetime(raw["date"])
+    wide = raw.pivot_table(index="date", columns="key", values="value", aggfunc="last").sort_index()
+    for key in config.TECH_SERIES:
+        if key not in wide:
+            wide[key] = np.nan
+
+    daily = wide[config.TECH_DAILY_KEYS].dropna(how="all").copy()
+    monthly = wide[config.TECH_MONTHLY_KEYS].copy()
+    monthly = monthly[monthly.index.day == 1].dropna(how="all")
+    posted = daily.resample("MS").mean().add_suffix("_avg")
+    out = monthly.join(posted, how="outer")
+    if not out.empty:
+        out = out.reindex(pd.date_range(out.index.min(), out.index.max(), freq="MS"))
+    out.index.name = "date"
+    # New jobs: the net change in employment from the month before (thousands).
+    out["compsys_change"] = out["emp_compsys"].diff()
+    out["compsys_change_3mo"] = out["compsys_change"].rolling(3, min_periods=3).mean()
+    out["info_change"] = out["emp_info"].diff()
+    out["compsys_yoy"] = yoy(out["emp_compsys"])
+    out["softdev_postings_yoy"] = yoy(out["softdev_postings_avg"])
+    out = out.round(3).reset_index()
+    out.columns.name = None
+    out["date"] = out["date"].dt.strftime("%Y-%m-%d")
+
+    daily = daily.round(3).reset_index()
+    daily.columns.name = None
+    daily["date"] = daily["date"].dt.strftime("%Y-%m-%d")
+    return out, daily
 
 
 # ---------------------------------------------------------------------------
@@ -398,6 +436,14 @@ def main() -> int:
         rates = build_rates(rates_raw)
         changed = write_csv_if_changed(rates, config.RATES_FILE)
         print(f"rates_daily.csv: {'updated' if changed else 'unchanged'} (through {rates['date'].max()})")
+
+    tech_raw = read_csv_or_none(config.TECH_RAW_FILE)
+    if tech_raw is not None and not tech_raw.empty:
+        tech_m, tech_d = build_tech(tech_raw)
+        write_csv_if_changed(tech_m, config.TECH_MONTHLY_FILE)
+        write_csv_if_changed(tech_d, config.TECH_POSTINGS_FILE)
+        print(f"tech files: monthly through {tech_m['date'].max()}, "
+              f"postings through {tech_d['date'].max() if not tech_d.empty else 'n/a'}")
 
     val_raw = read_csv_or_none(config.VALUATION_RAW_FILE)
     if val_raw is not None and not val_raw.empty:

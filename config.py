@@ -24,6 +24,7 @@ BEA_GDP_RAW_FILE = RAW_DIR / "bea_gdp_raw.csv"
 BEA_INDUSTRY_RAW_FILE = RAW_DIR / "bea_industry_raw.csv"
 DEBT_RAW_FILE = RAW_DIR / "debt_raw.csv"
 DEBT_GDP_RAW_FILE = RAW_DIR / "debt_gdp_raw.csv"
+TECH_RAW_FILE = RAW_DIR / "tech_raw.csv"
 METADATA_FILE = DATA_DIR / "metadata.json"
 DASHBOARD_URL = "https://us-jobs-inflation-gdp.streamlit.app"
 
@@ -38,6 +39,8 @@ DEBT_DAILY_FILE = PROCESSED_DIR / "debt_daily.csv"
 DEBT_MONTHLY_FILE = PROCESSED_DIR / "debt_monthly.csv"
 DEBT_GDP_FILE = PROCESSED_DIR / "debt_gdp_quarterly.csv"
 DEBT_SUMMARY_FILE = PROCESSED_DIR / "debt_summary.csv"
+TECH_MONTHLY_FILE = PROCESSED_DIR / "tech_monthly.csv"
+TECH_POSTINGS_FILE = PROCESSED_DIR / "tech_postings_daily.csv"
 
 # ---------------------------------------------------------------------------
 # History to keep
@@ -107,6 +110,27 @@ TREASURY_SERIES = {
     "y30": ("DGS30", "30-year"),
 }
 RATE_SERIES = {**FED_SERIES, **TREASURY_SERIES}
+
+# ---------------------------------------------------------------------------
+# Tech jobs (Tech jobs tab), all from FRED's keyless CSV download.
+#   Openings posted:  Indeed Hiring Lab job postings indexes (Feb 1, 2020 = 100, 7-day average,
+#                     seasonally adjusted, updated weekly; CC BY 4.0, credit Indeed Hiring Lab)
+#   Openings, hires:  BLS JOLTS, information sector (thousands, monthly, seasonally adjusted)
+#   New jobs:         BLS CES employment in computer systems design and related services
+#                     (NAICS 5415) and the information sector (thousands, seasonally adjusted)
+# key -> (FRED series id, label)
+# ---------------------------------------------------------------------------
+TECH_SERIES = {
+    "softdev_postings": ("IHLIDXUSTPSOFTDEVE", "Software development job postings on Indeed (index)"),
+    "all_postings": ("IHLIDXUS", "All job postings on Indeed (index)"),
+    "info_openings": ("JTS5100JOL", "Job openings, information sector (thousands)"),
+    "info_hires": ("JTS5100HIL", "Hires, information sector (thousands)"),
+    "emp_compsys": ("CES6054150001", "Employment, computer systems design and related services (thousands)"),
+    "emp_info": ("USINFO", "Employment, information sector (thousands)"),
+}
+TECH_DAILY_KEYS = ["softdev_postings", "all_postings"]
+TECH_MONTHLY_KEYS = ["info_openings", "info_hires", "emp_compsys", "emp_info"]
+TECH_HISTORY_START = "2019-01-01"
 
 # ---------------------------------------------------------------------------
 # BEA (quarterly)

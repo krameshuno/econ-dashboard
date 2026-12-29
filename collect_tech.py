@@ -1,0 +1,73 @@
+"""Collect tech job openings and tech employment and save them to data/raw/tech_raw.csv.
+
+Series (from FRED's keyless CSV download; see config.TECH_SERIES):
+    IHLIDXUSTPSOFTDEVE  software development job postings on Indeed (Indeed Hiring Lab; daily
+                        7-day average, Feb 1, 2020 = 100, seasonally adjusted, updated weekly)
+    IHLIDXUS            all job postings on Indeed, for comparison
+    JTS5100JOL          job openings, information sector (BLS JOLTS; monthly)
+    JTS5100HIL          hires, information sector (BLS JOLTS; monthly)
+    CES6054150001       employment in computer systems design and related services (BLS CES; monthly)
+    USINFO              employment in the information sector (BLS CES; monthly)
+
+Indeed revises its whole index when it updates its seasonal adjustment, and BLS revises
+recent months, so every run downloads the full history since TECH_HISTORY_START (a few
+thousand rows) and the file changes only when a value does.
+
+Run:  python collect_tech.py
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+
+import pandas as pd
+
+import config
+import fred
+from pipeline_utils import read_csv_or_none, update_metadata, upsert, write_csv_if_changed
+
+# Module attributes so tests can swap in fake downloads.
+fetch_series = fred.fetch_series
+parse_fred_csv = fred.parse_fred_csv
+
+
+def main() -> int:
+    existing = read_csv_or_none(config.TECH_RAW_FILE)
+    start = config.TECH_HISTORY_START
+    print(f"Requesting {len(config.TECH_SERIES)} tech job series since {start}")
+
+    frames, failed = [], []
+    for key, (series_id, _) in config.TECH_SERIES.items():
+        try:
+            frames.append(parse_fred_csv(fetch_series(series_id, start), series_id, key))
+        except RuntimeError as err:
+            failed.append(series_id)
+            print(f"Warning: {err}")
+        time.sleep(0.3)                      # be gentle with FRED
+    if len(failed) == len(config.TECH_SERIES):
+        raise RuntimeError("Every tech job download failed.")
+    new = pd.concat(frames, ignore_index=True)
+    # Indeed's indexes come with five decimals and shift slightly each week as its seasonal
+    # adjustment updates; one decimal keeps those tiny shifts from counting as revisions.
+    daily = new["key"].isin(config.TECH_DAILY_KEYS)
+    new.loc[daily, "value"] = new.loc[daily, "value"].round(1)
+
+    combined = upsert(existing, new, keys=["series_id", "date"])
+    have = combined.dropna(subset=["value"])
+    latest = have.query("key == 'softdev_postings'")["date"].max()
+    if pd.isna(latest):
+        latest = have["date"].max()
+    if write_csv_if_changed(combined[fred.COLUMNS], config.TECH_RAW_FILE):
+        update_metadata("tech", latest)
+        print(f"Tech jobs updated; latest software postings value is for {latest}.")
+    else:
+        print(f"No new tech job data (latest software postings value on file: {latest}).")
+    if failed:
+        print(f"Could not download: {', '.join(failed)}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

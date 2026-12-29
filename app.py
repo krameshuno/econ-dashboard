@@ -125,6 +125,8 @@ debt_daily = load(config.DEBT_DAILY_FILE)
 debt_monthly = load(config.DEBT_MONTHLY_FILE)
 debt_gdp = load(config.DEBT_GDP_FILE)
 debt_sum = load(config.DEBT_SUMMARY_FILE)
+tech_m = load(config.TECH_MONTHLY_FILE)
+tech_d = load(config.TECH_POSTINGS_FILE)
 meta = load_metadata()
 
 st.title("U.S. Jobs, Inflation, and GDP")
@@ -153,7 +155,7 @@ if not os.environ.get("BUILDING_STATIC_SITE"):
                     unsafe_allow_html=True)
 st.caption(
     "Data from the Bureau of Labor Statistics, the Department of Labor, the Federal Reserve, "
-    "the Bureau of Economic Analysis, and the U.S. Treasury, "
+    "the Bureau of Economic Analysis, the U.S. Treasury, and Indeed Hiring Lab, "
     "updated automatically when new data is released. Blue marks growth or improvement, "
     "orange marks decline or pressure. Hover any chart for exact values."
 )
@@ -179,11 +181,11 @@ with st.sidebar:
     for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("rates", "Interest rates (FRED)"),
                           ("bea_gdp", "BEA GDP"),
                           ("bea_industry", "BEA GDP by industry"), ("debt", "Federal debt"),
-                          ("treasury_curve", "Treasury yield curve")):
+                          ("treasury_curve", "Treasury yield curve"), ("tech", "Tech jobs (Indeed postings)")):
         if source in meta:
             period = meta[source]["latest_period"]
             period = (f"week ending {period}" if source == "claims"
-                      else period if source in ("rates", "debt", "treasury_curve") else period[:7])
+                      else period if source in ("rates", "debt", "treasury_curve", "tech") else period[:7])
             extra = ""
             if source == "rates" and "treasury_curve" in meta and meta["treasury_curve"]["latest_period"] > period:
                 extra = (f"; yields after that come from Treasury.gov, through "
@@ -206,10 +208,10 @@ if rates is not None:
     rates_end = rates["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
     r = rates[(rates["date"] >= pd.Timestamp(start)) & (rates["date"] <= rates_end)].reset_index(drop=True)
 
-(tab_overview, tab_insights, tab_jobs, tab_sectors, tab_inflation, tab_rates, tab_gdp, tab_debt,
+(tab_overview, tab_insights, tab_jobs, tab_sectors, tab_tech, tab_inflation, tab_rates, tab_gdp, tab_debt,
  tab_wages, tab_afford, tab_pres) = st.tabs(
-    ["Overview", "Insights", "Jobs and claims", "Sectors", "Inflation", "Interest rates", "GDP growth",
-     "Federal debt", "Wages and slack", "Affordability", "Presidential terms"]
+    ["Overview", "Insights", "Jobs and claims", "Sectors", "Tech jobs", "Inflation", "Interest rates",
+     "GDP growth", "Federal debt", "Wages and slack", "Affordability", "Presidential terms"]
 )
 
 # ---------------------------------------------------------------------------
@@ -489,6 +491,150 @@ with tab_sectors:
                    cols_are_dates=True, suffix="%", signed=True, row_height=30,
                    legend_label="Growth from a year earlier")
     table_view(m, {f"{k}_yoy": f"{SECTOR_LABELS[k]} (% y/y)" for k in config.SECTOR_KEYS}, "t_sectors")
+
+# ---------------------------------------------------------------------------
+# Tech jobs
+# ---------------------------------------------------------------------------
+def year_ago(df: pd.DataFrame, col: str):
+    """Value of `col` on the last date at least a year before the latest one."""
+    s = df[["date", col]].dropna()
+    if s.empty:
+        return None
+    before = s[s["date"] <= s["date"].iloc[-1] - pd.DateOffset(years=1)]
+    return before[col].iloc[-1] if not before.empty else None
+
+
+with tab_tech:
+    st.caption("Tech job openings and new tech jobs. Openings posted come from Indeed Hiring Lab's index of "
+               "software development job postings (updated weekly). Openings and hires come from the BLS Job "
+               "Openings and Labor Turnover Survey (JOLTS) for the information sector, and new jobs from BLS "
+               "payroll data for computer systems design and related services. All series are seasonally "
+               "adjusted and read from FRED.")
+    if tech_m is None or tech_m.empty:
+        st.info("Tech job data is not loaded yet. Run `python collect_tech.py` and `python process.py`, "
+                "or run the workflow once.")
+    else:
+        tech_end = tech_m["date"].max() if end == last else pd.Timestamp(end)
+        tm = tech_m[(tech_m["date"] >= pd.Timestamp(start)) & (tech_m["date"] <= tech_end)].reset_index(drop=True)
+        tp = None
+        if tech_d is not None and not tech_d.empty:
+            tp_end = tech_d["date"].max() if end == last else pd.Timestamp(end) + pd.offsets.MonthEnd(1)
+            tp = tech_d[(tech_d["date"] >= pd.Timestamp(start)) & (tech_d["date"] <= tp_end)].reset_index(drop=True)
+
+        cols = st.columns(4)
+        if tech_d is not None and tech_d["softdev_postings"].notna().any():
+            val, _, when = latest(tech_d, "softdev_postings")
+            ago = year_ago(tech_d, "softdev_postings")
+            chg = (val / ago - 1) * 100 if ago else None
+            cols[0].metric(
+                f"Software job postings, {when:%b} {when.day}", f"{val:.0f}",
+                delta=f"{chg:+.0f}% from a year ago" if chg is not None else None,
+                delta_color=tone(chg, True),
+                help="Indeed's index of software development job postings, 7-day average. "
+                     "100 is the level on Feb 1, 2020; 80 means 20% fewer postings than then.",
+            )
+        else:
+            cols[0].metric("Software job postings", "n/a")
+        val, prev, when = latest(tech_m, "info_openings")
+        chg = val - prev if prev is not None else None
+        cols[1].metric(
+            f"Tech job openings, {month_label(when)}", f"{val:,.0f}K" if val is not None else "n/a",
+            delta=f"{chg:+,.0f}K from the month before" if chg is not None else None,
+            delta_color=tone(chg, True),
+            help="Unfilled job openings in the information sector (software publishing, data processing "
+                 "and hosting, telecommunications, internet and media), BLS JOLTS.",
+        )
+        val, _, when = latest(tech_m, "compsys_change")
+        avg3, _, _ = latest(tech_m, "compsys_change_3mo")
+        cols[2].metric(
+            f"New tech jobs, {month_label(when)}", f"{val:+,.1f}K" if val is not None else "n/a",
+            delta=f"3-month avg {avg3:+,.1f}K" if avg3 is not None else None,
+            delta_color=tone(avg3, True), delta_arrow="off",
+            help="Net change in jobs at computer systems design and related services firms "
+                 "(software and IT services), in thousands. The latest two months are preliminary.",
+        )
+        emp, _, when = latest(tech_m, "emp_compsys")
+        ago = year_ago(tech_m, "emp_compsys")
+        added = emp - ago if emp is not None and ago is not None else None
+        cols[3].metric(
+            "Tech jobs added, last 12 months", f"{added:+,.0f}K" if added is not None else "n/a",
+            delta=f"{(emp / ago - 1) * 100:+.1f}% to {emp / 1000:,.2f}M" if added is not None else None,
+            delta_color=tone(added, True),
+            help="Change in computer systems design and related services employment over the "
+                 f"12 months to {month_label(when)}.",
+        )
+
+        left, right = st.columns(2)
+        with left:
+            st.subheader("Tech job postings")
+            st.caption("Indeed job postings, 7-day average, 100 = Feb 1, 2020. Software development "
+                       "against all postings. Data: Indeed Hiring Lab (CC BY 4.0).")
+            if tp is not None and not tp.empty:
+                d3.line_chart(tp["date"], [
+                    {"label": "Software development", "color": BLUE, "values": tp["softdev_postings"]},
+                    {"label": "All jobs", "color": GOLD, "values": tp["all_postings"]},
+                ], y_label="Index (Feb 1, 2020 = 100)", fmt=".0f", height=300,
+                    ref_line={"value": 100, "label": "Feb 2020 level"},
+                    date_format="%b %-d, %Y", tip_date_format="%b %-d, %Y")
+            else:
+                st.info("Indeed postings are not loaded yet.")
+        with right:
+            st.subheader("Tech job openings and hires")
+            st.caption("Information sector, thousands per month (BLS JOLTS). Openings above hires means "
+                       "employers are trying to fill more jobs than they fill.")
+            d3.line_chart(tm["date"], [
+                {"label": "Job openings", "color": MAGENTA, "values": tm["info_openings"]},
+                {"label": "Hires", "color": PURPLE, "values": tm["info_hires"]},
+            ], y_label="Thousands", fmt=",.0f", suffix="K", height=300)
+
+        left, right = st.columns(2)
+        with left:
+            st.subheader("New tech jobs each month")
+            st.caption("Net jobs added at computer systems design and related services firms, thousands, "
+                       "with the three-month average (BLS).")
+            d3.bar_chart(tm["date"], tm["compsys_change"], fmt=",.1f", suffix="K", y_label="Thousands of jobs",
+                         value_label="New tech jobs", height=300,
+                         overlay={"label": "Three-month average", "color": GOLD, "values": tm["compsys_change_3mo"]})
+        with right:
+            st.subheader("Tech hiring calendar")
+            st.caption("Each cell is one month's net tech job gain (blue) or loss (orange).")
+            tj = tm.dropna(subset=["compsys_change"])
+            if not tj.empty:
+                years, grid, hide = calendar_grid(tj, "compsys_change")
+                d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.1f", suffix="K", signed=True, calendar=True,
+                           legend_label="Tech jobs added (thousands)", row_height=30)
+
+        left, right = st.columns(2)
+        with left:
+            st.subheader("Software postings calendar")
+            st.caption("Monthly average of the software development postings index: blue above the "
+                       "Feb 2020 level, orange below it.")
+            tpm = tm.dropna(subset=["softdev_postings_avg"])
+            if not tpm.empty:
+                years, grid, hide = calendar_grid(tpm, "softdev_postings_avg")
+                d3.heatmap(years, MONTHS, grid, hide=hide, fmt=".0f", calendar=True, center=100.0,
+                           low_color=ORANGE, high_color=BLUE, legend_label="Postings index vs. Feb 2020 (100)",
+                           row_height=30)
+        with right:
+            st.subheader("Tech openings calendar")
+            st.caption("Information sector job openings each month, compared with the period's typical "
+                       "level: blue means more openings than usual, orange fewer.")
+            to = tm.dropna(subset=["info_openings"])
+            if not to.empty:
+                years, grid, hide = calendar_grid(to, "info_openings")
+                d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.0f", suffix="K", calendar=True,
+                           center=float(to["info_openings"].median()), low_color=ORANGE, high_color=BLUE,
+                           legend_label="Openings vs. typical (thousands)", row_height=30)
+
+        st.caption("What counts as tech: JOLTS publishes openings by industry, and the information sector is the "
+                   "closest one to tech, though it also includes publishing, broadcasting, and telecom. "
+                   "Computer systems design and related services (NAICS 5415) covers software and IT services "
+                   "firms. Tech workers at banks, retailers, and other industries are not in either series. "
+                   "Indeed's index counts postings, not unique jobs.")
+        table_view(tm, {"info_openings": "Openings, info sector (K)", "info_hires": "Hires, info sector (K)",
+                        "emp_compsys": "Computer systems design jobs (K)",
+                        "compsys_change": "New tech jobs (K)", "softdev_postings_avg": "Software postings index"},
+                   "t_tech")
 
 # ---------------------------------------------------------------------------
 # Inflation

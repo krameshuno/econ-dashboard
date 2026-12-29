@@ -14,6 +14,7 @@ import collect_claims
 import collect_debt
 import collect_treasury
 import collect_rates
+import collect_tech
 import collect_valuation
 import config
 import process
@@ -52,6 +53,16 @@ def run_rates(monkeypatch):
     monkeypatch.setattr(collect_rates, "fetch_series", lambda sid, start: fake_api.fred_rates_csv(sid))
     monkeypatch.setattr(collect_rates.time, "sleep", lambda s: None)
     assert collect_rates.main() == 0
+
+
+def run_tech(monkeypatch, fail=()):
+    def fake(sid, start):
+        if sid in fail:
+            return "<html>error</html>"
+        return fake_api.fred_tech_csv(sid)
+    monkeypatch.setattr(collect_tech, "fetch_series", fake)
+    monkeypatch.setattr(collect_tech.time, "sleep", lambda s: None)
+    return collect_tech.main()
 
 
 def run_treasury(monkeypatch):
@@ -332,6 +343,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     run_valuation(monkeypatch)
     run_debt(monkeypatch)
     run_treasury(monkeypatch)
+    assert run_tech(monkeypatch) == 0
     run_bea(
         monkeypatch,
         fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0}),
@@ -344,7 +356,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
 
     at = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=180).run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 11
+    assert len(at.tabs) == 12
     debt_tab = next(t for t in at.tabs if t.label == "Federal debt")
     debt_metrics = {m.label: m.value for m in debt_tab.metric}
     assert debt_metrics["Total federal debt, Dec 3, 2026"] == "$48.12T"
@@ -366,7 +378,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     charts = at.get("iframe")
     assert len(charts) >= 25
     html = " ".join(c.proto.srcdoc for c in charts)
-    assert html.count('const KIND = "heatmap"') == 8                 # includes the borrowing calendar
+    assert html.count('const KIND = "heatmap"') == 11                # borrowing calendar and three tech calendars
     assert '"band": {' in html and '"xType": "point"' in html   # Fed range band and yield curve
     labels = [m.label for m in at.metric]
     assert "Fed funds target range" in labels
@@ -380,6 +392,13 @@ def test_dashboard_renders_every_tab(monkeypatch):
     assert len(ttable) == 14
     assert "Highest" not in ttable.columns
     assert {"Last auction", "Next auction (announced)", "Predicted next auction"} <= set(ttable.columns)
+
+    tech_tab = next(t for t in at.tabs if t.label == "Tech jobs")
+    tech_metrics = {m.label: m.value for m in tech_tab.metric}
+    assert tech_metrics["New tech jobs, Nov 2026"] == "+2.0K"
+    assert tech_metrics["Tech jobs added, last 12 months"] == "+24K"
+    assert tech_metrics["Tech job openings, Oct 2026"].endswith("K")
+    assert any(k.startswith("Software job postings, Dec 19") for k in tech_metrics)
 
     # Changing the quarter and the date range reruns cleanly.
     at.selectbox[0].set_value("2026Q1").run()
@@ -442,3 +461,37 @@ def test_debt_pace_and_debt_to_gdp(monkeypatch):
 def test_debt_treasury_error_is_reported():
     with pytest.raises(RuntimeError):
         collect_debt.parse_debt([{"error": "bad request"}])
+
+
+# ---------------------------------------------------------------------------
+# Tech jobs
+# ---------------------------------------------------------------------------
+def test_tech_collect_and_process(monkeypatch):
+    assert run_tech(monkeypatch) == 0
+    raw = pd.read_csv(config.TECH_RAW_FILE)
+    assert set(raw["key"]) == set(config.TECH_SERIES)
+    post = raw[raw["key"] == "softdev_postings"]["value"]
+    assert (post.round(1) == post).all()                 # Indeed values kept to one decimal
+    meta = json.loads(config.METADATA_FILE.read_text())
+    assert meta["tech"]["latest_period"] == "2026-12-19"
+
+    monthly, daily = process.build_tech(raw)
+    m = monthly.set_index("date")
+    assert m.loc["2026-11-01", "compsys_change"] == pytest.approx(2.0)
+    assert m.loc["2026-11-01", "compsys_change_3mo"] == pytest.approx(2.0)
+    assert np.isnan(m.loc["2026-11-01", "info_openings"])  # JOLTS runs a month behind
+    assert m.loc["2026-10-01", "info_openings"] > 0
+    assert not np.isnan(m.loc["2026-12-01", "softdev_postings_avg"])
+    assert daily["date"].iloc[0] == "2020-02-01" and daily["date"].iloc[-1] == "2026-12-19"
+
+    before = config.TECH_RAW_FILE.read_text()
+    assert run_tech(monkeypatch) == 0                     # a second run changes nothing
+    assert config.TECH_RAW_FILE.read_text() == before
+
+
+def test_tech_keeps_going_when_one_series_fails(monkeypatch):
+    assert run_tech(monkeypatch, fail=("USINFO",)) == 1   # step is flagged, other series saved
+    raw = pd.read_csv(config.TECH_RAW_FILE)
+    assert "emp_info" not in set(raw["key"]) and "emp_compsys" in set(raw["key"])
+    monthly, _ = process.build_tech(raw)
+    assert monthly["info_change"].isna().all()

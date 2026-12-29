@@ -112,6 +112,11 @@ jobs:
         continue-on-error: true
         run: python collect_rates.py
 
+      - name: Collect tech job openings and tech employment
+        id: tech
+        continue-on-error: true
+        run: python collect_tech.py
+
       - name: Collect Buffett Indicator inputs
         id: valuation
         continue-on-error: true
@@ -194,7 +199,7 @@ jobs:
             bls=${{ steps.bls.outcome }},claims=${{ steps.claims.outcome }},
             rates=${{ steps.rates.outcome }},valuation=${{ steps.valuation.outcome }},
             bea=${{ steps.bea.outcome }},debt=${{ steps.debt.outcome }},
-            treasury=${{ steps.treasury.outcome }},
+            treasury=${{ steps.treasury.outcome }},tech=${{ steps.tech.outcome }},
             process=${{ steps.process.outcome }}
         run: python notify.py report
 
@@ -221,7 +226,7 @@ jobs:
           steps.bls.outcome == 'failure' || steps.claims.outcome == 'failure' ||
           steps.rates.outcome == 'failure' || steps.valuation.outcome == 'failure' ||
           steps.bea.outcome == 'failure' || steps.debt.outcome == 'failure' ||
-          steps.treasury.outcome == 'failure' ||
+          steps.treasury.outcome == 'failure' || steps.tech.outcome == 'failure' ||
           steps.process.outcome == 'failure'
         run: |
           echo "One or more collection steps failed; see the steps above."

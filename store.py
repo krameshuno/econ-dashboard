@@ -41,6 +41,7 @@ KEYS = {
     "debt_gdp_raw.csv": ["key", "date"],
     "debt_raw.csv": ["date"],
     "rates_raw.csv": ["key", "date"],
+    "tech_raw.csv": ["key", "date"],
     "treasury_curve_raw.csv": ["date"],
     "valuation_raw.csv": ["key", "date"],
 }

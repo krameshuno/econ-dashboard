@@ -58,6 +58,7 @@ SOURCES = {          # metadata key -> (step id in the workflow, plain name)
     "debt": ("debt", "Federal debt (Treasury, daily)"),
     "debt_gdp": ("debt", "Debt-to-GDP (quarterly)"),
     "treasury_curve": ("treasury", "Treasury yield curve and auctions"),
+    "tech": ("tech", "Tech job openings and tech employment"),
 }
 
 
@@ -209,6 +210,8 @@ def describe_changes(before: dict, after: dict) -> list[str]:
                 f"{_money(d['per_day_b']).lstrip('+')} a day)" if d.get("added_12m_b") is not None else "")
         ratio = f". Debt-to-GDP is about {d['debt_gdp_est_pct']:.0f}%" if d.get("debt_gdp_est_pct") is not None else ""
         lines.append(f"Federal debt on {_day(d['as_of'])}: ${d['total_b'] / 1000:,.2f} trillion{day}{pace}{ratio}.")
+    if new_period("tech"):
+        lines.append(f"New tech job data (software postings on Indeed through {_day(la['tech'])}).")
     if new_period("debt_gdp") and v.get("debt_gdp"):
         g = v["debt_gdp"]
         pub = f" (debt held by the public {g['public']:.1f}%)" if g.get("public") is not None else ""
@@ -219,12 +222,15 @@ def describe_changes(before: dict, after: dict) -> list[str]:
                if before.get("files", {}).get(name) not in (None, h)]
     period_files = {"bls": "monthly.csv", "claims": "claims_weekly.csv", "rates": "rates_daily.csv",
                     "bea_gdp": "gdp_quarterly.csv", "bea_industry": "gdp_contributions.csv",
-                    "valuation": "buffett_quarterly.csv", "debt_gdp": "debt_gdp_quarterly.csv"}
+                    "valuation": "buffett_quarterly.csv", "debt_gdp": "debt_gdp_quarterly.csv",
+                    "tech": "tech_monthly.csv"}
     explained = {f for k, f in period_files.items() if new_period(k)} | {"buffett_estimate.csv", "debt_summary.csv"}
     if new_period("debt"):
         explained |= {"debt_daily.csv", "debt_monthly.csv"}
     if new_period("bea_gdp"):
         explained.add("gdp_contributions.csv")
+    if new_period("tech"):
+        explained.add("tech_postings_daily.csv")
     for name in revised:
         if name not in explained:
             lines.append(f"Revised earlier figures in {name} (no new period).")
@@ -384,7 +390,8 @@ def build_update(before: dict, after: dict, site_status: str) -> tuple[str, str]
     la, lb = after.get("latest", {}), before.get("latest", {})
     labels = {"bls": "jobs report", "claims": "jobless claims", "rates": "interest rates",
               "bea_gdp": "GDP", "bea_industry": "GDP by industry", "valuation": "Buffett Indicator",
-              "debt": "federal debt", "debt_gdp": "debt-to-GDP", "treasury_curve": "Treasury yield table"}
+              "debt": "federal debt", "debt_gdp": "debt-to-GDP", "treasury_curve": "Treasury yield table",
+              "tech": "tech jobs"}
     for key, label in labels.items():
         if la.get(key) and la.get(key) != lb.get(key):
             names.append(label)
