@@ -400,7 +400,8 @@ def test_dashboard_renders_every_tab(monkeypatch):
     assert tech_metrics["New tech jobs, Nov 2026"] == "+2.0K"
     assert tech_metrics["Tech jobs added, last 12 months"] == "+24K"
     assert tech_metrics["Tech job openings, Oct 2026"].endswith("K")
-    assert any(k.startswith("Software job postings, Dec 19") for k in tech_metrics)
+    soft = next(v for k, v in tech_metrics.items() if k.startswith("Software job postings vs. Feb 2020, week of Dec 19"))
+    assert soft.endswith("%") and soft[0] in "+-"
 
     # Changing the quarter and the date range reruns cleanly.
     at.selectbox[0].set_value("2026Q1").run()

@@ -512,6 +512,12 @@ with tab_tech:
                "Openings and Labor Turnover Survey (JOLTS) for the information sector, and new jobs from BLS "
                "payroll data for computer systems design and related services. All series are seasonally "
                "adjusted. JOLTS comes from the BLS API, the rest from FRED.")
+    st.caption("**Reading the Indeed numbers:** Indeed reports postings as an index, not a count. 100 is the number "
+               "of postings on Feb 1, 2020, so 82 means 18% fewer postings than then and 120 means 20% more. "
+               "**How often each updates:** Indeed postings once a week (a few days behind); BLS tech jobs "
+               "monthly, with the jobs report on the first Friday; JOLTS openings and hires monthly, about five "
+               "weeks after the month ends. The dashboard checks every source every hour and adds new data "
+               "as soon as it appears.")
     if tech_m is None or tech_m.empty:
         st.info("Tech job data is not loaded yet. Run `python collect_tech.py` and `python process.py`, "
                 "or run the workflow once.")
@@ -529,11 +535,13 @@ with tab_tech:
             ago = year_ago(tech_d, "softdev_postings")
             chg = (val / ago - 1) * 100 if ago else None
             cols[0].metric(
-                f"Software job postings, {when:%b} {when.day}", f"{val:.0f}",
+                f"Software job postings vs. Feb 2020, week of {when:%b} {when.day}", f"{val - 100:+.0f}%",
                 delta=f"{chg:+.0f}% from a year ago" if chg is not None else None,
                 delta_color=tone(chg, True),
-                help="Indeed's index of software development job postings, 7-day average. "
-                     "100 is the level on Feb 1, 2020; 80 means 20% fewer postings than then.",
+                help=f"Indeed's index of software development job postings is {val:.0f}, where 100 is the number "
+                     f"of postings on Feb 1, 2020. So there are {abs(val - 100):.0f}% "
+                     f"{'fewer' if val < 100 else 'more'} software postings than before the pandemic. "
+                     "Indeed updates it once a week.",
             )
         else:
             cols[0].metric("Software job postings", "n/a")
