@@ -203,6 +203,77 @@ quarter,industry,contribution
 2026Q3,Wholesale trade,-0.33
 
 
+ADP National Employment Report (private payroll jobs from ADP's payroll records, thousands; adp_change = jobs added that month), last 24 months:
+date,adp_total,adp_change,adp_change_3mo
+2024-12-01,131861.0,157.0,82.333
+2025-01-01,132001.0,140.0,133.0
+2025-02-01,132015.0,14.0,103.667
+2025-03-01,131962.0,-53.0,33.667
+2025-04-01,131939.0,-23.0,-20.667
+2025-05-01,131915.0,-24.0,-33.333
+2025-06-01,131914.0,-1.0,-16.0
+2025-07-01,131991.0,77.0,17.333
+2025-08-01,132040.0,49.0,41.667
+2025-09-01,132128.0,88.0,71.333
+2025-10-01,132148.0,20.0,52.333
+2025-11-01,132222.0,74.0,60.667
+2025-12-01,132259.0,37.0,43.667
+2026-01-01,132270.0,11.0,40.667
+2026-02-01,132336.0,66.0,38.0
+2026-03-01,132397.0,61.0,46.0
+2026-04-01,132502.0,105.0,77.333
+2026-05-01,132624.0,122.0,96.0
+2026-06-01,132719.0,95.0,107.333
+2026-07-01,132763.0,44.0,87.0
+2026-08-01,132799.0,36.0,58.333
+2026-09-01,132885.0,86.0,55.333
+2026-10-01,132952.0,67.0,63.0
+2026-11-01,133028.0,76.0,76.333
+
+
+ADP weekly preliminary estimate (change_4wk = average weekly change in private jobs over the latest four weeks, thousands), last 16 weeks:
+date,adp_weekly,weekly_change,change_4wk
+2026-07-04,132708.0,1.0,21.0
+2026-07-11,132706.0,-2.0,13.25
+2026-07-18,132731.0,25.0,10.75
+2026-07-25,132747.0,16.0,10.0
+2026-08-01,132756.0,9.0,12.0
+2026-08-08,132754.0,-2.0,12.0
+2026-08-15,132759.0,5.0,7.0
+2026-08-22,132777.0,18.0,7.5
+2026-08-29,132790.0,13.0,8.5
+2026-09-05,132798.0,8.0,11.0
+2026-09-12,132833.0,35.0,18.5
+2026-09-19,132863.0,30.0,21.5
+2026-09-26,132884.0,21.0,23.5
+2026-10-03,132892.0,8.0,23.5
+2026-10-10,132898.0,6.0,16.25
+2026-10-17,132909.0,11.0,11.5
+
+
+ADP jobs added by industry, latest month (thousands):
+label,change,month
+Natural resources and mining,-4.0,2026-11-01
+Construction,12.0,2026-11-01
+Manufacturing,-5.0,2026-11-01
+"Trade, transportation and utilities",2.0,2026-11-01
+Information,3.0,2026-11-01
+Financial activities,13.0,2026-11-01
+Professional and business services,-5.0,2026-11-01
+Education and health services,40.0,2026-11-01
+Leisure and hospitality,18.0,2026-11-01
+Other services,2.0,2026-11-01
+
+
+ADP jobs added by company size, latest month (thousands):
+label,change,month
+1 to 19 employees,15.0,2026-11-01
+20 to 49 employees,13.0,2026-11-01
+50 to 249 employees,9.0,2026-11-01
+250 to 499 employees,28.0,2026-11-01
+500 or more employees,13.0,2026-11-01
+
+
 Weekly jobless claims (Department of Labor), last 52 weeks:
 date,initial_claims,continued_claims,initial_claims_4wk
 2025-12-27,203000,1900000.0,219250.0
