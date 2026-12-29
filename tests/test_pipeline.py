@@ -61,6 +61,7 @@ def run_tech(monkeypatch, fail=()):
             return "<html>error</html>"
         return fake_api.fred_tech_csv(sid)
     monkeypatch.setattr(collect_tech, "fetch_series", fake)
+    monkeypatch.setattr(collect_tech, "fetch_bls", lambda ids, start, end, key: fake_api.bls_jolts_response(ids))
     monkeypatch.setattr(collect_tech.time, "sleep", lambda s: None)
     return collect_tech.main()
 
@@ -469,7 +470,7 @@ def test_debt_treasury_error_is_reported():
 def test_tech_collect_and_process(monkeypatch):
     assert run_tech(monkeypatch) == 0
     raw = pd.read_csv(config.TECH_RAW_FILE)
-    assert set(raw["key"]) == set(config.TECH_SERIES)
+    assert set(raw["key"]) == set(config.TECH_ALL_KEYS)
     post = raw[raw["key"] == "softdev_postings"]["value"]
     assert (post.round(1) == post).all()                 # Indeed values kept to one decimal
     meta = json.loads(config.METADATA_FILE.read_text())

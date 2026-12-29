@@ -115,7 +115,9 @@ RATE_SERIES = {**FED_SERIES, **TREASURY_SERIES}
 # Tech jobs (Tech jobs tab), all from FRED's keyless CSV download.
 #   Openings posted:  Indeed Hiring Lab job postings indexes (Feb 1, 2020 = 100, 7-day average,
 #                     seasonally adjusted, updated weekly; CC BY 4.0, credit Indeed Hiring Lab)
-#   Openings, hires:  BLS JOLTS, information sector (thousands, monthly, seasonally adjusted)
+#   Openings, hires:  BLS JOLTS, information sector (thousands, monthly, seasonally adjusted). FRED
+#                     carries only the unadjusted series for this sector, so these come from the
+#                     BLS API (TECH_BLS_SERIES).
 #   New jobs:         BLS CES employment in computer systems design and related services
 #                     (NAICS 5415) and the information sector (thousands, seasonally adjusted)
 # key -> (FRED series id, label)
@@ -123,13 +125,18 @@ RATE_SERIES = {**FED_SERIES, **TREASURY_SERIES}
 TECH_SERIES = {
     "softdev_postings": ("IHLIDXUSTPSOFTDEVE", "Software development job postings on Indeed (index)"),
     "all_postings": ("IHLIDXUS", "All job postings on Indeed (index)"),
-    "info_openings": ("JTS5100JOL", "Job openings, information sector (thousands)"),
-    "info_hires": ("JTS5100HIL", "Hires, information sector (thousands)"),
     "emp_compsys": ("CES6054150001", "Employment, computer systems design and related services (thousands)"),
     "emp_info": ("USINFO", "Employment, information sector (thousands)"),
 }
+# BLS JOLTS series ids: JT + S (seasonally adjusted) + industry 510000 (information) + all
+# states, areas, and size classes + JO (openings) or HI (hires) + L (level, thousands).
+TECH_BLS_SERIES = {
+    "info_openings": ("JTS510000000000000JOL", "Job openings, information sector (thousands)"),
+    "info_hires": ("JTS510000000000000HIL", "Hires, information sector (thousands)"),
+}
 TECH_DAILY_KEYS = ["softdev_postings", "all_postings"]
 TECH_MONTHLY_KEYS = ["info_openings", "info_hires", "emp_compsys", "emp_info"]
+TECH_ALL_KEYS = [*TECH_SERIES, *TECH_BLS_SERIES]
 TECH_HISTORY_START = "2019-01-01"
 
 # ---------------------------------------------------------------------------

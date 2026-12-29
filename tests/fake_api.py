@@ -207,8 +207,8 @@ def treasury_auctions_response() -> dict:
 
 
 def fred_tech_csv(series_id: str, start: str = "2019-01-01") -> str:
-    """Fake tech job series. Indeed indexes are daily (Feb 2020 onward) through 2026-12-19;
-    JOLTS runs through October 2026 and CES through November 2026. Computer systems design
+    """Fake FRED tech job series. Indeed indexes are daily (Feb 2020 onward) through 2026-12-19;
+    CES runs through November 2026. Computer systems design
     employment rises 2 thousand a month, so every month adds +2.0K."""
     import pandas as pd
     lines = [f"observation_date,{series_id}"]
@@ -217,9 +217,22 @@ def fred_tech_csv(series_id: str, start: str = "2019-01-01") -> str:
             v = (100 + 0.02 * i) if series_id == "IHLIDXUS" else (100 + 60 * (i < 900) - 0.01 * i)
             lines.append(f"{d:%Y-%m-%d},{v:.5f}")
         return "\n".join(lines) + "\n"
-    end = "2026-10-01" if series_id.startswith("JTS") else "2026-11-01"
-    base = {"JTS5100JOL": 120.0, "JTS5100HIL": 90.0, "CES6054150001": 2500.0, "USINFO": 2950.0}[series_id]
-    for i, d in enumerate(pd.date_range(start, end, freq="MS")):
+    base = {"CES6054150001": 2500.0, "USINFO": 2950.0}[series_id]
+    for i, d in enumerate(pd.date_range(start, "2026-11-01", freq="MS")):
         v = base + 2.0 * i if series_id == "CES6054150001" else base + (i % 6)
         lines.append(f"{d:%Y-%m-%d},{v:.1f}")
     return "\n".join(lines) + "\n"
+
+
+def bls_jolts_response(series_ids, start_year: int = 2019, end_year: int = 2026, end_month: int = 10) -> dict:
+    """JOLTS-shaped BLS API payload: monthly values through October 2026 plus an annual row."""
+    out = []
+    for sid in series_ids:
+        base = 120 if sid.endswith("JOL") else 90
+        data = []
+        for y in range(start_year, end_year + 1):
+            for m in range(1, (end_month if y == end_year else 12) + 1):
+                data.append({"year": str(y), "period": f"M{m:02d}", "value": str(base + m % 6), "footnotes": [{}]})
+            data.append({"year": str(y), "period": "M13", "value": "999", "footnotes": [{}]})
+        out.append({"seriesID": sid, "data": list(reversed(data))})
+    return {"status": "REQUEST_SUCCEEDED", "message": [], "Results": {"series": out}}

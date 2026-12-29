@@ -115,6 +115,8 @@ jobs:
       - name: Collect tech job openings and tech employment
         id: tech
         continue-on-error: true
+        env:
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
         run: python collect_tech.py
 
       - name: Collect Buffett Indicator inputs

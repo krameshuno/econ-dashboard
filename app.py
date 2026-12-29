@@ -509,7 +509,7 @@ with tab_tech:
                "software development job postings (updated weekly). Openings and hires come from the BLS Job "
                "Openings and Labor Turnover Survey (JOLTS) for the information sector, and new jobs from BLS "
                "payroll data for computer systems design and related services. All series are seasonally "
-               "adjusted and read from FRED.")
+               "adjusted. JOLTS comes from the BLS API, the rest from FRED.")
     if tech_m is None or tech_m.empty:
         st.info("Tech job data is not loaded yet. Run `python collect_tech.py` and `python process.py`, "
                 "or run the workflow once.")
@@ -538,7 +538,8 @@ with tab_tech:
         val, prev, when = latest(tech_m, "info_openings")
         chg = val - prev if prev is not None else None
         cols[1].metric(
-            f"Tech job openings, {month_label(when)}", f"{val:,.0f}K" if val is not None else "n/a",
+            f"Tech job openings, {month_label(when)}" if when is not None else "Tech job openings",
+            f"{val:,.0f}K" if val is not None else "n/a",
             delta=f"{chg:+,.0f}K from the month before" if chg is not None else None,
             delta_color=tone(chg, True),
             help="Unfilled job openings in the information sector (software publishing, data processing "

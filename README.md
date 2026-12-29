@@ -26,7 +26,7 @@ Treasury Fiscal Data ─┘          commits only when a new or revised period a
 | `config.py` | Every series ID, file path, industry group, and chart color, in one place |
 | `collect_bls.py` | Pulls 15 monthly BLS series. First run backfills 5 years; later runs re-pull the last year so revisions replace old values |
 | `collect_claims.py` | Pulls weekly initial and continuing unemployment claims (Department of Labor, seasonally adjusted) from FRED's keyless CSV download |
-| `collect_tech.py` | Pulls tech job openings and tech employment from FRED: Indeed Hiring Lab's software development job postings index (and all postings, for comparison), BLS JOLTS openings and hires for the information sector, and BLS jobs in computer systems design and related services and in the information sector |
+| `collect_tech.py` | Pulls tech job openings and tech employment from FRED and the BLS API: Indeed Hiring Lab's software development job postings index (and all postings, for comparison), BLS JOLTS openings and hires for the information sector, and BLS jobs in computer systems design and related services and in the information sector |
 | `collect_rates.py` | Pulls the federal funds target range, the effective federal funds rate, and Treasury yields (1-month to 30-year, including the 20-year) from FRED |
 | `fred.py` | Shared download and parsing for FRED's keyless CSV endpoint |
 | `collect_bea.py` | Pulls quarterly real GDP growth (NIPA table T10101) and each industry's contribution to it (GDP by Industry, table 13) |
@@ -51,7 +51,7 @@ Treasury Fiscal Data ─┘          commits only when a new or revised period a
 | Wages | Average hourly earnings, total private (CES0500000003) | BLS |
 | Stock market valuation | Market value of nonfinancial corporate equities (NCBEILQ027S), nominal GDP (GDP), S&P 500 (SP500) | Federal Reserve Z.1, BEA, S&P Dow Jones Indices, via FRED |
 | Interest rates | Federal funds target range (DFEDTARU, DFEDTARL), effective federal funds rate (EFFR), Treasury constant-maturity yields (DGS1MO, DGS3MO, DGS6MO, DGS1, DGS2, DGS5, DGS10, DGS30) | Federal Reserve Board, New York Fed, and H.15, via FRED |
-| Tech jobs | Software development job postings on Indeed (IHLIDXUSTPSOFTDEVE) and all postings (IHLIDXUS), daily 7-day average, Feb 1, 2020 = 100; job openings (JTS5100JOL) and hires (JTS5100HIL) in the information sector; employment in computer systems design and related services (CES6054150001) and the information sector (USINFO) | Indeed Hiring Lab (CC BY 4.0) and BLS JOLTS and CES, via FRED |
+| Tech jobs | Software development job postings on Indeed (IHLIDXUSTPSOFTDEVE) and all postings (IHLIDXUS), daily 7-day average, Feb 1, 2020 = 100; job openings (JTS510000000000000JOL) and hires (JTS510000000000000HIL) in the information sector, from the BLS API since FRED has only the unadjusted versions; employment in computer systems design and related services (CES6054150001) and the information sector (USINFO) | Indeed Hiring Lab (CC BY 4.0) and BLS JOLTS and CES, via FRED |
 | Unemployment claims | Weekly initial claims (ICSA) and continuing claims (CCSA), seasonally adjusted | U.S. Department of Labor, via FRED |
 | Inflation | CPI-U all items (CUSR0000SA0), core (CUSR0000SA0L1E), food (CUSR0000SAF1), energy (CUSR0000SA0E) | BLS |
 | Sector hiring | Manufacturing, construction, retail trade, financial activities, education and health, leisure and hospitality | BLS |

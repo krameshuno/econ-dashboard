@@ -96,7 +96,7 @@ def build_tech(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     raw = raw.copy()
     raw["date"] = pd.to_datetime(raw["date"])
     wide = raw.pivot_table(index="date", columns="key", values="value", aggfunc="last").sort_index()
-    for key in config.TECH_SERIES:
+    for key in config.TECH_ALL_KEYS:
         if key not in wide:
             wide[key] = np.nan
 
