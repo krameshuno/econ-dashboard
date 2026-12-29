@@ -328,3 +328,35 @@ TREASURY_CADENCE = {
     "2 Yr": ("months", 1), "3 Yr": ("months", 1), "5 Yr": ("months", 1), "7 Yr": ("months", 1),
     "10 Yr": ("months", 1), "20 Yr": ("months", 1), "30 Yr": ("months", 1),
 }
+
+# ---------------------------------------------------------------------------
+# ADP National Employment Report (Automatic Data Processing, Inc.): private-sector payroll
+# employment from ADP's payroll records, published the Wednesday before the BLS jobs report,
+# with a weekly preliminary series. ADP's own site has no downloadable data file, so these come
+# from FRED, which republishes the ADP series (release 194) as a keyless CSV download.
+# Persons, seasonally adjusted. key -> (FRED series id, label)
+#   Only the totals are required; an industry or size series that FRED stops carrying is skipped.
+# ---------------------------------------------------------------------------
+ADP_RAW_FILE = RAW_DIR / "adp_raw.csv"
+ADP_TOTAL_MONTHLY = ("ADPMNUSNERSA", "Private payroll employment (ADP, monthly)")
+ADP_TOTAL_WEEKLY = ("ADPWNUSNERSA", "Private payroll employment (ADP, weekly)")
+ADP_INDUSTRIES = {
+    "adp_nrmin": ("ADPMINDNRMINNERSA", "Natural resources and mining"),
+    "adp_con": ("ADPMINDCONNERSA", "Construction"),
+    "adp_man": ("ADPMINDMANNERSA", "Manufacturing"),
+    "adp_ttu": ("ADPMINDTTUNERSA", "Trade, transportation and utilities"),
+    "adp_info": ("ADPMINDINFONERSA", "Information"),
+    "adp_fin": ("ADPMINDFINNERSA", "Financial activities"),
+    "adp_probus": ("ADPMINDPROBUSNERSA", "Professional and business services"),
+    "adp_edhlt": ("ADPMINDEDHLTNERSA", "Education and health services"),
+    "adp_lshp": ("ADPMINDLSHPNERSA", "Leisure and hospitality"),
+    "adp_oth": ("ADPMINDOTHSRVNERSA", "Other services"),
+}
+ADP_SIZES = {
+    "adp_es1": ("ADPMES1T19ENERSA", "1 to 19 employees"),
+    "adp_es20": ("ADPMES20T49ENERSA", "20 to 49 employees"),
+    "adp_es50": ("ADPMES50T249ENERSA", "50 to 249 employees"),
+    "adp_es250": ("ADPMES250T499ENERSA", "250 to 499 employees"),
+    "adp_es500": ("ADPMES500PENERSA", "500 or more employees"),
+}
+ADP_HISTORY_START = "2018-01-01"

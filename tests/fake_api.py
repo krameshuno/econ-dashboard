@@ -6,6 +6,8 @@ arithmetic without network access; they never go into data/.
 
 from __future__ import annotations
 
+import pandas as pd
+
 import config
 
 
@@ -255,4 +257,16 @@ def indeed_types_csv(end: str = "2026-12-04") -> str:
             v = 100 * (1 + growth) ** (i / 365)
             for var in ("total postings", "new postings"):
                 lines.append(f"{d:%Y-%m-%d},US,{v:.2f},{var},{name}")
+    return "\n".join(lines) + "\n"
+
+
+def fred_adp_csv(series_id: str, start: str = "2018-01-01") -> str:
+    """ADP series in persons: monthly totals and groups grow steadily; weekly totals step up."""
+    weekly = series_id.startswith("ADPW")
+    dates = pd.date_range("2025-01-04" if weekly else start, "2026-12-19" if weekly else "2026-11-01",
+                          freq="W-SAT" if weekly else "MS")
+    base = 132_000_000 if "NUS" in series_id else 2_000_000 + (abs(hash(series_id)) % 9) * 500_000
+    step = 30_000 if weekly else (40_000 if "NUS" in series_id else 3_000)
+    values = [base + step * i for i in range(len(dates))]
+    lines = [f"observation_date,{series_id}"] + [f"{d:%Y-%m-%d},{v}" for d, v in zip(dates, values)]
     return "\n".join(lines) + "\n"

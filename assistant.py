@@ -88,6 +88,22 @@ def context() -> str:
         last = sorted(gc["quarter"].unique())[-4:]
         parts.append("Industry contributions to GDP growth, percentage points, last four quarters:\n" +
                      _csv(gc[gc["quarter"].isin(last)][["quarter", "industry", "contribution"]]))
+    try:
+        import adp as _adp
+        _raw = _adp.load()
+        am, aw = _adp.monthly(_raw), _adp.weekly(_raw)
+        if am is not None:
+            parts.append("ADP National Employment Report (private payroll jobs from ADP's payroll records, thousands; "
+                         "adp_change = jobs added that month), last 24 months:\n" + _csv(am.tail(24)))
+        if aw is not None:
+            parts.append("ADP weekly preliminary estimate (change_4wk = average weekly change in private jobs over the "
+                         "latest four weeks, thousands), last 16 weeks:\n" + _csv(aw.tail(16)))
+        for name, grp in (("industry", __import__("config").ADP_INDUSTRIES), ("company size", __import__("config").ADP_SIZES)):
+            b = _adp.latest_breakdown(_raw, grp)
+            if b is not None:
+                parts.append(f"ADP jobs added by {name}, latest month (thousands):\n" + _csv(b))
+    except Exception:
+        pass
     c = _read("claims_weekly.csv")
     if len(c):
         parts.append("Weekly jobless claims (Department of Labor), last 52 weeks:\n" + _csv(c.tail(52)))

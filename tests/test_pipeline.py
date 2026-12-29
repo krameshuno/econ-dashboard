@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import collect_adp
 import collect_bea
 import collect_bls
 import collect_claims
@@ -80,6 +81,16 @@ def run_valuation(monkeypatch):
     monkeypatch.setattr(collect_valuation, "fetch_series", lambda sid, start: fake_api.fred_valuation_csv(sid))
     monkeypatch.setattr(collect_valuation.time, "sleep", lambda s: None)
     assert collect_valuation.main() == 0
+
+
+def run_adp(monkeypatch, missing=()):
+    def fetch(sid, start):
+        if sid in missing:
+            raise RuntimeError(f"Unexpected FRED response for {sid}: 'not found'")
+        return fake_api.fred_adp_csv(sid)
+    monkeypatch.setattr(collect_adp, "fetch_series", fetch)
+    monkeypatch.setattr(collect_adp.time, "sleep", lambda s: None)
+    return collect_adp.main()
 
 
 def run_bea(monkeypatch, gdp, industry):
@@ -346,6 +357,7 @@ def test_dashboard_renders_every_tab(monkeypatch):
     run_debt(monkeypatch)
     run_treasury(monkeypatch)
     assert run_tech(monkeypatch) == 0
+    assert run_adp(monkeypatch) == 0
     run_bea(
         monkeypatch,
         fake_api.bea_gdp_response({"2026Q1": -0.5, "2026Q2": 2.1, "2026Q3": 3.0}),
@@ -534,3 +546,26 @@ def test_jolts_keeps_going_without_one_industry(monkeypatch):
     assert collect_tech.main() == 1                                     # flagged, rest saved
     keys = set(pd.read_csv(config.JOLTS_RAW_FILE)["key"])
     assert "mining" not in keys and "total" in keys
+
+
+# ---------------------------------------------------------------------------
+# ADP National Employment Report
+# ---------------------------------------------------------------------------
+def test_adp_collects_and_shapes(monkeypatch):
+    import adp
+    assert run_adp(monkeypatch, missing={"ADPMINDOTHSRVNERSA"}) == 0     # an optional series may be gone
+    meta = json.loads(config.METADATA_FILE.read_text())
+    assert meta["adp"]["latest_period"] == "2026-12-19"
+    raw = adp.load()
+    m, w = adp.monthly(raw), adp.weekly(raw)
+    assert m["adp_change"].iloc[-1] == pytest.approx(40)                 # thousands
+    assert w["change_4wk"].iloc[-1] == pytest.approx(30)
+    ind = adp.latest_breakdown(raw, config.ADP_INDUSTRIES)
+    assert len(ind) == len(config.ADP_INDUSTRIES) - 1 and ind["change"].eq(3).all()
+    assert len(adp.latest_breakdown(raw, config.ADP_SIZES)) == 5
+    assert run_adp(monkeypatch) >= 0 and json.loads(config.METADATA_FILE.read_text())["adp"]
+
+
+def test_adp_requires_the_totals(monkeypatch):
+    with pytest.raises(RuntimeError):
+        run_adp(monkeypatch, missing={"ADPMNUSNERSA"})

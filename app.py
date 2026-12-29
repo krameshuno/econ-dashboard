@@ -187,11 +187,12 @@ with st.sidebar:
     for source, label in (("bls", "BLS monthly"), ("claims", "Weekly claims"), ("rates", "Interest rates (FRED)"),
                           ("bea_gdp", "BEA GDP"),
                           ("bea_industry", "BEA GDP by industry"), ("debt", "Federal debt"),
-                          ("treasury_curve", "Treasury yield curve"), ("tech", "Job openings (Indeed postings)")):
+                          ("treasury_curve", "Treasury yield curve"), ("tech", "Job openings (Indeed postings)"),
+                          ("adp", "ADP private payrolls (FRED)")):
         if source in meta:
             period = meta[source]["latest_period"]
             period = (f"week ending {period}" if source == "claims"
-                      else period if source in ("rates", "debt", "treasury_curve", "tech") else period[:7])
+                      else period if source in ("rates", "debt", "treasury_curve", "tech", "adp") else period[:7])
             extra = ""
             if source == "rates" and "treasury_curve" in meta and meta["treasury_curve"]["latest_period"] > period:
                 extra = (f"; yields after that come from Treasury.gov, through "
@@ -216,6 +217,7 @@ if rates is not None:
 
 # What is new: a one-row strip of the data that arrived in the last 10 days, and a mark on the tabs that show it
 import recent_updates as ru
+import adp
 _TAB_NAMES = ["Overview", "Insights", "Jobs and claims", "Sectors", "Job openings", "Inflation", "Interest rates",
               "GDP growth", "Federal debt", "Wages and slack", "Affordability", "Presidential terms"]
 if os.environ.get("BUILDING_STATIC_SITE"):
@@ -449,6 +451,52 @@ with tab_jobs:
     years, grid, hide = calendar_grid(m, "payroll_change")
     d3.heatmap(years, MONTHS, grid, hide=hide, fmt=",.0f", suffix="K", signed=True, calendar=True,
                legend_label="Jobs added (thousands)", row_height=34)
+
+    # ADP National Employment Report: an early read on private hiring from ADP's payroll records.
+    st.subheader("Private payrolls from ADP (early read)")
+    _adp_raw = adp.load()
+    _adp_m, _adp_w = adp.monthly(_adp_raw), adp.weekly(_adp_raw)
+    if _adp_m is None:
+        st.info("ADP data is not loaded yet. Run the workflow to collect it.")
+    else:
+        _rng_end = pd.Timestamp(end) + pd.offsets.MonthEnd(1)
+        _am = _adp_m[(_adp_m["date"] >= pd.Timestamp(start)) & (_adp_m["date"] <= _rng_end)]
+        _last = _adp_m.dropna(subset=["adp_change"]).iloc[-1]
+        st.caption(f"ADP counts private-sector jobs from the payrolls it runs and publishes the count the "
+                   f"Wednesday before the government jobs report. Latest: {_last['adp_change']:+,.0f}K jobs in "
+                   f"{month_label(_last['date'])}. Source: ADP National Employment Report, via FRED.")
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**Private jobs added each month (ADP)**")
+            d3.bar_chart(_am["date"], _am["adp_change"], fmt=",.0f", suffix="K", y_label="Thousands of jobs",
+                         value_label="Jobs added (ADP)", height=280,
+                         overlay={"label": "Three-month average", "color": GOLD, "values": _am["adp_change_3mo"]})
+        with right:
+            if _adp_w is not None and _adp_w["change_4wk"].notna().any():
+                _aw = _adp_w[_adp_w["date"] >= pd.Timestamp(start)]
+                _wl = _adp_w.dropna(subset=["change_4wk"]).iloc[-1]
+                st.markdown(f"**Weekly estimate: {_wl['change_4wk']:+,.1f}K jobs a week, 4 weeks to "
+                            f"{_wl['date']:%b} {_wl['date'].day}**")
+                d3.line_chart(_aw["date"], [{"label": "Average weekly change, 4 weeks", "color": BLUE,
+                                             "values": _aw["change_4wk"], "annotate": True}],
+                              y_label="Thousands of jobs a week", fmt=",.1f", suffix="K", height=280,
+                              ref_line={"value": 0, "label": ""},
+                              date_format="%b %-d, %Y", tip_date_format="Week ending %b %-d, %Y")
+            else:
+                st.info("ADP's weekly estimate is not loaded yet.")
+        _ind = adp.latest_breakdown(_adp_raw, config.ADP_INDUSTRIES)
+        _siz = adp.latest_breakdown(_adp_raw, config.ADP_SIZES)
+        if _ind is not None or _siz is not None:
+            left, right = st.columns(2)
+            if _ind is not None:
+                with left:
+                    _ind = _ind.sort_values("change", ascending=False)
+                    st.markdown(f"**Jobs added by industry (ADP), {month_label(_ind['month'].iloc[0])}**")
+                    d3.hbar_chart(_ind["label"], _ind["change"], fmt=",.0f", suffix="K", row_height=22)
+            if _siz is not None:
+                with right:
+                    st.markdown(f"**Jobs added by company size (ADP), {month_label(_siz['month'].iloc[0])}**")
+                    d3.hbar_chart(_siz["label"], _siz["change"], fmt=",.0f", suffix="K", row_height=22)
 
     st.subheader("Weekly unemployment claims")
     if c is None or c.empty:
@@ -1248,7 +1296,8 @@ st.caption(
     "Sources: [BLS Public Data API](https://www.bls.gov/developers/), "
     "[BEA Data API](https://apps.bea.gov/api/), the Department of Labor's weekly claims report, "
     "Federal Reserve and Treasury rates, Fed Financial Accounts (Z.1) equity values, the S&P 500, and "
-    "debt-to-GDP ratios via [FRED](https://fred.stlouisfed.org/), and daily federal debt from the "
+    "debt-to-GDP ratios via [FRED](https://fred.stlouisfed.org/), the ADP National Employment Report "
+    "(private payrolls, also via FRED), and daily federal debt from the "
     "Treasury's [Debt to the Penny](https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/). This product uses the BEA Data API "
     "but is not endorsed or certified by BEA. Charts use the IBM colorblind-safe palette."
 )
