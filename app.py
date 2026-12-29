@@ -1385,6 +1385,32 @@ with tab_pres:
             return f"{n} {t}".strip()
         pres["short"] = pres.apply(_short, axis=1)
 
+        # Search by president: pick one to see every measure of each of their terms in a pop-up
+        import president_view as pv
+        if os.environ.get("BUILDING_STATIC_SITE"):
+            st.html(pv.static_html(pres))
+        else:
+            @st.dialog("The economy under one president", width="large")
+            def _president_dialog(name):
+                rows = pres[pres["president"] == name]
+                st.markdown(f"### {name}")
+                st.caption(" · ".join(f"{t['term']} ({t['first_quarter']} to {t['last_quarter']})"
+                                      for _, t in rows.iterrows()))
+                for tab, (label, _items) in zip(st.tabs([g for g, _ in pv.GROUPS]), pv.GROUPS):
+                    with tab:
+                        tr = pv.table_rows(pres, name, label)
+                        if tr:
+                            st.dataframe(pd.DataFrame(tr), hide_index=True, width="stretch")
+                        else:
+                            st.caption("No data on these measures for these years (several series start later).")
+                st.caption(pv.NOTE)
+
+            _pick = st.selectbox("Search by president", pv.presidents(pres), index=None,
+                                 placeholder="Type a name, e.g. Reagan, and pick it to see all their numbers",
+                                 key="pres_pick", on_change=lambda: st.session_state.update(_pres_open=True))
+            if _pick and st.session_state.pop("_pres_open", False):
+                _president_dialog(_pick)
+
         def _has(c):
             return c in pres and pres[c].notna().any()
 

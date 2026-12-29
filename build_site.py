@@ -73,6 +73,7 @@ class Box:
     def info(self, t, *a, **k): self.add(f'<div class="info">{md(t)}</div>')
     warning = info
     def divider(self, *a, **k): self.add("<hr>")
+    def html(self, t, *a, **k): self.add(str(t))
     def badge(self, t, color="blue", **k): self.add(f'<span class="badge {color}">{html.escape(str(t))}</span>')
 
     def metric(self, label, value, delta=None, delta_color="normal", help=None, **k):
@@ -181,7 +182,7 @@ def _fake_streamlit() -> types.ModuleType:
         return _stack[-1]
 
     for name in ["title", "header", "subheader", "caption", "markdown", "write", "info", "warning",
-                 "divider", "badge", "metric", "dataframe", "table", "iframe", "columns", "tabs",
+                 "divider", "html", "badge", "metric", "dataframe", "table", "iframe", "columns", "tabs",
                  "expander", "container", "empty", "slider", "selectbox", "radio", "multiselect",
                  "checkbox", "toggle", "download_button", "button"]:
         setattr(st, name, (lambda n: lambda *a, **k: getattr(top(), n)(*a, **k))(name))
@@ -277,16 +278,16 @@ def _chat(stamp: str) -> str:
         return ""
     import assistant
     cfg = {"url": CHAT_URL, "system": assistant.SYSTEM, "app": APP_URL, "prefix": "", "built": stamp,
-           "title": "Ask about the U.S. economy",
+           "title": "Ask AI about the U.S. economy",
            "greeting": "Hi! Ask me anything about **the U.S. economy** in this dashboard: jobs, unemployment, "
                        "inflation, GDP, interest rates, the national debt, wages, affordability or how presidential "
                        "terms compare.",
            "hints": ["What did the latest jobs report show?", "What is inflation over the last 12 months?",
                      "Which president added the most jobs?", "Is the yield curve inverted?"],
-           "box_hints": ["What did the latest jobs report show?", "What is inflation right now?",
-                         "Which president added the most jobs?"],
-           "box_placeholder": "Ask a question about the economy, e.g. What is the unemployment rate?",
-           "box_after": "#live-status"}
+           "label": "Ask AI about the U.S. economy",
+           "sub": "U.S. economy only · answers from this page's data",
+           "placeholder": "Ask about the economy…",
+           "nudge": "<b>👋 Questions about the economy?</b><br>Ask me in plain words, like \"What is inflation right now?\""}
     return f"<script>const CHAT={json.dumps(cfg)};\n{js}\ninitChat();</script><style>{css}</style>"
 
 
