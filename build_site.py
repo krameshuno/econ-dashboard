@@ -314,7 +314,7 @@ def build() -> Path:
            f"{_page.render().replace('</h1>', '</h1>' + LIVE_LINE, 1)}"
            f'<div class="side">{"".join(side)}<p>Data last updated {stamp}. Data: BLS, BEA, U.S. Treasury, '
            f"Department of Labor and FRED. The date range is the last few years, the dashboard's default.</p></div>"
-           f"</main><script>{JS}</script>{_chat(stamp)}</body></html>")
+           f"</main><script>{JS}</script>{_chat(stamp)}<script src='https://sriramdashboards.web.app/health/badge.js' data-app='econ' defer></script></body></html>")
     import assistant
     (OUT.parent / "ctx.txt").parent.mkdir(exist_ok=True)
     (OUT.parent / "ctx.txt").write_text(assistant.context()[:110000])
