@@ -1,0 +1,65 @@
+name: Build and deploy dev preview
+
+# Rebuilds docs/ on the `dev` branch and publishes ONLY to a Firebase Hosting preview
+# channel (`dev`), leaving production (`main`) completely untouched.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths: ["app.py", "build_site.py", "d3charts.py", "insights.py", "config.py", "treasury.py", "firebase.json",
+            "assistant.py", "chat_widget.js", "chat_widget.css", "president_view.py", "recent_updates.py",
+            "adp.py", ".github/workflows/build_site_dev.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-site-dev
+  cancel-in-progress: true
+
+jobs:
+  build-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt markdown
+
+      - name: Build the page
+        run: python build_site.py
+
+      - name: Commit rebuilt docs/ on dev if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --staged --quiet; then echo "Page unchanged."; exit 0; fi
+          git commit -m "Rebuild dev preview page"
+          for i in 1 2 3; do git pull --rebase -q origin dev && git push origin HEAD:dev && break; sleep 5; done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Publish on Firebase Hosting `dev` preview channel
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "No Firebase key yet; skipping."; exit 0; fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          OUT=$(npx --yes firebase-tools@13 hosting:channel:deploy dev --project "${{ vars.FIREBASE_PROJECT || 'econ-dashboard-8320' }}" --expires 30d --json)
+          URL=$(echo "$OUT" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); const urls = Object.values(d.result || {}).map(x => x && x.url).filter(Boolean); console.log(urls.join('\n'));")
+          echo "### Econ dev preview deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo "$URL" | while read -r u; do [ -n "$u" ] && echo "- $u" >> "$GITHUB_STEP_SUMMARY"; done
+          echo "$URL"
+          rm -f "$RUNNER_TEMP/sa.json"
