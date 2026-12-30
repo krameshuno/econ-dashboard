@@ -491,7 +491,7 @@ as_of,total_b,public_b,intragov_b,change_day_b,prev_date,added_30d_b,added_12m_b
 
 Buffett indicator, latest estimate (market value as % of GDP):
 as_of,based_on_quarter,index_change_pct,equities_t,gdp_quarter,gdp_t,buffett_pct,vs_trend_pct,trend_sd,percentile
-2026-12-28,2026Q3,-3.04,81.623,2026Q3,33.068,246.835,64.899,1.524,99.336
+2026-12-29,2026Q3,-3.374,81.342,2026Q3,33.068,245.984,64.331,1.514,99.336
 
 
 National debt by month (billions), last 24 months:
