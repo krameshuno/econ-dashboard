@@ -980,6 +980,11 @@ window.__UI_CFG__={title:"U.S. Economy",groups:[
     enhancePane(tabPanes[idx], nm);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
+  window.showEconTab = nm => {
+    const i = tabNames.indexOf(nm);
+    if (i >= 0) { showTab(i); document.body.classList.remove("nav-open"); return true; }
+    return false;
+  };
 
   // Build grouped sidebar nav
   const sbNav = document.getElementById("sbNav");

@@ -113,12 +113,13 @@ def streamlit_tab_css(meta: dict, tab_names: list[str], key: str) -> str:
 
 
 CSS = """<style>
-.ru{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 2px;font-size:13px}
-.ru-l{color:#78a9ff;font-weight:600;white-space:nowrap}
-.ru-c{display:inline-flex;align-items:center;gap:5px;background:#16213a;border:1px solid #2f4a7f;color:#d0e2ff;border-radius:999px;padding:3px 10px;white-space:nowrap}
-button.ru-c{cursor:pointer;font:inherit;font-size:13px}button.ru-c:hover{background:#0f62fe;border-color:#0f62fe;color:#fff}
-.ru-c b{color:#fff;font-weight:600}.ru-c .ru-d{color:#a6c8ff}
-.ru-none{color:#a8a8a8}
+.ru{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 8px;font-size:12.5px}
+.ru-l{color:var(--blue-text,#78a9ff);font-weight:700;white-space:nowrap}
+.ru-c{display:inline-flex;align-items:center;gap:5px;background:var(--blue-soft,rgba(22,33,58,0.85));border:1px solid var(--line-strong,rgba(47,74,127,0.7));color:var(--text,#d0e2ff);border-radius:999px;padding:3px 10px;white-space:nowrap;transition:all .14s ease}
+button.ru-c{cursor:pointer;font:inherit;font-size:12.5px}button.ru-c:hover{background:var(--blue,#0f62fe);border-color:var(--blue,#0f62fe);color:#fff}
+button.ru-c:hover b,button.ru-c:hover .ru-d{color:#fff}
+.ru-c b{color:var(--text,#fff);font-weight:600}.ru-c .ru-d{color:var(--blue-text,#a6c8ff)}
+.ru-none{color:var(--muted,#a8a8a8)}
 nav.tabs .tb[data-new]::after{content:"New";display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#648FFF;color:#0e1117;font-size:10.5px;font-weight:700;line-height:16px;vertical-align:2px;letter-spacing:.3px;animation:runew 1.6s ease-in-out 2}
 @keyframes runew{50%{box-shadow:0 0 0 4px rgba(100,143,255,.35)}}
 </style>"""
@@ -140,13 +141,16 @@ else{const groups=[];rec.forEach(i=>{let g=groups.find(x=>x.group===i.group);if(
 // Badge each top tab that shows fresh data, until it is opened; newer data brings the badge back
 const seenKey=t=>"econSeen:"+t,newest={};
 rec.forEach(i=>i.tabs.forEach(t=>{if(!newest[t]||i.at>newest[t])newest[t]=i.at;}));
-function mark(){const nav=document.querySelector("main nav.tabs");if(!nav)return;
+function mark(){const nav=document.querySelector("main nav.tabs");
+ strip.querySelectorAll("button.ru-c").forEach(c=>c.onclick=()=>{
+  if(window.showEconTab&&window.showEconTab(c.dataset.tab))return;
+  const b=nav&&[...nav.querySelectorAll(".tb")].find(x=>x.textContent.trim()===c.dataset.tab);
+  if(b){b.click();nav.scrollIntoView({block:"start",behavior:"smooth"});}});
+ if(!nav)return;
  nav.querySelectorAll(".tb").forEach(b=>{const t=b.textContent,n=newest[t];let s=null;try{s=localStorage.getItem(seenKey(t));}catch(e){}
   if(n&&(!s||s<n)&&!b.classList.contains("on")){b.dataset.new="1";b.title="New data since your last visit to this tab";}
   b.addEventListener("click",()=>{if(b.dataset.new){delete b.dataset.new;b.removeAttribute("title");}
    if(n)try{localStorage.setItem(seenKey(t),n);}catch(e){}});
-  if(b.classList.contains("on")&&n)try{localStorage.setItem(seenKey(t),n);}catch(e){}});
- strip.querySelectorAll("button.ru-c").forEach(c=>c.onclick=()=>{const b=[...nav.querySelectorAll(".tb")].find(x=>x.textContent===c.dataset.tab);
-  if(b){b.click();nav.scrollIntoView({block:"start",behavior:"smooth"});}});}
+  if(b.classList.contains("on")&&n)try{localStorage.setItem(seenKey(t),n);}catch(e){}});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mark);else mark();
 })();</script>""")
