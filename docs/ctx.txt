@@ -276,7 +276,6 @@ label,change,month
 
 Weekly jobless claims (Department of Labor), last 52 weeks:
 date,initial_claims,continued_claims,initial_claims_4wk
-2025-12-27,203000,1900000.0,219250.0
 2026-01-03,207000,1875000.0,212250.0
 2026-01-10,201000,1865000.0,206500.0
 2026-01-17,210000,1823000.0,205250.0
@@ -325,9 +324,10 @@ date,initial_claims,continued_claims,initial_claims_4wk
 2026-11-14,202000,1686000.0,197500.0
 2026-11-21,191000,1712000.0,196500.0
 2026-11-28,181000,1653000.0,194000.0
-2026-12-05,195000,1671000.0,192250.0
-2026-12-12,181000,1652000.0,187000.0
-2026-12-19,181000,,184500.0
+2026-12-05,195000,1665000.0,192250.0
+2026-12-12,180000,1638000.0,186750.0
+2026-12-19,182000,1637000.0,184500.0
+2026-12-26,188000,,186250.0
 
 
 Tech jobs by month (thousands; softdev_postings_avg is Indeed's software development postings index, 100 = Feb 1, 2020; info_* is the information sector from BLS JOLTS and CES; emp_compsys and compsys_change are jobs and net new jobs at computer systems design firms), last 24 months:
