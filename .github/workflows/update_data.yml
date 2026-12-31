@@ -168,6 +168,21 @@ jobs:
           pip install -q firebase-admin
           python store.py
 
+      - name: Sync history and summaries to NRP Milvus (optional)
+        continue-on-error: true
+        env:
+          MILVUS_URI: ${{ secrets.MILVUS_URI }}
+          MILVUS_USER: ${{ secrets.MILVUS_USER }}
+          MILVUS_PASSWORD: ${{ secrets.MILVUS_PASSWORD }}
+          MILVUS_DB: ${{ secrets.MILVUS_DB }}
+          NRP_API_KEY: ${{ secrets.NRP_API_KEY }}
+          NRP_EMBED_MODEL: ${{ vars.NRP_EMBED_MODEL }}
+        run: |
+          if [ -n "$MILVUS_USER" ] && [ -n "$MILVUS_PASSWORD" ] && [ -n "$NRP_API_KEY" ]; then
+            pip install -q pymilvus
+          fi
+          python milvus_sync.py
+
       - name: Commit and push if data changed
         id: commit
         run: |
