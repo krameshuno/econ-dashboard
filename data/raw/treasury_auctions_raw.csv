@@ -70,9 +70,6 @@ auction_date,maturity,security_type,security_term,cusip
 2024-11-20,4 Mo,Bill,17-Week,912797NS2
 2025-02-25,5 Yr,Note,5-Year,91282CMQ1
 2026-01-26,2 Yr,Note,2-Year,91282CPV7
-2026-06-09,1.5 Mo,Bill,6-Week,912797TP2
-2026-06-09,3 Yr,Note,3-Year,91282CQV6
-2026-06-10,10 Yr,Note,9-Year 11-Month,91282CQQ7
 2026-06-10,4 Mo,Bill,17-Week,912797VL8
 2026-06-11,1 Mo,Bill,4-Week,912797UP0
 2026-06-11,2 Mo,Bill,8-Week,912797UT2
@@ -306,3 +303,6 @@ auction_date,maturity,security_type,security_term,cusip
 2026-12-30,4 Mo,Bill,17-Week,912797XU6
 2026-12-31,1 Mo,Bill,4-Week,912797WS2
 2026-12-31,2 Mo,Bill,8-Week,912797XB8
+2027-01-04,3 Mo,Bill,13-Week,912797WU7
+2027-01-04,6 Mo,Bill,26-Week,912797VQ7
+2027-01-05,1.5 Mo,Bill,6-Week,912797TV9
