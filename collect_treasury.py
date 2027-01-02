@@ -19,6 +19,7 @@ import time
 from datetime import date, timedelta
 
 import pandas as pd
+import requests
 
 import config
 import treasury
@@ -27,10 +28,17 @@ from pipeline_utils import read_csv_or_none, request_with_retry, update_metadata
 HEADERS = {"User-Agent": "econ-dashboard data pipeline (GitHub Actions)"}
 
 
-def fetch_curve_csv(year: int) -> str:
+def fetch_curve_csv(year: int, allow_not_published: bool = False) -> str | None:
     params = {"type": "daily_treasury_yield_curve", "field_tdr_date_value": year, "page": "", "_format": "csv"}
-    return request_with_retry("GET", config.TREASURY_CURVE_URL.format(year=year), params=params,
-                              headers=HEADERS).text
+    url = config.TREASURY_CURVE_URL.format(year=year)
+    if allow_not_published:
+        resp = requests.get(url, params=params, headers=HEADERS, timeout=20)
+        if resp.status_code == 404:
+            print(f"Treasury yield curve for {year} is not published yet (404); keeping prior year data.")
+            return None
+        resp.raise_for_status()
+        return resp.text
+    return request_with_retry("GET", url, params=params, headers=HEADERS).text
 
 
 def fetch_auctions(since: str) -> dict:
@@ -66,9 +74,15 @@ def fetch_upcoming() -> dict:
 
 def collect_curve(today: date) -> bool:
     frames = []
+    early_jan = today.month == 1 and today.day <= 10
     for year in (today.year - 1, today.year):
-        frames.append(treasury.parse_curve_csv(fetch_curve_csv(year)))
+        text = fetch_curve_csv(year, allow_not_published=(year == today.year and early_jan))
+        if text is None:
+            continue
+        frames.append(treasury.parse_curve_csv(text))
         time.sleep(0.3)
+    if not frames:
+        raise RuntimeError("No Treasury yield curve files could be fetched.")
     new = pd.concat(frames, ignore_index=True).dropna(subset=treasury.MATURITY_KEYS, how="all")
     if new.empty:
         raise RuntimeError("The Treasury yield curve file had no rows.")
